@@ -28,13 +28,27 @@ if [ "${SPEAK:-1}" = 1 ]; then
       done ) &
     speaker=$!
 fi
-timeout ${RUNTIME:-1800} python3 -u tools/run_guest.py -l "$OUT/hv.log" -m hv/trace_aop_vt.py "$KC" -- \
+# End of run: ask the live hypervisor session to reboot the Mac (flag + SIGINT, see trace_aop_vt.inc.py); only if that
+# fails, kill run_guest and try tools/reboot.py.
+export AOP_REBOOT_FLAG=$OUT/reboot.flag; rm -f "$AOP_REBOOT_FLAG"
+python3 -u tools/run_guest.py -l "$OUT/hv.log" -m hv/trace_aop_vt.py "$KC" -- \
     "debug=0x14e serial=3 apcie=0xfffffffe -enable-kprintf-spam wdt=-1 clpc=0" \
-    < /dev/null 2>&1 | while IFS= read -r l; do printf '%(%T)T %s\n' -1 "$l"; done > "$OUT/console.txt"
-rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || echo "run_guest exit $rc" | tee -a "$OUT/run.txt"
+    < /dev/null > >(while IFS= read -r l; do printf '%(%T)T %s\n' -1 "$l"; done > "$OUT/console.txt") 2>&1 &
+guest=$!
+for _ in $(seq ${RUNTIME:-1800}); do kill -0 $guest 2>/dev/null || break; sleep 1; done
+rebooted=0
+if kill -0 $guest 2>/dev/null; then
+    echo "$(date '+%F %T') runtime over: reboot through the hypervisor" | tee -a "$OUT/run.txt"
+    touch "$AOP_REBOOT_FLAG"; kill -INT $guest
+    for _ in $(seq 60); do kill -0 $guest 2>/dev/null || break; sleep 1; done
+    if kill -0 $guest 2>/dev/null; then kill $guest; sleep 2; kill -9 $guest 2>/dev/null
+    elif grep -q "aurora-aop\] reboot requested" "$OUT/console.txt"; then rebooted=1; echo "rebooted the Mac (hypervisor)" | tee -a "$OUT/run.txt"; fi
+else
+    wait $guest; echo "run_guest exited by itself: $?" | tee -a "$OUT/run.txt"
+fi
 [ -n "$speaker" ] && { pkill -P $speaker 2>/dev/null; kill $speaker 2>/dev/null; }
 sleep 2
-if [ -e "$DEV" ]; then
+if [ $rebooted = 0 ] && [ -e "$DEV" ]; then
     timeout 60 python3 tools/reboot.py >> "$OUT/run.txt" 2>&1 && echo "rebooted the Mac" | tee -a "$OUT/run.txt" \
         || echo "reboot via proxy failed: the Mac needs the power key" | tee -a "$OUT/run.txt"
 fi
