@@ -1,0 +1,29 @@
+# 2a: macOS's configure + start, replayed from Linux
+
+Question: with nothing but the 8-byte configure and a start (trace 135-vt3), does the AOP's own first pass detect
+"Hey Siri" under Linux, that is, is the model already in the firmware?
+
+Patch: `patches/0002-aop-voicetrigger-replay.patch` (on top of `0001-aop-log-unhandled-epic-services.patch`):
+- when the AOP announces `aop-voicetrigger`, a work item sends, 2 s later and 0.5 s apart: get state, configure (0x100),
+  get state, start, get state x2 (`aop-voicetrigger tx ...` in the kernel log);
+- every entry on that channel is logged raw (`aop-voicetrigger rx type T len N: [..]`) instead of being decoded as EPIC.
+
+Build: the running kernel (`7.3.0-port+ #1 Sat Dec 5 22:52`) was built by the S2R work in `~/Work/src/row-main`
+(branch fix/apple-sio-crashed-sleep), not `~/Work/src/linux-port`; its `aop.ko` is the stock driver (the T2 logging
+module was replaced then). So the module is built there: apply 0001 + 0002, `make LLVM=1 drivers/soc/apple/aop.ko`,
+strip, revert the tree. 135 undefined symbols, all in `/proc/kallsyms`. (Building rebuilt row-main's Rust crate objects
+`rust/*.o`; same symbols, but a later full make there will relink vmlinux.)
+
+Files (`data/aop-voicetrigger-2a/`): `aop.ko.2a` (sha256 8c8541cc...), `aop.ko.installed-20261205-2258` (the module
+installed now, sha256 df16f928..., = row-main's stock build).
+
+Install (needs the owner's go; reboots):
+    sudo install -m644 data/aop-voicetrigger-2a/aop.ko.2a /lib/modules/7.3.0-port+/kernel/drivers/soc/apple/aop.ko
+    sudo depmod 7.3.0-port+
+    sudo bash ~/dev/Aurora-DeepIdle/GH-5-S2R-DjNaeemPaths/harness/usbtest/stage-main-uki.sh build   # then: install
+    reboot
+After the boot: `journalctl -k -b | grep -E 'aop-voicetrigger|AOP service'`, then say "Hey Siri" near the Mac and look
+for `rx type 0 len 56` lines (trigger packets: event number at byte 8, start/end sample at 0x20/0x24).
+Rollback: install `aop.ko.installed-20261205-2258` the same way, depmod, `stage-main-uki.sh rollback` (or build + install).
+Risk: the replay sends raw entries the stock driver never sends; if the firmware rejects or crashes on them, the AOP's
+other services (ALS, lid angle, lpai mic) may be down for that boot. The rollback restores them.

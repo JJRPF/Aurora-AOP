@@ -1,0 +1,131 @@
+--- a/drivers/soc/apple/aop.rs
++++ b/drivers/soc/apple/aop.rs
+@@ -768,6 +768,17 @@
+             // A message the endpoint cannot handle is skipped. The ring
+             // position is still good, and not advancing past the entry would
+             // read it again on every doorbell and stall the endpoint for good.
++            let vt_chan = VT_CHANNEL.load(Acquire);
++            if vt_chan != 0 && qeh.channel == vt_chan && u32::from(self.index) == VT_ENDPOINT.load(Acquire) {
++                let ty = qeh.ty;
++                dev_info!(client.dev, "aop-voicetrigger rx type {} len {}: {:02x?}\n", ty, msg_buf.len(), &msg_buf[..]);
++                rptr = next;
++                mem_sync();
++                self.iomem_write32(buf_offset + block_size, rptr as u32)?;
++                wptr = self.iomem_read32(buf_offset + block_size * 2)? as usize;
++                mem_sync();
++                continue;
++            }
+             match EPICHeaderFields::decode(&msg_buf) {
+                 None => {
+                     self.drop_message(&client.dev, fmt!("short message ({} bytes)", msg_buf.len()))
+@@ -1277,6 +1288,11 @@
+ /// before a reboot.
+ static RETIRED: Atomic<bool> = Atomic::new(false);
+ 
++// Aurora-AOP experiment (2a): the aop-voicetrigger service speaks its own small packets, not EPIC (trace 135-vt3,
++// Aurora-AOP docs/voicetrigger-protocol.md). Its channel and endpoint once announced; 0 = not seen.
++static VT_CHANNEL: Atomic<u32> = Atomic::new(0);
++static VT_ENDPOINT: Atomic<u32> = Atomic::new(0);
++
+ impl ChildDevice {
+     /// Keeps the child from binding to any driver again; it stays registered.
+     fn retire(&self) {
+@@ -1411,6 +1427,81 @@
+     }
+ }
+ 
++#[pin_data]
++struct VtReplayWork {
++    data: Arc<AopData>,
++    service: EPICService,
++    #[pin]
++    work: Work<VtReplayWork>,
++}
++
++impl_has_work! {
++    impl HasWork<Self, 0> for VtReplayWork { self.work }
++}
++
++impl VtReplayWork {
++    fn new(data: Arc<AopData>, service: EPICService) -> Result<Pin<KBox<Self>>> {
++        KBox::pin_init(
++            pin_init!(VtReplayWork { data, service, work <- new_work!("VtReplayWork::work") }),
++            GFP_KERNEL,
++        )
++    }
++}
++
++impl WorkItem for VtReplayWork {
++    type Pointer = Pin<KBox<VtReplayWork>>;
++
++    /// Sends macOS 13.5's sequence from trace 135-vt3, byte for byte after the queue header:
++    /// get state, configure (argument 0x100), get state, start, get state x2. Replies and triggers are logged by
++    /// recv_rb. Requests: 8 zero bytes, u16 sequence, 6 zero bytes, then the request words.
++    fn run(this: Pin<KBox<VtReplayWork>>) {
++        let steps: [(&str, &[u32]); 6] = [
++            ("get state", &[0, 1]),
++            ("configure", &[0, 0, 0x100, 0]),
++            ("get state", &[0, 1]),
++            ("start", &[0]),
++            ("get state", &[0, 1]),
++            ("get state", &[0, 1]),
++        ];
++        // SAFETY: plain sleep in process context (a work item).
++        unsafe { bindings::msleep(2000) };
++        for (seq, (what, words)) in steps.iter().enumerate() {
++            let mut msg = [0u8; 16 + 4 * 4];
++            msg[8..10].copy_from_slice(&(seq as u16).to_le_bytes());
++            for (i, w) in words.iter().enumerate() {
++                msg[16 + 4 * i..20 + 4 * i].copy_from_slice(&w.to_le_bytes());
++            }
++            let len = 16 + 4 * words.len();
++            let r = this.data.vt_send(&this.service, &msg[..len]);
++            dev_info!(this.data.dev, "aop-voicetrigger tx {} {}: {:02x?} -> {:?}\n", seq, what, &msg[..len], r);
++            if r.is_err() {
++                return;
++            }
++            // SAFETY: as above.
++            unsafe { bindings::msleep(500) };
++        }
++    }
++}
++
++impl AopData {
++    /// Writes one raw (non-EPIC) entry on `svc`'s channel and rings the doorbell; no reply is awaited.
++    fn vt_send(&self, svc: &EPICService, payload: &[u8]) -> Result<()> {
++        if self.transport_closing.load(Acquire) || self.crashed.load(Acquire) {
++            return Err(ENODEV);
++        }
++        if self.sleeping.load(Acquire) {
++            return Err(EAGAIN);
++        }
++        let ep_idx = afk_endpoint_index(svc.endpoint).ok_or(EINVAL)?;
++        let _turn = self.take_call_turn(ep_idx);
++        let mut rtk_guard = self.rtkit.lock();
++        let mut rtk = rtk_guard.as_mut().as_pin_mut().ok_or(ENODEV)?;
++        let mut ep = self.endpoints[ep_idx].lock();
++        let doorbell = ep.write_entry(self, svc.channel, EPIC_TYPE_NOTIFY, &[], payload)?;
++        rtk.as_mut().send_message(ep.index, doorbell)
++    }
++}
++
+ impl WorkItem for AopServiceRegisterWork {
+     type Pointer = Pin<KBox<AopServiceRegisterWork>>;
+ 
+@@ -1675,6 +1766,16 @@
+         if self.removing.load(Acquire) {
+             return Ok(());
+         }
++        if name == b"aop-voicetrigger" {
++            VT_ENDPOINT.store(u32::from(ep.index), Release);
++            VT_CHANNEL.store(channel, Release);
++            dev_info!(self.dev, "aop-voicetrigger on endpoint {:#04x} channel {:#x}: replaying macOS's configure + start\n", ep.index, channel);
++            match VtReplayWork::new(self.clone(), svc) {
++                Ok(work) => self.registration_queue.enqueue(work),
++                Err(e) => dev_err!(self.dev, "aop-voicetrigger: no replay work: {:?}\n", e),
++            }
++            return Ok(());
++        }
+         let dev_name = match claims.claim(svc, name) {
+             Ok(Some(dev_name)) => dev_name,
+             Ok(None) => {
