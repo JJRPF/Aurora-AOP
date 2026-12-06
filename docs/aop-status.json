@@ -1,15 +1,10 @@
 {
   "schema": 1,
-  "updated": "2026-12-05T21:40:00-05:00",
+  "updated": "2026-12-05T21:45:00-05:00",
   "overall": 25,
   "overall_note": "Rough guess with a wide error bar, set by hand. Survey, T1 (lpai capture) and T2 (service map) are done; the firmware announces an `aop-voicetrigger` service. Phases 3 and 4 (how to talk to it, what model) are open research and could turn out to be blocked by the firmware.",
   "machine": "14-inch MacBook Pro, M2 Pro (`T6020`, `apple,j414s`), Aurora Silicon Linux (not Asahi), kernel 7.3.0-port+",
-  "goal": {
-    "linux_w": 0,
-    "macos_w": 0,
-    "linux_night": "",
-    "macos_night": ""
-  },
+  "goal": "A Siri-style wake-word listener on the M2 Pro's Always-On Processor, under Aurora Silicon Linux (not Asahi): the AOP listens while the main processor sleeps, and a detection is an event any assistant can hook into. Target: Omarchy's native voice mode.",
   "phases": [
     {
       "id": 0,
@@ -100,24 +95,22 @@
     },
     {
       "id": 5,
-      "trail": "Assistant",
-      "name": "Omarchy Voice hook",
-      "short": "Trigger starts the assistant",
+      "trail": "Hook",
+      "name": "Wake-word hook",
+      "short": "A detection any assistant can use",
       "state": "partial",
-      "pct": 70,
-      "summary": "omarchy-voice (wombatoperator, MIT) is installed as the stand-in until Omarchy's official voice mode ships: bar widget, user service, Super+Shift+V. T3's wake daemon `aop-wake` runs on `lpai` and turns its listening on. Waiting on an OpenAI API key (owner) and a spoken test.",
+      "pct": 80,
+      "summary": "A detection shows a \"Heard\" notification and runs `omarchy-hook wake-word`, Omarchy's own hook runner: any assistant hooks in with a script in `~/.config/omarchy/hooks/wake-word.d/` (score and model as arguments). Starting an assistant is outside this project; Omarchy's native voice mode is the target. Fed today by the main-CPU stand-in (T3).",
       "done": [
-        "omarchy-voice installed from 8ef9d60 (python-websockets from pacman, bar widget, user service, Super+Shift+V); `doctor` passes except the missing OPENAI_API_KEY",
-        "`aop-wake` user service: `lpai` -> openWakeWord `hey_jarvis` -> `omarchy-voice listen toggle` (only from idle)",
-        "Offline check: TTS 'Hey Jarvis' in real lpai noise scores 0.98 to 1.00 at speech levels -45 to -75 dBFS and gains 0 to 36 dB; a control phrase stays at or below 0.01",
-        "Cost on the main CPU: about 5% of one core, wakes every 80 ms"
+        "`aop-wake-action`: notification, then `omarchy-hook wake-word <score> <model>`; checked with a test hook (fired with `0.97 hey_jarvis`)",
+        "`wake-word.d/example.sample` documents the interface (the runner skips `.sample` files)",
+        "omarchy-voice (installed earlier the same day as a stand-in assistant) removed: out of scope"
       ],
       "next": [
-        "Owner: OPENAI_API_KEY in ~/.config/omarchy-voice/env, then `systemctl --user start omarchy-voice`",
-        "Spoken test: say 'Hey Jarvis' at desk distance, read the scores in `journalctl --user -u aop-wake`, tune the threshold",
-        "Switch the action to Omarchy's official voice mode when it ships"
+        "Spoken test of the stand-in (owner): say 'Hey Jarvis', read `journalctl --user -u aop-wake`",
+        "Feed the same hook from the AOP's own trigger (phases 3 and 4) instead of the main CPU"
       ],
-      "gate": "Saying the phrase starts a spoken Omarchy Voice session."
+      "gate": "Saying the phrase gives the notification and runs the hook."
     },
     {
       "id": 6,
@@ -179,10 +172,10 @@
       "next": "Spoken test; then the AOP's own trigger"
     },
     {
-      "name": "Omarchy Voice",
-      "state": "partial",
-      "known": "omarchy-voice installed (widget, service, Super+Shift+V); needs an OpenAI API key. aop-wake turns it on from the lpai wake word.",
-      "next": "API key, spoken test"
+      "name": "Wake-word hook",
+      "state": "works",
+      "known": "`omarchy-hook wake-word <score> <model>` after a \"Heard\" notification; scripts in `~/.config/omarchy/hooks/wake-word.d/`.",
+      "next": "Fed by the AOP instead of the CPU"
     },
     {
       "name": "Suspend behaviour",
@@ -204,8 +197,8 @@
     },
     {
       "n": "T3",
-      "what": "`lpai` PCM to a userspace wake word to `omarchy-voice listen toggle`",
-      "result": "Running: aop-wake on lpai with hey_jarvis; offline TTS check passes; spoken test and API key pending"
+      "what": "`lpai` PCM to a userspace wake word to a \"Heard\" notification and `omarchy-hook wake-word`",
+      "result": "Running: aop-wake on lpai with hey_jarvis; offline TTS check passes; spoken test pending"
     },
     {
       "n": "T4",
@@ -232,7 +225,7 @@
     },
     {
       "step": "The assistant starts and speaks",
-      "linux": "Omarchy Voice, via `omarchy-voice listen toggle`"
+      "linux": "Out of scope: a detection runs `omarchy-hook wake-word`, which any assistant (Omarchy's native voice mode) can use"
     }
   ],
   "awake": [
@@ -252,9 +245,9 @@
       "detail": "`VoiceTrig ready!!` from `AppleAOPVoiceTriggerController v240.2` in the Nov 10 boot log."
     },
     {
-      "change": "Omarchy Voice hook point",
-      "saving": "found",
-      "detail": "`omarchy-voice listen toggle`, MIT licence, last push 2026-09-25."
+      "change": "Wake-word hook",
+      "saving": "works",
+      "detail": "Notification plus `omarchy-hook wake-word`, fed by `aop-wake` on `lpai` (main CPU, about 5% of one core)."
     }
   ],
   "sleep": [
@@ -290,7 +283,7 @@
     },
     {
       "title": "A wake word works today, on the main CPU",
-      "body": "`aop-wake` reads the AOP's low-power mic and runs openWakeWord's `hey_jarvis` on the main processor, then turns on omarchy-voice, the stand-in until Omarchy's own voice mode ships. Synthetic 'Hey Jarvis' mixed into real lpai noise scores 0.98 or more at every level tried. It costs about 5% of one core and wakes the CPU every 80 ms, which is what moving the first pass onto the AOP would save."
+      "body": "`aop-wake` reads the AOP's low-power mic and runs openWakeWord's `hey_jarvis` on the main processor; a detection shows a notification and runs `omarchy-hook wake-word`, which any assistant can hook into. Synthetic 'Hey Jarvis' mixed into real lpai noise scores 0.98 or more at every level tried. It costs about 5% of one core and wakes the CPU every 80 ms: the AOP doing the first pass, as Siri's does, is what removes that."
     },
     {
       "title": "The voice trigger is an AOP service of its own",
@@ -301,12 +294,8 @@
       "body": "A small network on the AOP scores the mic stream and wakes the main processor past a threshold; a larger network on the main processor checks it before Siri starts. First AOP versions used 5 layers of 32 units, then 5 layers of 192. The paper does not say how a non-Apple OS could load a detector onto the AOP. [Apple's paper](https://machinelearning.apple.com/research/hey-siri), read on 2026-12-05."
     },
     {
-      "title": "Omarchy Voice needs no wake word to integrate",
-      "body": "It starts muted and is toggled by a key, the bar widget or `omarchy-voice listen toggle`. A wake daemon calls that command. It captures through PipeWire at 16 or 24 kHz mono, so anything exposed as a PipeWire source works."
-    },
-    {
       "title": "Still a research project",
-      "body": "The low-power mic path works from userspace (T1); everything past it is open. The two hard questions are how a trigger event reaches Linux and whether an open model can run on the AOP. A userspace detector on the `lpai` PCM is the fallback and costs main-processor time."
+      "body": "The low-power mic, the voice-trigger service and a hook all exist; the listener still runs on the main CPU. The two hard questions are how to drive `aop-voicetrigger` (its messages) and whether an open model can run on the AOP."
     }
   ],
   "rules": [
@@ -334,8 +323,8 @@
       "how": "[Hey Siri: An On-device DNN-powered Voice Trigger](https://machinelearning.apple.com/research/hey-siri), the public description of the two-pass design. Cited and paraphrased, not copied."
     },
     {
-      "who": "wombatoperator",
-      "how": "[omarchy-voice](https://github.com/wombatoperator/omarchy-voice) (MIT), the assistant this path is meant to start."
+      "who": "openWakeWord (David Scripka)",
+      "how": "[openWakeWord](https://github.com/dscripka/openWakeWord) (Apache-2.0) and its `hey_jarvis` model, the main-CPU stand-in listener."
     }
   ]
 }

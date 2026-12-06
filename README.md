@@ -1,8 +1,9 @@
 # Aurora-AOP
 
 Always-On Processor (AOP) integration research for the 14" MacBook Pro M2 Pro (T6020, `apple,j414s`)
-on Aurora Silicon Linux (not Asahi). Goal: the native Siri-style wake path through the AOP for Omarchy Voice
-and other OS voice assistants.
+on Aurora Silicon Linux (not Asahi). Goal: a Siri-style wake-word listener on the AOP (it listens while the main
+processor sleeps), whose detections are an event any assistant can hook into. Target: Omarchy's native voice mode.
+Starting or running an assistant is out of scope.
 
 Start with [docs/status.md](docs/status.md): where everything stands, in one page.
 The full write-up is [docs/aop-research.md](docs/aop-research.md) and
@@ -10,13 +11,12 @@ The full write-up is [docs/aop-research.md](docs/aop-research.md) and
 
 ## Findings
 
-* **The AOP stack already runs on Aurora.** `aop`, `snd_soc_aop` and the sensor drivers are loaded on the J414s, with two
-  capture PCMs: `hpai` (in use by PipeWire) and `lpai`, the low-power microphone.
-* **The firmware has a voice-trigger controller.** The boot log shows `AppleAOPVoiceTriggerController v240.2`; the driver sends
-  `lpai` a config with `voice_trigger_channel: 1`. What it does is not known.
-* **Linux drops every other AOP service** without logging. A patch to list them is written, not compiled (`patches/`).
-* **Omarchy Voice needs only a toggle**: `omarchy-voice listen toggle`; it has no wake word.
-* Nothing past the read-only survey has been run. Live status: https://jjrpf.com/AOP/
+* **The AOP stack already runs on Aurora**, with a low-power mic capture (`lpai`, hw:0,1) that Linux can read today (T1).
+* **The firmware's voice trigger is an EPIC service of its own**, `aop-voicetrigger` on endpoint 0x28 (T2); Linux binds
+  nothing to it yet. Driving it (its messages, a model) is the open research.
+* **A stand-in listener works on the main CPU** (T3, `harness/aop-wake/`): openWakeWord `hey_jarvis` on `lpai`; a detection
+  shows a "Heard" notification and runs `omarchy-hook wake-word` (scripts in `~/.config/omarchy/hooks/wake-word.d/`).
+* Live status: https://jjrpf.com/AOP/
 
 ## Layout
 

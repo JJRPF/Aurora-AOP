@@ -1,4 +1,8 @@
-# Omarchy Voice
+# Omarchy Voice (out of scope since 2026-12-05)
+
+The owner scoped assistants out: this project delivers the listener and a hook (`omarchy-hook wake-word`); Omarchy's
+native voice mode is the target. wombatoperator/omarchy-voice was installed and removed the same evening (uninstall.sh --purge,
+python-websockets removed, bindings.lua identical to before). Kept as a record.
 
 Source: one web-search pass on 2026-12-05 (search summaries, links were redirects; **not yet verified against the repos**).
 

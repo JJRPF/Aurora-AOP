@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""aop-wake (T3): wake word on the AOP's low-power mic (lpai) -> start the voice assistant.
+"""aop-wake (T3): wake word on the AOP's low-power mic (lpai) -> "heard" notification and the wake-word hook.
 
 Reads the AOP `lpai` capture PCM (ALSA hw:0,1: S16_LE, 3 ch, 16 kHz, the only format the driver offers)
 with arecord, applies a fixed gain (lpai has no gain stage: about 27 dB quieter than PipeWire's mic),
 scores each 80 ms frame with an openWakeWord model on the main CPU, and on a detection runs the action
-command (default: aop-wake-action, which turns omarchy-voice listening on). Stand-in until the AOP's own
-`aop-voicetrigger` service can be used. Settings come from the environment (see aop-wake.env).
+command (default: aop-wake-action: a notification, then `omarchy-hook wake-word`, which any assistant can hook
+into). A main-CPU stand-in until the AOP's own `aop-voicetrigger` service does the listening, as Siri's does. Settings come from the environment (see aop-wake.env).
 """
 import os, sys, time, signal, subprocess, shlex
 import numpy as np
@@ -72,7 +72,7 @@ def main():
         if score >= THRESHOLD and now - last > COOLDOWN:
             last = now
             log(f"WAKE (score {score:.3f}): running {ACTION}")
-            subprocess.Popen(shlex.split(ACTION))
+            subprocess.Popen(shlex.split(ACTION) + [f"{score:.2f}", MODEL])
             m.reset()
 
 if __name__ == "__main__":

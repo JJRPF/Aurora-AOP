@@ -1,10 +1,7 @@
 #!/bin/bash
-# Default aop-wake action: turn omarchy-voice (wombatoperator, the stand-in until Omarchy's own voice mode ships)
-# listening ON. Toggles only from "idle", so a wake word never mutes a running conversation.
-# Swap this for the official voice mode's start command when it exists (AOP_WAKE_ACTION in aop-wake.env).
-st=$(omarchy-voice status --json 2>/dev/null | python3 -c 'import sys,json; print(json.load(sys.stdin).get("status",""))' 2>/dev/null)
-case "$st" in
-idle) omarchy-voice listen toggle ;;
-stopped|"") notify-send -u low "aop-wake" "Wake word heard, but omarchy-voice is not running" ;;
-*) : ;;  # already listening or busy
-esac
+# aop-wake action: the wake word was heard. Show it, then hand it to whatever hooks in.
+# Any assistant (Omarchy's native voice mode when it ships, or anything else) hooks in by putting an executable
+# script in ~/.config/omarchy/hooks/wake-word.d/; Omarchy's own hook runner runs them in order.
+# $1 = detector score, $2 = model name (both optional).
+notify-send -u low -a aop-wake "Heard" "Wake word ${2:+($2) }${1:+score $1}"
+command -v omarchy-hook >/dev/null && omarchy-hook wake-word "$@"

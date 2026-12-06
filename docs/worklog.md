@@ -44,3 +44,8 @@ Running log of what was run on the machine and what it showed. Times are local.
 - T3: `harness/aop-wake/` (openWakeWord 0.4.0, `hey_jarvis`, uv venv, user service `aop-wake`, enabled). Reads hw:0,1 ch0 at 96000 B/s, +24 dB, threshold 0.5; on a detection runs `aop-wake-action` (`omarchy-voice listen toggle` only from idle).
 - Offline check (`sweep.py`, Piper TTS mixed into real lpai noise): 'Hey Jarvis' 0.98 to 1.00 at -45 to -75 dBFS and 0 to 36 dB gain; 'Hey, what time is it?' at most 0.01. Synthetic speech only; the piper CLI cut clips short, the Python API was used. No speaker test (sinks: headphones and HDMI only; night).
 - CPU: 6.2% of one core with onnxruntime's default pool (21 threads); one inference thread, no spinning, BLAS capped: 4.7% and 6.0% (30 s, 60 s), 2 threads. Wakes every 80 ms.
+
+## 2026-12-05 21:45 Scope: listener and hook only
+- Owner: skip the voice-assistant part; the "Heard" notification is enough. The project is the Siri-style listener on the AOP, hookable by anything (target: Omarchy's native voice mode).
+- omarchy-voice removed (`uninstall.sh --purge`; python-websockets removed; `bindings.lua` byte-identical to before; backups tidied).
+- `aop-wake-action` now: notification, then `omarchy-hook wake-word <score> <model>` (Omarchy's hook runner, `~/.config/omarchy/hooks/wake-word.d/`). Checked with a temporary hook (got `0.97 hey_jarvis`); `example.sample` left there.

@@ -40,7 +40,8 @@ Method: read-only checks on the running J414s (kernel 7.3.0-port+), the boot log
    is invisible today. Patch `patches/0001-...` logs the names (T2, not compiled).
 6. **Setup endpoint 0x20 is "the low-power microphone's" source-ring binding** (`SETUP_SOURCE_EP`, op `0x6b803ce492bd9547`),
    per the code comment: another hint that the lpai path is the always-on one.
-7. **Omarchy Voice has no wake word and an easy hook**: `omarchy-voice listen toggle`. See `docs/omarchy-voice.md`.
+7. **Assistants are out of scope** (owner, 2026-12-05): a detection runs `omarchy-hook wake-word`, which any assistant can use
+   (target: Omarchy's native voice mode). The earlier Omarchy Voice survey is kept in `docs/omarchy-voice.md`.
 
 ## What is still unknown
 * Whether the firmware's trigger controller runs a detector without a model loaded from the host, and where macOS loads the
@@ -54,5 +55,5 @@ Method: read-only checks on the running J414s (kernel 7.3.0-port+), the boot log
 |---|---|---|---|
 | T1 | Capture 5 s from `hw:0,1` (lpai), read format and level (`harness/lpai-capture`) | opens the AOP audio path (normal use) | yes, asked below |
 | T2 | Log announced EPIC service names (`harness/aop-services`, patch) | rebuild and reload the `aop` module | yes |
-| T3 | lpai PCM -> userspace wake word -> `omarchy-voice listen toggle` | userspace only | after T1 |
+| T3 | lpai PCM -> userspace wake word -> "Heard" + `omarchy-hook wake-word` | userspace only | running (2026-12-05) |
 | T4 | Find the firmware trigger path (macOS side, `voice_trigger_channel`) | read-only research | no |
