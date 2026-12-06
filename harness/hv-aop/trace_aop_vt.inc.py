@@ -55,3 +55,8 @@ def _run_shell(self, *a, **k):
     return _orig_run_shell(self, *a, **k)
 hv.run_shell = _types.MethodType(_run_shell, hv)
 
+# Aurora-AOP: trace_aop.py still names EPICSubHeaderVer2 (EPICSubHeaderV2 in m1n1/fw/afk/epic.py; run 135-vt3). Its live
+# EPIC decode is stale in other places too (sub.type format, sub.timestamp); the raw dumps are decoded offline instead
+# (epic-decode.py), so this only stops the handler errors.
+EPICSubHeaderVer2 = EPICSubHeaderV2
+

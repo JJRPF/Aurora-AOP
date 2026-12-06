@@ -72,3 +72,17 @@ Running log of what was run on the machine and what it showed. Times are local.
 - Then every EPIC message raised `AttributeError: 'AFKRingBufSniffer' object has no attribute 'BLOCK_SIZE'` (Aura renamed it BLOCK_STEP in fw/afk/rbep.py; hv/trace_aop.py was not updated): 152194 SYNC tracer exceptions in 45 min, each entering the debug shell. The guest never left the rainbow logo (owner). No voice-trigger messages decoded.
 - At 07:11 `timeout` killed run_guest; tools/reboot.py then could not reach Aura ("needs the power key"), so the Mac sat at the logo until the owner power-cycled it (Linux up 15:52). The resume hook worked without the owner this time (opened herdr 15:52:08, prompt sent 15:52:20).
 - Fixes (trace_aop_vt.inc.py, hv-run-aop.sh): sniffer wptr at block_size * 2 (checked offline against a fake ring); every AOPTracer.handle_msg error is logged (rate-limited) instead of entering the shell; the run ends with an in-session reboot: the Pi creates `$OUT/reboot.flag` and sends SIGINT, the hypervisor stops the guest and calls run_shell, which the module overrides to call hv.reboot(). tools/reboot.py stays as the fallback. The handler guard and the reboot hook are not yet tested on the Mac.
+
+## 2026-12-06 15:57-16:25 Trace 1c run 135-vt3: first voice-trigger trace
+- Clean run: guest started 15:59:19, no tracer exceptions (handler guard logged 21 EPICSubHeaderVer2 errors and carried on),
+  Pi phrases 2 rounds, the Pi rebooted the Mac through the hypervisor 30 s after the last phrase (16:18:58), Linux up 16:19:16,
+  the resume hook opened herdr and sent the prompt by itself (16:19:39). Headphones 70%.
+- Result (`docs/voicetrigger-protocol.md` Observed, `data/hv-aop/135-vt3/summary.md`): endpoint 0x28 uses its own small
+  packet format on channel 0x1000000e: get state (FourCC `redy`/`cnfg`/`runn`), configure (8-byte argument 0x100), start (?),
+  and trigger packets with event number, trigger time, start/end sample and a score-like value. The AOP detected
+  'Hey Siri' 12 times (16:06:33-16:11:50); it was armed only at 16:06:28, not at boot (corrects the 1b static reading).
+  No model bytes went over the ring.
+- The Pi's TTS phrases at 16:14 and 16:18 produced no trigger; the AOP stayed `runn` (no further requests). To find out:
+  what the owner said and when (enrollment vs later), and whether the TTS voice or level is the problem.
+- Tools: harness/hv-aop/epic-decode.py (EPIC/AFK dumps without Aura), replay.py (Aura's replay; its EPIC decode is stale,
+  kept for reference). Raw dumps and said.txt local in ~/Work/macos-re-work/traces/135-vt3/.
