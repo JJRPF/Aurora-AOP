@@ -1,19 +1,23 @@
---- a/drivers/soc/apple/aop.rs
-+++ b/drivers/soc/apple/aop.rs
-@@ -1428,6 +1428,16 @@
-             b"las" => c_str!("las"),
-             b"als" => c_str!("als"),
-             _ => {
-+                // Log every service the firmware announces that no child
-+                // driver handles, to learn what else the AOP exposes
-+                // (for instance a voice trigger service).
+--- a/drivers/soc/apple/aop.rs	2026-12-05 21:01:09.072594484 -0500
++++ b/drivers/soc/apple/aop.rs	2026-12-05 21:01:09.081983334 -0500
+@@ -1677,7 +1677,19 @@
+         }
+         let dev_name = match claims.claim(svc, name) {
+             Ok(Some(dev_name)) => dev_name,
+-            Ok(None) => return Ok(()),
++            Ok(None) => {
++                // T2 (Aurora-AOP): log every service the firmware announces
++                // that no child driver takes (or that is already bound), to
++                // learn what else the AOP exposes, e.g. a voice trigger.
 +                dev_info!(
 +                    self.dev,
-+                    "unhandled AOP service '{}' on endpoint {:#04x} channel {}\n",
-+                    core::str::from_utf8(name).unwrap_or("?"),
++                    "AOP service \"{}\" on endpoint {:#04x} channel {}: no new device\n",
++                    BStr::from_bytes(name),
 +                    ep.index,
 +                    channel
 +                );
-                 return Ok(());
-             }
-         };
++                return Ok(());
++            }
+             Err(e) => {
+                 // Counted and logged as the endpoint's other dropped
+                 // messages are, with what the firmware announced.

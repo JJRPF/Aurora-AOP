@@ -13,3 +13,15 @@ Running log of what was run on the machine and what it showed. Times are local.
 - Apple's Hey Siri paper read against the page (notes in `docs/resources/hey-siri.md`).
 - Written, **not run**: T1 `harness/lpai-capture/run.sh` (opens the AOP audio path), T2 `patches/0001-aop-log-unhandled-epic-services.patch` (not compiled; needs module rebuild and reload). Both wait for the owner's go-ahead.
 - Page: jjrpf.com/AOP (PR JJRPF/jjrpf.com#13), data from `docs/aop-status.json`.
+
+## 2026-12-05 21:00 T1: lpai capture
+- `harness/lpai-capture/run.sh 5` (owner's go-ahead). `--dump-hw-params` of `hw:0,1`: S16_LE only, 3 channels only, 16 kHz only. 1 and 2 channel opens refused; 3 channels opened and recorded 5 s while PipeWire held `hpai`.
+- Levels (`analyse.py`, sox not installed): all three channels about -75 dBFS RMS (rms 5.7 to 6.0 counts), peaks under 110; RMS per 0.5 s 1 to 14 counts, the same shape on all three channels. Channel 1 has a constant offset, mean 223.6; channels 0 and 2 have mean 0.
+- Concurrent run: `pw-record` from `omarchy_asahi_mic` (started 0.3 s first) and 6 s of `lpai`. Quiet room: `lpai` -91 dBFS, PipeWire mic -64 dBFS (after its gain chain). Loudness envelopes (100 ms) correlate 0.76 at a 0.3 s lag, driven by one event: same acoustic input. One event, so a weak check.
+- No speech recorded (nobody spoke); speech level and channel 1's meaning still open. No AOP kernel messages during the capture.
+- Data: `data/lpai-capture/20261205-205939/` (WAVs local only, gitignored).
+
+## 2026-12-05 21:05 T2 not run
+- The patch written earlier targeted the omacom/linux-aurora copy and no longer applies. Rebased on the live source (`~/Work/src/linux-port`, which the running modules come from): logs in the `Ok(None)` arm of `register_service()`. The live driver knows 7 names (`aop_services.rs`), not 3. Dry run applies; not compiled; the kernel tree was not changed.
+- Not run without a reboot: services are announced at AOP boot, so a module reload is needed; `snd_soc_aop` is held by PipeWire and `remove()` keeps the AOP down until reboot if its shutdown is not acknowledged.
+- Unrelated: this boot logged a `precision 43575 too large` vsnprintf warning from `apple-sio` RTKit messages at 18:48.

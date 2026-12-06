@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "updated": "2026-12-05T21:00:00-05:00",
-  "overall": 10,
-  "overall_note": "Rough guess with a wide error bar, set by hand. Phase 0 (survey) is done; nothing past it has been run on the machine yet. Phases 3 and 4 are open research and could turn out to be blocked by the firmware.",
+  "updated": "2026-12-05T21:05:00-05:00",
+  "overall": 15,
+  "overall_note": "Rough guess with a wide error bar, set by hand. Phase 0 (survey) is done and T1 (lpai capture) has run; T2 needs a module reload that may need a reboot. Phases 3 and 4 are open research and could turn out to be blocked by the firmware.",
   "machine": "14-inch MacBook Pro, M2 Pro (`T6020`, `apple,j414s`), Aurora Silicon Linux (not Asahi), kernel 7.3.0-port+",
   "goal": {
     "linux_w": 0,
@@ -34,17 +34,20 @@
       "trail": "Capture",
       "name": "Low-power microphone",
       "short": "Does `lpai` deliver audio, and in what format",
-      "state": "todo",
-      "pct": 0,
-      "summary": "Test T1: a 5 s userspace capture from `hw:0,1` with `harness/lpai-capture/run.sh`. Written, not run: it opens the AOP audio path, so it waits for the owner's go-ahead.",
+      "state": "done",
+      "pct": 100,
+      "summary": "Test T1 ran 2026-12-05 21:00 (`harness/lpai-capture/run.sh`). `lpai` (`hw:0,1`) opens alongside PipeWire's `hpai` and delivers real audio. The driver offers one format only: S16_LE, 3 channels, 16 kHz. No speech was recorded yet; the room was quiet.",
       "done": [
-        "Harness written"
+        "Format: S16_LE, 3 channels, 16 kHz only (`--dump-hw-params`); 1 and 2 channels are refused",
+        "Level: about -75 dBFS RMS on all three channels in a quiet room (5 s), -91 dBFS in a quieter 6 s; peaks under 110 of 32767",
+        "All three channels follow the same loudness over time; channel 1 carries a constant offset of about +224",
+        "Recorded at the same time as PipeWire's mic (`hpai`, -64 dBFS after its gain chain), the one loud event lands in both, 0.3 s apart, which is the start offset of the two recordings: same acoustic input"
       ],
       "next": [
-        "Run T1 and read rate, channels, sample width and level",
-        "Repeat 3 times to separate noise floor from speech"
+        "Repeat with speech at normal volume, 3 times, to get speech level against the noise floor",
+        "Find what channel 1's offset is (a trigger or score channel, or a raw DC offset)"
       ],
-      "gate": "`lpai` gives non-silent audio at a known format."
+      "gate": "`lpai` gives non-silent audio at a known format. Passed for ambient sound; speech not yet tested."
     },
     {
       "id": 2,
@@ -53,7 +56,7 @@
       "short": "Which services the firmware announces",
       "state": "todo",
       "pct": 0,
-      "summary": "Test T2. The driver binds only `aop-audio`, `las` and `als`; any other announced service name is dropped without a log line. A patch logs them. It is not compiled or tested, and it needs the `aop` module rebuilt and reloaded.",
+      "summary": "Test T2. The live driver (`~/Work/src/linux-port`, `aop_services.rs`) makes a device for `aop-audio`, `las`, `als`, `accel`, `gyro`, `devmotion6` and `als-temp` and returns for any other announced name without a log line. The patch (rebased on the live source 2026-12-05, applies cleanly, not compiled) logs them. Services are announced when the AOP boots, so seeing them needs the `aop` module reloaded, and the driver keeps the AOP down until reboot if its shutdown is not acknowledged: plan T2 as a reboot test.",
       "done": [
         "Patch written (`patches/0001-aop-log-unhandled-epic-services.patch`)"
       ],
@@ -135,7 +138,7 @@
     {
       "name": "EPIC services",
       "state": "partial",
-      "known": "The driver registers `aop-audio`, `las`, `als`; other announced services are dropped silently.",
+      "known": "The live driver makes devices for 7 service names (audio, las, als, accel, gyro, devmotion6, als-temp); any other announced service is dropped silently.",
       "next": "Log them (T2)"
     },
     {
@@ -146,9 +149,9 @@
     },
     {
       "name": "Low-power mic (`lpai`)",
-      "state": "open",
-      "known": "Capture PCM on card 0 device 1, free. Format and content not yet read.",
-      "next": "Capture (T1)"
+      "state": "works",
+      "known": "Card 0 device 1. Opens alongside `hpai`; S16_LE, 3 ch, 16 kHz; real audio at about -75 dBFS in a quiet room. Channel 1 has a +224 offset.",
+      "next": "Speech test; what channel 1 is"
     },
     {
       "name": "Voice-trigger channel",
@@ -185,17 +188,17 @@
     {
       "n": "T1",
       "what": "Capture 5 s from `hw:0,1` (`lpai`) and read the format and level",
-      "result": "Written, not run: waiting for the owner's go-ahead"
+      "result": "Ran 2026-12-05: S16_LE 3 ch 16 kHz, real audio (-75 dBFS quiet room), same input as `hpai`. Speech not yet tested"
     },
     {
       "n": "T2",
       "what": "Log every announced EPIC service name with a patched `aop` module",
-      "result": "Patch written, not compiled or tested; needs a module rebuild and reload"
+      "result": "Patch rebased on the live source, applies cleanly, not compiled; needs the `aop` module reloaded, planned as a reboot test"
     },
     {
       "n": "T3",
       "what": "`lpai` PCM to a userspace wake word to `omarchy-voice listen toggle`",
-      "result": "After T1"
+      "result": "Unblocked by T1"
     },
     {
       "n": "T4",
@@ -250,13 +253,13 @@
   "sleep": [
     {
       "what": "Microphone capture from `lpai`",
-      "value": "not measured",
-      "detail": "T1 not run."
+      "value": "-75 dBFS RMS",
+      "detail": "T1, 5 s, quiet room, all 3 channels; S16_LE 3 ch 16 kHz. Awake, not in sleep."
     },
     {
       "what": "Announced AOP services",
       "value": "not measured",
-      "detail": "T2 not run."
+      "detail": "T2 not run; needs a module reload, planned with a reboot."
     },
     {
       "what": "Cost of an armed low-power mic path",
@@ -275,8 +278,12 @@
       "body": "The AOP boots with its voice-trigger controller (`AppleAOPVoiceTriggerController v240.2`). Linux has not talked to it. The only trace in the kernel is a `voice_trigger_channel: 1` field in the `lpai` channel config Asahi's audio driver sends. Source: boot log and `aop_audio.rs` ([data](https://github.com/JJRPF/Aurora-AOP/tree/main/data/aop-driver-survey))."
     },
     {
+      "title": "The low-power mic works from Linux today",
+      "body": "T1: `arecord -D hw:0,1` opens the AOP's `lpai` capture while PipeWire holds `hpai`. It gives 16 kHz, 16-bit, 3 channels and nothing else, at about -75 dBFS in a quiet room, the same sounds the main mic hears. A userspace wake word can read it now; whether this path costs less than `hpai` is untested."
+    },
+    {
       "title": "Linux hides every other AOP service",
-      "body": "`register_service()` binds `aop-audio`, `las` and `als` and returns for any other name without logging. If a voice-trigger service is announced, nobody would see it today. A one-line `dev_info!` patch would show the list; it is not compiled or tested."
+      "body": "The live driver makes devices for seven service names (`aop-audio`, `las`, `als`, `accel`, `gyro`, `devmotion6`, `als-temp`, in `aop_services.rs`) and returns for any other without logging. If a voice-trigger service is announced, nobody would see it today. A `dev_info!` patch shows the list; it applies to the live source but is not compiled or run."
     },
     {
       "title": "Apple's design has two passes",
@@ -288,7 +295,7 @@
     },
     {
       "title": "Still a research project",
-      "body": "Nothing past the survey has run. The two hard questions are how a trigger event reaches Linux and whether an open model can run on the AOP. A userspace detector on the `lpai` PCM is the fallback and costs main-processor time."
+      "body": "The low-power mic path works from userspace (T1); everything past it is open. The two hard questions are how a trigger event reaches Linux and whether an open model can run on the AOP. A userspace detector on the `lpai` PCM is the fallback and costs main-processor time."
     }
   ],
   "rules": [

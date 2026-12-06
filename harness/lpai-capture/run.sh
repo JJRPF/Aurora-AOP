@@ -14,11 +14,12 @@ mkdir -p "$OUT"
   echo "--- pipewire holders of hpai"; fuser -v /dev/snd/pcmC0D0c 2>&1
 } > "$OUT/env.txt" 2>&1
 # Format discovery comes from the dump above; try the common formats until one opens.
-for fmt in S16_LE S32_LE; do for ch in 1 2 3; do
+# The driver offers only S16_LE, 3 ch, 16 kHz (T1, 2026-12-05); the loop is kept in case that changes.
+for fmt in S16_LE S32_LE; do for ch in 3 1 2; do
   f="$OUT/lpai-${fmt}-${ch}ch.wav"
   if arecord -D hw:0,1 -f "$fmt" -c "$ch" -r 16000 -d "$SECS" "$f" >"$OUT/arecord-${fmt}-${ch}.log" 2>&1; then
     echo "OK $fmt ${ch}ch 16k" | tee -a "$OUT/result.txt"
-    sox "$f" -n stat 2>&1 | tee -a "$OUT/result.txt" || true
+    python3 "$(dirname "$0")/analyse.py" "$f" 2>&1 | tee -a "$OUT/result.txt"
     exit 0
   fi
 done; done
