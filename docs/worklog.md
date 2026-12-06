@@ -25,3 +25,6 @@ Running log of what was run on the machine and what it showed. Times are local.
 - The patch written earlier targeted the omacom/linux-aurora copy and no longer applies. Rebased on the live source (`~/Work/src/linux-port`, which the running modules come from): logs in the `Ok(None)` arm of `register_service()`. The live driver knows 7 names (`aop_services.rs`), not 3. Dry run applies; not compiled; the kernel tree was not changed.
 - Not run without a reboot: services are announced at AOP boot, so a module reload is needed; `snd_soc_aop` is held by PipeWire and `remove()` keeps the AOP down until reboot if its shutdown is not acknowledged.
 - Unrelated: this boot logged a `precision 43575 too large` vsnprintf warning from `apple-sio` RTKit messages at 18:48.
+
+## 2026-12-05 21:15 T2 staged for a reboot
+- Patched `aop.ko` built (linux-port tree reverted after), symbols checked against the running kernel, installed; default UKI rebuilt and installed with DeepIdle's `stage-main-uki.sh` (a16daaea, backup d272cb52). Details and rollback: `harness/aop-services/README.md`. Next: reboot, `harness/aop-services/after-reboot.sh`.

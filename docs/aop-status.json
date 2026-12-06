@@ -193,7 +193,7 @@
     {
       "n": "T2",
       "what": "Log every announced EPIC service name with a patched `aop` module",
-      "result": "Patch rebased on the live source, applies cleanly, not compiled; needs the `aop` module reloaded, planned as a reboot test"
+      "result": "Patched module built and installed in the default boot image; waiting on a reboot"
     },
     {
       "n": "T3",
