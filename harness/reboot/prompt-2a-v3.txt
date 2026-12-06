@@ -1,0 +1,12 @@
+Boot resume (Aurora-AOP, step 2a v3). Working dir ~/dev/Aurora-AOP.
+1. rm -f ~/.local/state/aurora-aop/resume
+2. Owner's standing instruction: keep going (fix, reboot with `bash harness/reboot/reboot.sh harness/reboot/prompt-2a-v3.txt 30`)
+   until "Hey Siri" on the AOP is completely ready for the owner to test. The CPU listener aop-wake stays disabled.
+3. Check: `journalctl -k -b | grep -E 'aop-voicetrigger|co-processor has crashed|AOP firmware'` (expect redy and the
+   debugfs files call + configure), arecord -l (lpai), IIO, `systemctl --user is-active aop-vt-listen aop-wake`.
+4. Arm by hand: `sudo /usr/local/bin/aop-vt-arm` (model /var/lib/aurora-aop/vt-model.bin = en-US rtblob_1_0.bin,
+   16176 B). Read the kernel log: configure retcode, firmware syslog lines, state cnfg then runn after start 0x23.
+   If configure fails on size, try the model zero-padded to 0xa000 (macOS sent txlen 0xa000). A crash ends this boot's tries.
+5. When runn: `sudo systemctl enable aop-vt-arm.service`, reboot once to prove the boot arming, then confirm runn,
+   aop-vt-listen active, aop-wake inactive, and tell the owner it is ready to test ("Hey Siri" -> "Heard").
+6. Log each step in docs/worklog.md (+ status.md, harness/aop-voicetrigger-2a/README.md); commit and push after each.
