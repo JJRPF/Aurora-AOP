@@ -13,11 +13,13 @@ live page https://jjrpf.com/AOP/ (data: `aop-status.json`).
   real audio at about -75 dBFS in a quiet room, the same input as `hpai`. Channel 1 has a +224 offset. Speech not yet tested.
 * **The firmware announces an `aop-voicetrigger` service** (T2, endpoint 0x28, channel 0x1000000e), plus `wakehint` (0x25),
   `cma` (0x2c) and `SPUApp` (0x20). The live driver binds none of the four.
-* **Omarchy Voice has no wake word**; `omarchy-voice listen toggle` is the hook.
-* Overall about 20%, a hand-set guess.
+* **Wake word works on the main CPU (T3, stand-in).** `aop-wake` (user service) reads `lpai`, runs openWakeWord
+  `hey_jarvis` (about 5% of one core) and turns on omarchy-voice (installed: widget, service, Super+Shift+V), the stand-in
+  until Omarchy's official voice mode ships. omarchy-voice still needs an OpenAI API key; spoken test pending.
+* Overall about 25%, a hand-set guess.
 
 ## Next
 * T4: the `aop-voicetrigger` message set (macOS side: AppleAOPVoiceTrigger), before Linux talks to it.
 * T1 again with speech (3 runs; needs the owner) for speech level and what channel 1 is.
-* T3: `lpai` to a userspace wake word to `omarchy-voice listen toggle` (fallback path, unblocked).
+* Owner: OpenAI API key for omarchy-voice; say "Hey Jarvis" to test aop-wake (scores in `journalctl --user -u aop-wake`).
 * The default boot image keeps the T2 `aop.ko` (4 extra boot log lines); rollback in `harness/aop-services/README.md`.

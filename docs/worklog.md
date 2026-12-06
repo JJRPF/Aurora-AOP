@@ -38,3 +38,9 @@ Running log of what was run on the machine and what it showed. Times are local.
 - Unbound services announced (2.652 to 2.655 s): `wakehint` ep 0x25 ch 268435457, `cma` ep 0x2c ch 268435468, `SPUApp` ep 0x20 ch 268435456, **`aop-voicetrigger` ep 0x28 ch 268435470**. The known services (audio, las, als) are not logged by the patch (they take the device path).
 - Health: aop, snd_soc_aop, aop_als, aop_las loaded; card 0 present; 3 s `lpai` capture fine (-91 dBFS quiet); IIO `aop-sensors-als`, `aop-sensors-las` present. No AOP errors this boot.
 - Reboot run ended: no further test needs a reboot until the voicetrigger message set is known (T4). DeepIdle's resume hook restored. The patched `aop.ko` stays in the default image (log lines only).
+
+## 2026-12-05 21:40 omarchy-voice installed; T3 aop-wake running
+- Owner: use omarchy-voice for now, until Omarchy's official voice mode ships. Installed from wombatoperator/omarchy-voice 8ef9d60 (details in `docs/omarchy-voice.md`). Not running: needs OPENAI_API_KEY in `~/.config/omarchy-voice/env` (owner).
+- T3: `harness/aop-wake/` (openWakeWord 0.4.0, `hey_jarvis`, uv venv, user service `aop-wake`, enabled). Reads hw:0,1 ch0 at 96000 B/s, +24 dB, threshold 0.5; on a detection runs `aop-wake-action` (`omarchy-voice listen toggle` only from idle).
+- Offline check (`sweep.py`, Piper TTS mixed into real lpai noise): 'Hey Jarvis' 0.98 to 1.00 at -45 to -75 dBFS and 0 to 36 dB gain; 'Hey, what time is it?' at most 0.01. Synthetic speech only; the piper CLI cut clips short, the Python API was used. No speaker test (sinks: headphones and HDMI only; night).
+- CPU: 6.2% of one core with onnxruntime's default pool (21 threads); one inference thread, no spinning, BLAS capped: 4.7% and 6.0% (30 s, 60 s), 2 threads. Wakes every 80 ms.
