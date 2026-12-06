@@ -26,3 +26,4 @@ live page https://jjrpf.com/AOP/ (data: `aop-status.json`).
 * The default boot image keeps the T2 `aop.ko` (4 extra boot log lines); rollback in `harness/aop-services/README.md`.
 
 **2026-12-06 17:45:** 2a v3 works: Linux arms the AOP's Hey Siri first pass (configure = EPIC COMMAND 0x22 with the en-US rtblob padded to 0xa000, start 0x23, state `runn`), armed at boot by aop-vt-arm.service; lpai held running (aop-vt-mic); triggers -> aop-vt-listen -> "Heard" + `omarchy-hook wake-word`. Waiting on the owner's voice test.
+**2026-12-06 17:40:** proof boot OK: armed automatically at boot (runn). Ready for the owner's voice test.

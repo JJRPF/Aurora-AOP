@@ -134,3 +134,10 @@ Running log of what was run on the machine and what it showed. Times are local.
 - Self-test with the Pi's Piper "Hey Siri" over the JLab headphones: no report; the lpai capture shows the headphones
   barely reached the mic (peak 3-7 of 32767), and the TTS never triggered macOS either. The owner's voice is the test.
 - Enabled: `aop-vt-arm.service` (root, boot), `aop-vt-mic` + `aop-vt-listen` (user). `aop-wake` (CPU) disabled.
+
+## 2026-12-06 17:40 Proof boot: automatic arming works
+- `aop-vt-arm.service` at boot: `redy` -> configure -> `cnfg` -> start -> `runn`. A second run: "already running".
+  No AOP crash; lpai and IIO present; `aop-vt-listen` and `aop-vt-mic` active, `aop-wake` inactive.
+- Ready for the owner's test: "Hey Siri" near the Mac -> "Heard" (+ `omarchy-hook wake-word "" aop-hey-siri`).
+- Not yet known: whether the AOP detects with the owner's voice under Linux (TTS can't test it); whether arming survives
+  suspend/resume (S2R); whether `aop-vt-mic` (lpai held running) is needed at all.
