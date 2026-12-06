@@ -16,3 +16,6 @@ Risk of the reload: unloading `aop` needs `snd_soc_aop` free (PipeWire holds it)
 - `aop` is in the default UKI's initramfs, so the UKI was rebuilt with Aurora-DeepIdle `harness/usbtest/stage-main-uki.sh build` + `install` (same kernel and cmdline, verified): UKI a16daaea, previous d272cb52 in `/var/lib/deepidle/esp-backup`.
 - After the reboot: `harness/aop-services/after-reboot.sh`.
 - Rollback: `sudo install -m644 data/aop-services/backup/aop.ko.orig-20261205-1813 /lib/modules/7.3.0-port+/kernel/drivers/soc/apple/aop.ko && sudo depmod 7.3.0-port+`, then `sudo bash .../stage-main-uki.sh rollback` (old UKI and hash back). Other limine entries were not touched.
+
+2026-12-05 21:18 T2 result (`data/aop-services/20261205-212024/`): unbound services `wakehint` 0x25 ch 0x10000001, `cma` 0x2c ch 0x1000000c, `SPUApp` 0x20 ch 0x10000000,
+`aop-voicetrigger` 0x28 ch 0x1000000e. Health OK (drivers, lpai capture, IIO als/las). The patched module stays installed.

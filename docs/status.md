@@ -11,14 +11,13 @@ live page https://jjrpf.com/AOP/ (data: `aop-status.json`).
   The driver sends `lpai` a config with `voice_trigger_channel: 1`; what that does is unknown.
 * **The low-power mic works from Linux (T1, 2026-12-05).** `hw:0,1` opens beside PipeWire's `hpai`: S16_LE, 3 ch, 16 kHz only,
   real audio at about -75 dBFS in a quiet room, the same input as `hpai`. Channel 1 has a +224 offset. Speech not yet tested.
-* **The live driver drops every AOP service except its seven known names** (audio, las, als, accel, gyro, devmotion6,
-  als-temp) without a log line, so a trigger service would be invisible.
+* **The firmware announces an `aop-voicetrigger` service** (T2, endpoint 0x28, channel 0x1000000e), plus `wakehint` (0x25),
+  `cma` (0x2c) and `SPUApp` (0x20). The live driver binds none of the four.
 * **Omarchy Voice has no wake word**; `omarchy-voice listen toggle` is the hook.
-* Overall about 15%, a hand-set guess.
+* Overall about 20%, a hand-set guess.
 
 ## Next
-* T1 again with speech (3 runs) for speech level and what channel 1 is.
-* T2 service log: patch rebased on `~/Work/src/linux-port`, applies, not compiled. Needs the `aop` module reloaded; the
-  driver keeps the AOP down until reboot if its shutdown is not acknowledged, so it is planned with a reboot.
-* T3: `lpai` to a userspace wake word to `omarchy-voice listen toggle` (unblocked).
-* T4: find the trigger interface on the macOS side.
+* T4: the `aop-voicetrigger` message set (macOS side: AppleAOPVoiceTrigger), before Linux talks to it.
+* T1 again with speech (3 runs; needs the owner) for speech level and what channel 1 is.
+* T3: `lpai` to a userspace wake word to `omarchy-voice listen toggle` (fallback path, unblocked).
+* The default boot image keeps the T2 `aop.ko` (4 extra boot log lines); rollback in `harness/aop-services/README.md`.

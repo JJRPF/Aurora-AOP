@@ -1,0 +1,4 @@
+[    2.652538] archlinux kernel: apple_aop 2a6c00000.aop: AOP service "wakehint" on endpoint 0x25 channel 268435457: no new device
+[    2.653881] archlinux kernel: apple_aop 2a6c00000.aop: AOP service "cma" on endpoint 0x2c channel 268435468: no new device
+[    2.655064] archlinux kernel: apple_aop 2a6c00000.aop: AOP service "SPUApp" on endpoint 0x20 channel 268435456: no new device
+[    2.655342] archlinux kernel: apple_aop 2a6c00000.aop: AOP service "aop-voicetrigger" on endpoint 0x28 channel 268435470: no new device

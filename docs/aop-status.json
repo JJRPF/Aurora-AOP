@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "updated": "2026-12-05T21:05:00-05:00",
-  "overall": 15,
-  "overall_note": "Rough guess with a wide error bar, set by hand. Phase 0 (survey) is done and T1 (lpai capture) has run; T2 needs a module reload that may need a reboot. Phases 3 and 4 are open research and could turn out to be blocked by the firmware.",
+  "updated": "2026-12-05T21:30:00-05:00",
+  "overall": 20,
+  "overall_note": "Rough guess with a wide error bar, set by hand. Survey, T1 (lpai capture) and T2 (service map) are done; the firmware announces an `aop-voicetrigger` service. Phases 3 and 4 (how to talk to it, what model) are open research and could turn out to be blocked by the firmware.",
   "machine": "14-inch MacBook Pro, M2 Pro (`T6020`, `apple,j414s`), Aurora Silicon Linux (not Asahi), kernel 7.3.0-port+",
   "goal": {
     "linux_w": 0,
@@ -54,17 +54,19 @@
       "trail": "Services",
       "name": "Service map",
       "short": "Which services the firmware announces",
-      "state": "todo",
-      "pct": 0,
-      "summary": "Test T2. The live driver (`~/Work/src/linux-port`, `aop_services.rs`) makes a device for `aop-audio`, `las`, `als`, `accel`, `gyro`, `devmotion6` and `als-temp` and returns for any other announced name without a log line. The patch (rebased on the live source 2026-12-05, applies cleanly, not compiled) logs them. Services are announced when the AOP boots, so seeing them needs the `aop` module reloaded, and the driver keeps the AOP down until reboot if its shutdown is not acknowledged: plan T2 as a reboot test.",
+      "state": "done",
+      "pct": 100,
+      "summary": "Test T2 ran 2026-12-05 21:18 (patched `aop.ko` in the default boot image, one reboot). Besides the seven names the driver knows, the firmware announces four services that get no device: `wakehint` (endpoint 0x25), `cma` (0x2c), `SPUApp` (0x20) and **`aop-voicetrigger` (0x28, channel 0x1000000e)**. AOP, mic, light and lid sensors stayed healthy.",
       "done": [
-        "Patch written (`patches/0001-aop-log-unhandled-epic-services.patch`)"
+        "`aop-voicetrigger` on endpoint 0x28, channel 268435470 (0x1000000e): the firmware's voice-trigger controller is reachable as an EPIC service",
+        "`wakehint` on 0x25, `cma` on 0x2c, `SPUApp` on 0x20: also announced, also unbound",
+        "Announced 0.5 ms after `VoiceTrig ready!!` and before `AOP IS READY` (2.652 to 2.655 s after boot)",
+        "Health after the boot: aop, snd_soc_aop, aop_als, aop_las loaded; `lpai` records; IIO als and las present"
       ],
       "next": [
-        "Build the module out of tree",
-        "Reload it and read the kernel log"
+        "Phase 3: learn the `aop-voicetrigger` message set (macOS side, T4) before any Linux code talks to it"
       ],
-      "gate": "The full list of announced service names, with a voice-trigger service present or ruled out."
+      "gate": "The voice-trigger service is found. Passed."
     },
     {
       "id": 3,
@@ -73,7 +75,7 @@
       "short": "How a detection reaches the main processor",
       "state": "todo",
       "pct": 0,
-      "summary": "Open research. What `voice_trigger_channel` selects, whether the firmware runs a detector without a host-loaded model, and how an event arrives (report, interrupt or PCM flag). The macOS side is the next lead.",
+      "summary": "Open research, now with a target: the `aop-voicetrigger` EPIC service on endpoint 0x28. What messages it takes (arm, model load, threshold), what it reports on a detection, and how `voice_trigger_channel` on `lpai` ties in. Nothing on Linux talks to it yet.",
       "done": [],
       "next": [
         "Look at the macOS kernelcache and the AOP audio kext for the trigger interface",
@@ -137,9 +139,9 @@
     },
     {
       "name": "EPIC services",
-      "state": "partial",
-      "known": "The live driver makes devices for 7 service names (audio, las, als, accel, gyro, devmotion6, als-temp); any other announced service is dropped silently.",
-      "next": "Log them (T2)"
+      "state": "works",
+      "known": "Announced (T2): the 7 known names plus `wakehint` 0x25, `cma` 0x2c, `SPUApp` 0x20, `aop-voicetrigger` 0x28; the last four get no device.",
+      "next": "A client for `aop-voicetrigger`"
     },
     {
       "name": "High-quality mic (`hpai`)",
@@ -162,8 +164,8 @@
     {
       "name": "Firmware trigger controller",
       "state": "open",
-      "known": "Starts at boot: `AppleAOPVoiceTriggerController v240.2`, built Jun 30 2023 (firmware log). No Linux code talks to it by name.",
-      "next": "Find its service and messages"
+      "known": "Starts at boot (`AppleAOPVoiceTriggerController v240.2`) and announces the EPIC service `aop-voicetrigger` on endpoint 0x28 (T2). No Linux driver binds it.",
+      "next": "Its message set (T4)"
     },
     {
       "name": "Wake-word model",
@@ -193,7 +195,7 @@
     {
       "n": "T2",
       "what": "Log every announced EPIC service name with a patched `aop` module",
-      "result": "Patched module built and installed in the default boot image; waiting on a reboot"
+      "result": "Ran 2026-12-05: `aop-voicetrigger` on endpoint 0x28, plus `wakehint`, `cma`, `SPUApp`, all unbound; AOP healthy"
     },
     {
       "n": "T3",
@@ -203,7 +205,7 @@
     {
       "n": "T4",
       "what": "Find the firmware trigger path on the macOS side",
-      "result": "Read-only research, not started"
+      "result": "Next: the `aop-voicetrigger` message set"
     }
   ],
   "macos_sleep": [
@@ -258,8 +260,8 @@
     },
     {
       "what": "Announced AOP services",
-      "value": "not measured",
-      "detail": "T2 not run; needs a module reload, planned with a reboot."
+      "value": "11 services",
+      "detail": "T2: 7 bound by the driver, 4 not (`wakehint`, `cma`, `SPUApp`, `aop-voicetrigger`)."
     },
     {
       "what": "Cost of an armed low-power mic path",
@@ -282,8 +284,8 @@
       "body": "T1: `arecord -D hw:0,1` opens the AOP's `lpai` capture while PipeWire holds `hpai`. It gives 16 kHz, 16-bit, 3 channels and nothing else, at about -75 dBFS in a quiet room, the same sounds the main mic hears. A userspace wake word can read it now; whether this path costs less than `hpai` is untested."
     },
     {
-      "title": "Linux hides every other AOP service",
-      "body": "The live driver makes devices for seven service names (`aop-audio`, `las`, `als`, `accel`, `gyro`, `devmotion6`, `als-temp`, in `aop_services.rs`) and returns for any other without logging. If a voice-trigger service is announced, nobody would see it today. A `dev_info!` patch shows the list; it applies to the live source but is not compiled or run."
+      "title": "The voice trigger is an AOP service of its own",
+      "body": "T2 logged every service the firmware announces. Four get no Linux device, among them `aop-voicetrigger` on endpoint 0x28, announced right after `VoiceTrig ready!!`. The firmware side of Hey Siri is reachable through the same EPIC transport the light sensor and the mic already use; what is missing is a client that knows its messages."
     },
     {
       "title": "Apple's design has two passes",

@@ -32,3 +32,9 @@ Running log of what was run on the machine and what it showed. Times are local.
 ## 2026-12-05 21:25 Unattended reboots set up
 - Owner's go-ahead: reboots by `sudo reboot` allowed, continue without them for test series. Hook `harness/reboot/aop-resume` installed as an Omarchy post-boot hook (modelled on DeepIdle's `deepidle-resume`); `harness/reboot/reboot.sh` arms it and reboots. DeepIdle's resume hook paused (`resume.paused-for-aurora-aop`).
 - Rebooting into T2 with `harness/reboot/prompt-t2.txt`.
+
+## 2026-12-05 21:18 T2: AOP service map (one unattended reboot)
+- Booted the default UKI a16daaea with the patched `aop.ko` (sha256 c68e8421, confirmed). Resume hook delivered the prompt 1.5 min after boot.
+- Unbound services announced (2.652 to 2.655 s): `wakehint` ep 0x25 ch 268435457, `cma` ep 0x2c ch 268435468, `SPUApp` ep 0x20 ch 268435456, **`aop-voicetrigger` ep 0x28 ch 268435470**. The known services (audio, las, als) are not logged by the patch (they take the device path).
+- Health: aop, snd_soc_aop, aop_als, aop_las loaded; card 0 present; 3 s `lpai` capture fine (-91 dBFS quiet); IIO `aop-sensors-als`, `aop-sensors-las` present. No AOP errors this boot.
+- Reboot run ended: no further test needs a reboot until the voicetrigger message set is known (T4). DeepIdle's resume hook restored. The patched `aop.ko` stays in the default image (log lines only).
