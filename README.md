@@ -10,7 +10,13 @@ The full write-up is [docs/aop-research.md](docs/aop-research.md) and
 
 ## Findings
 
-* **Finding, with the number.** One or two sentences, then where the data lives (`data/<name>/`).
+* **The AOP stack already runs on Aurora.** `aop`, `snd_soc_aop` and the sensor drivers are loaded on the J414s, with two
+  capture PCMs: `hpai` (in use by PipeWire) and `lpai`, the low-power microphone.
+* **The firmware has a voice-trigger controller.** The boot log shows `AppleAOPVoiceTriggerController v240.2`; the driver sends
+  `lpai` a config with `voice_trigger_channel: 1`. What it does is not known.
+* **Linux drops every other AOP service** without logging. A patch to list them is written, not compiled (`patches/`).
+* **Omarchy Voice needs only a toggle**: `omarchy-voice listen toggle`; it has no wake word.
+* Nothing past the read-only survey has been run. Live status: https://jjrpf.com/AOP/
 
 ## Layout
 
