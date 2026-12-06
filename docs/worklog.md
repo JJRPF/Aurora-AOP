@@ -55,3 +55,8 @@ Running log of what was run on the machine and what it showed. Times are local.
 - apfs-fuse (AUR apfs-fuse-git, built with `makepkg -A`): cannot open the macOS containers (p2, p3: "Initialization of KeyManager failed"); the system container p1 opens (boot policies only). 7zip installed (extra).
 - 1b done statically from the 13.5 InstallAssistant.pkg instead (`docs/voicetrigger-protocol.md`): kext AppleAOPVoiceTrigger arms the first pass at boot with a model built into the kext (configure + start), detections come back as TriggerEvent packets; the firmware's Corealis engine takes the model from the host. The AOP firmware file is dated Jun 30 2023 = the one Linux runs.
 - Voice for traces (owner): local TTS played through the JLab Studio Pro over the Mac's mic, from the Pi. `harness/pi-voice/` (keepalive service, say.py with Piper). The headphones are paired with the Pi but did not answer (page timeout): off or held by another device.
+
+## 2026-12-05 22:31 Trace 1c (135-vt1) scheduled
+- JLab Studio Pro connected to the Pi (battery 80%; it drops when plugged in to charge, so it runs on battery). Pi sink volume 0.40 -> 1.00, clips normalised to -1 dBFS peak (owner: a bit quiet).
+- `hv-run-aop.sh` speaks from 6 min after guest start, every 3 min: "Hey Siri" x3 (10 s apart), then "Hey, what time is it?".
+- Owner's go: start in 10 min (22:40) with `harness/hv-aop/start-trace.sh macOS135 135-vt1` (user timer), 30 min run, the Pi reboots the Mac back to Omarchy, the resume hook brings this session back (`harness/reboot/prompt-1c.txt`).

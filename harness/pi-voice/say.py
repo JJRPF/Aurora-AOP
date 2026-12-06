@@ -18,6 +18,14 @@ if not os.path.exists(clip):
     v = PiperVoice.load(f"{D}/{a.voice}.onnx")
     with wave.open(clip, "wb") as w:
         v.synthesize_wav(a.phrase, w) if hasattr(v, "synthesize_wav") else v.synthesize(a.phrase, w)
+    # normalise to a -1 dBFS peak: the headphones lie on the Mac's mic and need all the level they can get
+    import array
+    with wave.open(clip) as r:
+        p, x = r.getparams(), array.array("h", r.readframes(r.getnframes()))
+    g = 32767 * 10 ** (-1 / 20) / max(1, max(abs(v) for v in x))
+    x = array.array("h", (max(-32768, min(32767, int(v * g))) for v in x))
+    with wave.open(clip, "wb") as w:
+        w.setparams(p); w.writeframes(x.tobytes())
 for i in range(a.repeat):
     t = datetime.datetime.now().isoformat(timespec="milliseconds")
     subprocess.run(["pw-play", "--target", sink, "--volume", str(a.volume), clip], check=True)

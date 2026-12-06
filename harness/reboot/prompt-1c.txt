@@ -1,0 +1,13 @@
+[Automatic resume after a reboot, started by the post-boot hook aop-resume (Aurora-AOP).]
+1. First: `rm -f ~/.local/state/aurora-aop/resume`.
+2. This boot follows trace 1c (tag 135-vt1): macOS135 (13.5 22G74) ran under Aura's hypervisor from the Pi with
+   hv/trace_aop_vt.py, the Pi said "Hey Siri" x3 + a control phrase every 3 min from 6 min after guest start
+   (~/aop-voice/said.log, said.txt), then rebooted the Mac back here. Pi: ssh -i ~/.ssh/corenode_ed25519 jjrpfister@192.168.1.112,
+   run dir ~/aop-voice/hv/*-135-vt1/ (run.txt, console.txt, hv.log), launcher log ~/aop-voice/hv-run-135-vt1.log.
+3. Check the run (did the guest boot, how long, how it ended), then decode the aop-voicetrigger (0x28) and wakehint (0x25)
+   traffic: the configure/start sequence at boot (and the model blob size/shape), the state properties, and any trigger
+   packets; line them up with said.log. Check the headphones' battery (bluetoothctl info on the Pi).
+4. Raw traces contain Apple's model bytes: keep them local (copy to ~/Work/macos-re-work/traces/), commit only summaries
+   and decoded message layouts (data/hv-aop/<run>/, docs/voicetrigger-protocol.md, worklog, status, aop-status.json).
+   Commit and push to main.
+5. Report to the owner what the trace showed and what comes next (more traces with Siri enrolled, or step 2a).
