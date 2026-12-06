@@ -20,7 +20,7 @@ live page https://jjrpf.com/AOP/ (data: `aop-status.json`).
 * Overall about 25%, a hand-set guess.
 
 ## Next
-* Plan: `plan.md`. 1b done statically (`voicetrigger-protocol.md`: macOS arms the AOP at boot with a built-in model, configure + start). Next: 1c traces on macOS135.
+* Plan: `plan.md`. 1b done statically (`voicetrigger-protocol.md`). 1c run 135-vt1 failed on a tracer bug (36-bit DVA mask on a 42-bit DART, see worklog 2026-12-05 22:33); fix the trace module and the resume hook, then retry when the owner allows reboots.
 * T1 again with speech (3 runs; needs the owner) for speech level and what channel 1 is.
 * Owner: say "Hey Jarvis" to test aop-wake (scores in `journalctl --user -u aop-wake`).
 * The default boot image keeps the T2 `aop.ko` (4 extra boot log lines); rollback in `harness/aop-services/README.md`.
