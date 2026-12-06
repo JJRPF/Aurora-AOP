@@ -1,0 +1,138 @@
+# ~/.config/omarchy-voice/config.toml
+# Every key is optional. Active values below match Config defaults.
+# Commented device, root, command, and policy entries illustrate overrides.
+
+[openai]
+# Used by `omarchy-voice say` (typed, no microphone). The daemon itself talks
+# to the selected voice API; this is the Chat Completions model for one-shot plans.
+planner_model = "gpt-4.1"
+api_key_env = "OPENAI_API_KEY"
+# How many tool rounds one typed or spoken instruction may take before the assistant
+# stops and waits to be asked again. Multi-step goals need the room; every
+# round is also a turn against the API's per-minute token budget.
+max_turns = 12
+# Voice daemon backend. Realtime remains the default during Live evaluation.
+engine = "realtime"       # realtime | live; or `omarchy-voice run --engine live`
+
+[vision]
+# Camera stays OFF until requested; start shows preview, inspect sends one frame.
+enabled = true
+model = "gpt-6-astra"
+protocol = "responses"             # responses | chat_completions
+base_url = "https://api.openai.com/v1"
+api_key_env = ""                    # OpenAI inherits openai.api_key_env; custom endpoints do not
+reasoning_effort = "low"            # set "" to omit for local models
+detail = "original"                # set "" if the local server doesn't support detail
+max_output_tokens = 768            # includes reasoning tokens on OpenAI
+timeout_seconds = 30
+device = "/dev/video0"             # prefer a stable /dev/v4l/by-id/... path when available
+input_format = "mjpeg"             # native MJPEG avoids camera re-encoding
+width = 1920
+height = 1080
+fps = 30
+preview_fps = 15                   # preview decodes fewer frames; capture keeps the latest
+image_width = 1920                 # lower to reduce uploads; preserves aspect ratio
+crop_percent = 30.0                # centered: 15% off each edge, keep central 70% (~1.43x zoom)
+sharpen = 0.4                      # gentle sharpening; 0 disables (range 0–1.5)
+idle_seconds = 90
+max_session_seconds = 600
+max_requests = 20                  # no automatic background analysis or retries
+
+[live]
+model = "gpt-live-1"
+voice = "marin"
+backend_model = "gpt-5.6-terra"
+sample_rate = 24000       # 16000 or 24000; raw mono PCM16
+reasoning_effort = "low"
+service_tier = "default"  # priority requests faster processing at higher backend token prices
+# Concurrent independent calls; shared focus/layout actions stay ordered.
+max_parallel_tools = 4
+# Complex browser tasks go to a bounded Astra computer-use worker.
+browser_enabled = true
+browser_max_turns = 8
+browser_timeout_seconds = 90
+browser_max_output_tokens = 1024
+# Small jitter buffer, adaptive up to 240 ms after playback starvation.
+playback_buffer_ms = 120
+max_output_tokens = 2048
+# Connected Live time and backend tokens are billed separately; see current pricing:
+# https://developers.openai.com/api/docs/pricing
+# No session at boot; toggle off closes it. Limit pauses until you toggle on.
+max_session_seconds = 1800
+# A typed `listen say` can open a session without opening the microphone.
+# Close after this much inactivity when no backend work or queued input remains.
+# Received non-silent output audio resets it; it does not measure playback drain.
+typed_idle_seconds = 15
+
+[tasks]
+# General coding, analysis and experiment workers; independent of voice sessions.
+enabled = true
+provider = "responses"  # responses | codex
+model = "gpt-6-astra"   # Responses only; Codex uses its default with user config disabled
+# root = "/home/you/Documents/oma-tasks"  # default: private OMA state directory / tasks
+max_active = 1         # avoid competing GPU experiments by default
+timeout_seconds = 1800
+max_model_calls = 24   # Responses only; each task resume gets a new bounded attempt
+max_output_tokens = 8192
+command_timeout_seconds = 600
+max_log_bytes = 8388608
+# These are workload limits, not a dollar cap. No worker/API request starts at boot.
+# Each submission records whether its programs may use the network (default false).
+
+[navigation]
+# Your personal news workspace. Empty means OMA asks instead of guessing.
+news_sources = []
+
+[ears]
+# Listening always starts off. SUPER + SHIFT + V, or the bar widget, turns it
+# on and off again — there is no always-on mode and no hold-to-talk. Muting
+# stops the recorder rather than capturing and discarding, so nothing is
+# picked up while it is off.
+# device = "alsa_input.pci-0000_00_1f.3.analog-stereo"   # pin a specific mic
+
+# The microphone is held shut while Oma speaks. On speakers her voice would
+# otherwise leave the room and come back into an open mic: the server's turn
+# detection hears it, cancels her reply mid-word, and transcribes it as you.
+# Turn this on for headphones, or after setting up PipeWire echo cancellation
+# (see share/echo-cancel.conf) — then you can interrupt her mid-sentence.
+barge_in = false
+
+[realtime]
+model = "gpt-realtime-2.1"
+voice = "marin"           # cannot be changed once a session has spoken
+turn_detection = "semantic_vad"   # semantic_vad | server_vad | none
+sample_rate = 24000
+transcribe_model = "gpt-4o-mini-transcribe"  # user-audio transcripts; "" disables
+# `none` commits the audio buffer when you toggle listening off, then asks
+# for a response. Toggling off stops the recorder, so nothing is captured.
+
+[hands]
+# The shell tool is off by default. On, the model can run arbitrary commands —
+# which is exactly as large a hole as it sounds, on an open microphone.
+allow_shell = false
+confirm_words = ["confirm", "yes do it", "go ahead"]
+cancel_words = ["cancel", "never mind", "nevermind"]
+
+# Extra patterns are *added* to the built-in list. Set the matching
+# `*_replace = true` if you want to throw the defaults away.
+# confirm_patterns = ["\\bshutdown\\b"]
+# confirm_patterns_replace = false
+# deny_patterns = ["\\bssh\\b"]
+# deny_patterns_replace = false
+
+[mouth]
+notify = true
+speak  = false            # optional local speech for Realtime error notices
+# This does not disable the voice engine's normal spoken replies.
+# Built-in fallback tries piper + aplay, then espeak-ng.
+# For a configured Piper voice or another engine, provide a wrapper that accepts
+# `--` followed by the text as its final argument:
+# tts_command = "your-tts-wrapper"
+
+# Diagnostics on the existing voice socket (Live and Realtime).
+# Writes session.log and network-trace.jsonl; Live also includes its own trace.
+# Ping/Pong RTT is transport latency, not model response time.
+[network]
+enabled = true
+interval_seconds = 20.0
+timeout_seconds = 5.0

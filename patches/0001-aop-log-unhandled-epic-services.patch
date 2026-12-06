@@ -1,0 +1,19 @@
+--- a/drivers/soc/apple/aop.rs
++++ b/drivers/soc/apple/aop.rs
+@@ -1428,6 +1428,16 @@
+             b"las" => c_str!("las"),
+             b"als" => c_str!("als"),
+             _ => {
++                // Log every service the firmware announces that no child
++                // driver handles, to learn what else the AOP exposes
++                // (for instance a voice trigger service).
++                dev_info!(
++                    self.dev,
++                    "unhandled AOP service '{}' on endpoint {:#04x} channel {}\n",
++                    core::str::from_utf8(name).unwrap_or("?"),
++                    ep.index,
++                    channel
++                );
+                 return Ok(());
+             }
+         };
