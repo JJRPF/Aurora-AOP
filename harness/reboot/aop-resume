@@ -11,10 +11,14 @@ exec 9>"$STATE/resume.lock"; flock -n 9 || exit 0
 H="herdr --session default"
 log() { echo "$(date '+%F %T') $*" >> "$LOG"; }
 log "boot $(uname -r): resume armed for $SID"
-for _ in $(seq 1 90); do
-    $H status server 2>/dev/null | grep -q 'status: running' && pgrep -x Hyprland >/dev/null && break; sleep 1
-done
-ps -eo args= | grep -qx 'herdr\( --session default\)\?' || { xdg-terminal-exec --title=herdr -- herdr --session default >/dev/null 2>&1 & }
+# The herdr server is started by a herdr client, so open the client first (once Hyprland is up), then wait for the server.
+for _ in $(seq 1 90); do pgrep -x Hyprland >/dev/null && break; sleep 1; done
+if ! ps -eo args= | grep -qx 'herdr\( --session default\)\?'; then
+    xdg-terminal-exec --title=herdr -- herdr --session default >/dev/null 2>&1 &
+    log "opened the herdr client"
+fi
+for _ in $(seq 1 90); do $H status server 2>/dev/null | grep -q 'status: running' && break; sleep 1; done
+$H status server 2>/dev/null | grep -q 'status: running' || log "herdr server not running after 90 s"
 MSG="Boot resume: read $STATE/prompt.txt and follow it."
 pane_of() {  # $1 = wanted status ("" = any): the pane holding this conversation
     $H pane list 2>/dev/null | SID="$SID" ST="$1" python3 -c 'import sys,json,os
