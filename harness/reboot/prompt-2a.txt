@@ -1,0 +1,12 @@
+[Automatic resume after a reboot, started by the post-boot hook aop-resume (Aurora-AOP).]
+1. First: `rm -f ~/.local/state/aurora-aop/resume`.
+2. This boot is test 2a (harness/aop-voicetrigger-2a/README.md): Omarchy with aop.ko built from patches 0001 + 0002
+   (sha256 8c8541cc...), in the default UKI (built 20261206-171040). The driver replays macOS's get state / configure /
+   start on aop-voicetrigger and logs everything on that channel.
+3. Check: `journalctl -k -b | grep -E 'aop-voicetrigger|AOP service|apple-aop|aop '`: the tx lines and their results,
+   the rx replies (state FourCC at byte 0x14 of a 24-byte reply: redy/cnfg/runn), any AOP crash or errors. Check the AOP's
+   other services still work: lpai capture (aop-wake service active), IIO als/las, harness/aop-services/after-reboot.sh.
+4. If the state reached `runn`: ask the owner to say "Hey Siri" a few times near the Mac, then look for
+   `rx type 0 len 56` trigger lines (event number at payload byte 8). Also try with aop-wake stopped (mic held by nobody).
+5. If the AOP crashed or services are down: tell the owner, offer the rollback in the README.
+6. Record results in data/aop-voicetrigger-2a/, worklog, status; commit and push to main. Report to the owner.
