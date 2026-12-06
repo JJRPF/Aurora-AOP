@@ -1,0 +1,10 @@
+Boot resume (Aurora-AOP, step 2a proof boot). Working dir ~/dev/Aurora-AOP.
+1. rm -f ~/.local/state/aurora-aop/resume
+2. This boot proves the automatic arming: `journalctl -b -u aop-vt-arm` must end with "after start: runn" (or "already
+   running"); `sudo /usr/local/bin/aop-vt-arm` again must say runn; no 'co-processor has crashed'.
+   `systemctl --user is-active aop-vt-listen aop-vt-mic` active, `aop-wake` inactive; arecord -l lpai, IIO devices.
+3. If anything fails, fix it and reboot with `bash harness/reboot/reboot.sh harness/reboot/prompt-2a-proof.txt 30`
+   (owner's standing instruction: keep going until ready to test; the CPU listener stays off).
+4. Log in docs/worklog.md + status.md, commit and push, then tell the owner it is ready: say "Hey Siri" near the Mac
+   -> "Heard" notification (+ omarchy-hook wake-word). Where to look if nothing happens: `journalctl -k -f | grep
+   aop-voicetrigger` (reports), `journalctl --user -u aop-vt-listen -f`.

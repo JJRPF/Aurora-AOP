@@ -120,3 +120,17 @@ Running log of what was run on the machine and what it showed. Times are local.
   category and inline length; debugfs `aop-voicetrigger/configure` takes the model in one write, copies it into a
   coherent DMA buffer (kept) and sends COMMAND 0x22. Built in row-main (aop.ko.2a-v3 cd27a3a0, symbols checked);
   not installed yet. `harness/aop-vt/aop-vt-arm` (+ root oneshot) arms at boot: configure, `cnfg`, start, `runn`.
+
+## 2026-12-06 17:35-17:45 Step 2a v3: the AOP's Hey Siri first pass armed under Linux (`runn`)
+- Boot with aop.ko 2a-v3 (cd27a3a0, UKI 8eb0f15e): announce, `redy`, debugfs `call` + `configure`; no crash.
+- configure with the 16176 B en-US `rtblob_1_0.bin` (CBLOBv1, VoiceTriggerAssetsMac-en-US): the reply 0xa2 now arrives;
+  retcode 0xe00002be, firmware `mNDEHandle is null ... stat 0xe00002be` (no resources).
+- configure with the same blob zero-padded to 0xa000 (macOS's txlen): **retcode 0, state `cnfg`**. start 0x23 [0]:
+  retcode 0, 228 B reply; **state `runn`**. The AOP logged no error. `aop-vt-arm` now pads the model itself.
+- macOS trace re-read: 8 ms after `runn` the AP sets the audio device `'lai '` (low-power mic) to `runn` on the audio
+  endpoint (SetDeviceProp 0xc3000005, modifier 0xca); before that `hpai` pw1/idle. On Linux the lpai PCM sends that
+  request while open, so `aop-vt-mic.service` (user) holds hw:AppleJ414HPAI,1 open (16 kHz, 3 ch, discarded).
+  Capture and the armed trigger coexist (state stays `runn`).
+- Self-test with the Pi's Piper "Hey Siri" over the JLab headphones: no report; the lpai capture shows the headphones
+  barely reached the mic (peak 3-7 of 32767), and the TTS never triggered macOS either. The owner's voice is the test.
+- Enabled: `aop-vt-arm.service` (root, boot), `aop-vt-mic` + `aop-vt-listen` (user). `aop-wake` (CPU) disabled.

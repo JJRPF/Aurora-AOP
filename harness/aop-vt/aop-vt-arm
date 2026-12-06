@@ -18,7 +18,10 @@ for i in $(seq 120); do [ -e $D/configure ] && [ -e $D/call ] && break; sleep 1;
 s=$(state); log "state $s"
 [ "$s" = runn ] && { log "already running"; exit 0; }
 if [ "$s" != cnfg ]; then
-  dd if="$MODEL" of=$D/configure bs=4M status=none 2>&1 || log "configure write failed"
+  # The firmware needs a 0xa000 buffer (macOS's txlen): the 16 KB blob alone fails with 0xe00002be (no resources).
+  PADDED=/run/aop-vt-model.bin; sz=$(stat -c %s "$MODEL")
+  { cat "$MODEL"; [ "$sz" -lt 40960 ] && head -c $((40960 - sz)) /dev/zero; } > $PADDED
+  dd if=$PADDED of=$D/configure bs=4M status=none 2>&1 || log "configure write failed"
   for i in 1 2 3 4 5; do s=$(state); [ "$s" = cnfg ] && break; sleep 0.5; done
   log "after configure: $s"
   [ "$s" = cnfg ] || exit 1

@@ -56,3 +56,12 @@ subtypes of macOS's configure (`[0, 0, 0x100, 0]`) and start (`[0]`) are not in 
 User side (`harness/aop-vt/`): `aop-vt-listen` (user service) follows the kernel log and runs `aop-wake-action`
 (notification "Heard" + `omarchy-hook wake-word "" aop-hey-siri`) per report, 2 s apart. The CPU stand-in `aop-wake`
 (openWakeWord "hey jarvis") is disabled (owner, 2026-12-06).
+
+## v3 (patch 0004): works, state `runn`
+- configure is an EPIC COMMAND (category 0x30) 0x22 with `{retcode, rxbuf 0, txbuf DVA, rxlen 0, txlen}`; the model is
+  the en-US `rtblob_1_0.bin` zero-padded to 0xa000 (unpadded: 0xe00002be). start = 0x23 [0]. Replies 0xa2/0xa3.
+- Install: aop.ko.2a-v3 + depmod + `stage-main-uki.sh build && install`; model at /var/lib/aurora-aop/vt-model.bin
+  (local only); `harness/aop-vt/aop-vt-arm` -> /usr/local/bin, `aop-vt-arm.service` (system), `aop-vt-mic.service` and
+  `aop-vt-listen.service` (user).
+- Rollback: as above (stock module aop.ko.installed-20261205-2258), and `systemctl disable aop-vt-arm`,
+  `systemctl --user disable --now aop-vt-mic aop-vt-listen`.

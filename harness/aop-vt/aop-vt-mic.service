@@ -1,0 +1,13 @@
+[Unit]
+Description=Hold the AOP low-power mic (lpai) running while Hey Siri is armed (Aurora-AOP)
+# macOS sets the 'lai ' audio device to runn right after the voice trigger reaches runn (trace 135-vt3); on Linux
+# the lpai PCM sends that request only while it is open. Audio is discarded.
+After=pipewire.service
+
+[Service]
+ExecStart=/usr/bin/arecord -q -D hw:CARD=AppleJ414HPAI,DEV=1 -f S16_LE -r 16000 -c 3 -t raw /dev/null
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target
