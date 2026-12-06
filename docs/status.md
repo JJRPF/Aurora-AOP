@@ -20,7 +20,7 @@ live page https://jjrpf.com/AOP/ (data: `aop-status.json`).
 * Overall about 25%, a hand-set guess.
 
 ## Next
-* T4: the `aop-voicetrigger` message set (macOS side: AppleAOPVoiceTrigger), before Linux talks to it.
+* Plan: `plan.md` (1 trace macOS via the Pi, 2 "Hey Siri" on Linux, 3 other phrases). Now: 1a and 1b.
 * T1 again with speech (3 runs; needs the owner) for speech level and what channel 1 is.
 * Owner: say "Hey Jarvis" to test aop-wake (scores in `journalctl --user -u aop-wake`).
 * The default boot image keeps the T2 `aop.ko` (4 extra boot log lines); rollback in `harness/aop-services/README.md`.
