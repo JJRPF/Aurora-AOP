@@ -1,0 +1,11 @@
+[Unit]
+Description=Keep the JLab Studio Pro connected and awake (Aurora-AOP voice tests)
+After=pipewire.service wireplumber.service
+
+[Service]
+ExecStart=%h/aop-voice/jlab-keepalive.sh
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

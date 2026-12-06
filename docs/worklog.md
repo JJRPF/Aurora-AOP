@@ -49,3 +49,9 @@ Running log of what was run on the machine and what it showed. Times are local.
 - Owner: skip the voice-assistant part; the "Heard" notification is enough. The project is the Siri-style listener on the AOP, hookable by anything (target: Omarchy's native voice mode).
 - omarchy-voice removed (`uninstall.sh --purge`; python-websockets removed; `bindings.lua` byte-identical to before; backups tidied).
 - `aop-wake-action` now: notification, then `omarchy-hook wake-word <score> <model>` (Omarchy's hook runner, `~/.config/omarchy/hooks/wake-word.d/`). Checked with a temporary hook (got `0.97 hey_jarvis`); `example.sample` left there.
+
+## 2026-12-05 22:30 Plan started: 1a and 1b
+- DeepIdle done (owner): its resume hook paused again. Pi `core-node` reachable (key `~/.ssh/corenode_ed25519`; the ssh agent was gone). Guests: macOS135 (13.5 22G74) and macOSTest (14.8.9); kernelcaches for both on the Pi (`~/deepidle/hv/`); Aura's `hv/trace_aop.py` maps 0x28 as aop-voicetrigger.
+- apfs-fuse (AUR apfs-fuse-git, built with `makepkg -A`): cannot open the macOS containers (p2, p3: "Initialization of KeyManager failed"); the system container p1 opens (boot policies only). 7zip installed (extra).
+- 1b done statically from the 13.5 InstallAssistant.pkg instead (`docs/voicetrigger-protocol.md`): kext AppleAOPVoiceTrigger arms the first pass at boot with a model built into the kext (configure + start), detections come back as TriggerEvent packets; the firmware's Corealis engine takes the model from the host. The AOP firmware file is dated Jun 30 2023 = the one Linux runs.
+- Voice for traces (owner): local TTS played through the JLab Studio Pro over the Mac's mic, from the Pi. `harness/pi-voice/` (keepalive service, say.py with Piper). The headphones are paired with the Pi but did not answer (page timeout): off or held by another device.
