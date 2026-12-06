@@ -1,14 +1,23 @@
 #!/bin/bash
-# Aurora-AOP: the AOP's own "Hey Siri" first pass -> the wake-word action. Nothing listens on the CPU: the AOP detects
-# the phrase and the aop driver (patch 0003) logs its report; this only follows the kernel log and runs the action.
-#   aop-vt-listen          (user service aop-vt-listen)
+# aop-vt-listen: AOP "Hey Siri" detections -> aop-wake-action ("Heard" + omarchy-hook wake-word).
+# The driver logs each report on the voice-trigger channel ("aop-voicetrigger report subtype 0xc5 len 156: [..]").
+# Each detection's report carries its start sample (u64 at byte 8, = the AOP syslog's "st"), ~0.6 s after the phrase
+# starts. The AOP sends a second report with the same start sample (closing that detection) only when the next one
+# happens, right before it. So a repeated start sample is ignored, and one phrase occasionally detected twice
+# (2-3 s apart) is folded by a GAP-second quiet window.
 ACTION=${AOP_VT_ACTION:-$HOME/.local/bin/aop-wake-action}
-GAP=${AOP_VT_GAP:-2}
-last=0
+last_st=""; last_t=0; GAP=${AOP_VT_GAP:-3}
 journalctl -k -f -n 0 -o cat | grep --line-buffered "aop-voicetrigger report" | while IFS= read -r line; do
-    now=$(date +%s)
-    (( now - last < GAP )) && continue
-    last=$now
-    echo "$(date '+%F %T') $line"
-    "$ACTION" "" "aop-hey-siri" &
+  b=$(sed -E 's/.*\[(.*)\].*/\1/; s/, /,/g' <<<"$line")
+  IFS=, read -r -a x <<<"$b"
+  st=$(( 0x${x[11]}${x[10]}${x[9]}${x[8]} ))
+  # u64 at byte 16: samples (16 kHz) from the trigger to this report: ~0x48xx (1.15 s) for a new detection, more for
+  # the closing report of an earlier one (seen 0xd45d .. 0x3c11d). Only new detections fire.
+  lag=$(( 0x${x[19]}${x[18]}${x[17]}${x[16]} ))
+  (( lag > 32000 )) && continue
+  [ "$st" = "$last_st" ] && continue
+  last_st=$st
+  now=$(date +%s); (( now - last_t < GAP )) && continue; last_t=$now
+  echo "$(date '+%F %T') Hey Siri (start sample $st)"
+  "$ACTION" "" "aop-hey-siri" &
 done

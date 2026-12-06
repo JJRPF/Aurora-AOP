@@ -153,3 +153,15 @@ Running log of what was run on the machine and what it showed. Times are local.
   detections: the audio for the second pass.)
 - v4 (patch 0005, aop.ko.2a-v4 7b8ba0ff, UKI 346fd080): the debugfs `call` takes `@<channel>:<endpoint>` to reach other
   services; `aop-vt-arm` sets `'lai '` runn on the audio service (0x1000000f, ep 0x27) after start and logs its state.
+
+## 2026-12-06 18:12-18:16 v4: Hey Siri detected on the AOP under Linux
+- Boot (UKI 346fd080, aop.ko 7b8ba0ff): aop-vt-arm -> `runn`, SetDeviceProp('lai ', 0xca, runn) retcode 0,
+  GetDeviceProp('lai ', 0xc8) -> `runn`. Internal mic present in PipeWire (aop-vt-mic disabled).
+- Piper "Hey Siri" (0.74 s) through the Mac's own speakers at 0.8: the AOP detects every play (`VoiceTrig 'Hey Siri'
+  event #n st .., ts ..`) and reports on the channel (EPIC report subtype 0xc5, 156 B), ~0.6-1.2 s after the phrase.
+  The missing piece was `'lai '`. (Also: the TTS does trigger the AOP on Linux at speaker level; the earlier "TTS does not
+  trigger" came from the Pi's headphones barely reaching the mic.)
+- Report layout (seen): u64 trigger ts (us) @0, u64 start sample @8 (= syslog st), u64 samples since trigger @16
+  (~0x48xx for a new detection), u32 0x14 @24, u32 x3 sample positions @28, f32 score-like @40. Each detection's
+  closing report (same st, larger @16) is sent only when the next detection happens.
+- aop-vt-listen: fires on new detections only (@16 < 2 s, new st, 3 s quiet window). 3 plays -> 3 "Heard", ~1 s each.
