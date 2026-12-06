@@ -1,0 +1,15 @@
+[Automatic resume after a reboot, started by the post-boot hook aop-resume (Aurora-AOP).]
+1. First: `rm -f ~/.local/state/aurora-aop/resume` (so a later reboot does not resume by surprise).
+2. This boot is T2: the default UKI (a16daaea) carries the patched aop.ko (sha256 c68e8421...) that logs every
+   AOP service the firmware announces that gets no new device ("AOP service ..." lines).
+   Run `~/dev/Aurora-AOP/harness/aop-services/after-reboot.sh` and read data/aop-services/<newest>/.
+3. Health check: aop, snd_soc_aop, aop_als, aop_las loaded; card 0 AppleJ414HPAI present; a 3 s `arecord -D hw:0,1 -f S16_LE -c 3 -r 16000`
+   still works. If the AOP is broken, roll back (harness/aop-services/README.md: original aop.ko + stage-main-uki.sh rollback),
+   then reboot with harness/reboot/reboot.sh and a prompt saying so.
+4. Record the service list and what it means for the voice trigger in docs/worklog.md, docs/status.md, docs/aop-status.json,
+   harness/aop-services/README.md; commit and push to main (this repo pushes directly to main).
+5. Continue the tests that need no owner (owner's go-ahead 2026-12-05: `sudo reboot` allowed via harness/reboot/reboot.sh,
+   continue without them where there are many tests). Never write hardware registers or flash firmware; a module or
+   UKI change only with a verified build and a rollback, as T2 was done. Things that need the owner (speech for T1) wait.
+6. When the reboot campaign is over: restore DeepIdle's hook
+   (`mv ~/.local/state/deepidle/resume.paused-for-aurora-aop ~/.local/state/deepidle/resume`), and tell the owner what ran.

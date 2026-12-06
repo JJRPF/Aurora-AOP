@@ -1,0 +1,59 @@
+#!/bin/bash
+# Aurora-AOP: after a reboot, hand this repo's Claude Code conversation its resume prompt (Omarchy post-boot hook,
+# modelled on Aurora-DeepIdle's deepidle-resume). Installed as ~/.config/omarchy/hooks/post-boot.d/aop-resume.
+# Armed by ~/.local/state/aurora-aop/resume (line 1: repo dir, line 2: Claude session id); the prompt is
+# ~/.local/state/aurora-aop/prompt.txt. The resumed session removes the resume file; remove it to stop the hook.
+STATE=$HOME/.local/state/aurora-aop; LOG=$STATE/resume.log
+[ -s "$STATE/resume" ] || exit 0
+DIR=$(sed -n 1p "$STATE/resume"); SID=$(sed -n 2p "$STATE/resume")
+[ -d "$DIR" ] && [ -n "$SID" ] || exit 0
+exec 9>"$STATE/resume.lock"; flock -n 9 || exit 0
+H="herdr --session default"
+log() { echo "$(date '+%F %T') $*" >> "$LOG"; }
+log "boot $(uname -r): resume armed for $SID"
+for _ in $(seq 1 90); do
+    $H status server 2>/dev/null | grep -q 'status: running' && pgrep -x Hyprland >/dev/null && break; sleep 1
+done
+ps -eo args= | grep -qx 'herdr\( --session default\)\?' || { xdg-terminal-exec --title=herdr -- herdr --session default >/dev/null 2>&1 & }
+MSG="Boot resume: read $STATE/prompt.txt and follow it."
+pane_of() {  # $1 = wanted status ("" = any): the pane holding this conversation
+    $H pane list 2>/dev/null | SID="$SID" ST="$1" python3 -c 'import sys,json,os
+try: ps=json.load(sys.stdin)["result"]["panes"]
+except Exception: ps=[]
+for p in ps:
+    if p.get("agent")=="claude" and (p.get("agent_session") or {}).get("value")==os.environ["SID"] and (not os.environ["ST"] or p.get("agent_status")==os.environ["ST"]):
+        print(p["pane_id"]); break' 2>/dev/null
+}
+status_of() { $H pane list 2>/dev/null | P="$1" python3 -c 'import sys,json,os
+try: ps=json.load(sys.stdin)["result"]["panes"]
+except Exception: ps=[]
+print(next((p.get("agent_status","") for p in ps if p.get("pane_id")==os.environ["P"]),""))' 2>/dev/null; }
+# herdr restores old panes by itself; wait up to 120 s for this conversation's pane to come back idle
+pane=""
+for _ in $(seq 1 120); do pane=$(pane_of idle); [ -n "$pane" ] && break; sleep 1; done
+if [ -z "$pane" ]; then
+    out=$($H workspace create --cwd "$DIR" --label "Aurora-AOP" --no-focus 2>>"$LOG")
+    np=$(printf '%s' "$out" | python3 -c 'import sys,json
+def f(o):
+    if isinstance(o,dict):
+        for k,v in o.items():
+            if k in ("pane_id","root_pane_id") and isinstance(v,str): return v
+            r=f(v)
+            if r: return r
+    elif isinstance(o,list):
+        for v in o:
+            r=f(v)
+            if r: return r
+print(f(json.load(sys.stdin)) or "")' 2>/dev/null)
+    [ -n "$np" ] || { log "FAILED: no restored pane and no new workspace"; exit 1; }
+    printf '#!/bin/bash\ncd "%s"\nclaude --resume %s --dangerously-skip-permissions "%s"; echo "claude exited: $?"; exec bash\n' "$DIR" "$SID" "$MSG" > "$STATE/claude-launch.sh"
+    $H pane run "$np" bash -l "$STATE/claude-launch.sh" >>"$LOG" 2>&1
+    log "no restored pane: started claude --resume $SID in new workspace ($np)"
+    exit 0
+fi
+r=$($H pane send-text "$pane" "$MSG" 2>&1); case "$r" in *error*) log "send-text to $pane failed: $r"; exit 1 ;; esac
+for k in $(seq 1 10); do
+    sleep 2; $H pane send-keys "$pane" enter >/dev/null 2>&1; sleep 3
+    [ "$(status_of "$pane")" != idle ] && { log "resume prompt sent to $pane"; exit 0; }
+done
+log "resume prompt typed into $pane but it stayed idle after 10 Enters"

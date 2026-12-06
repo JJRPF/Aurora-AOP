@@ -28,3 +28,7 @@ Running log of what was run on the machine and what it showed. Times are local.
 
 ## 2026-12-05 21:15 T2 staged for a reboot
 - Patched `aop.ko` built (linux-port tree reverted after), symbols checked against the running kernel, installed; default UKI rebuilt and installed with DeepIdle's `stage-main-uki.sh` (a16daaea, backup d272cb52). Details and rollback: `harness/aop-services/README.md`. Next: reboot, `harness/aop-services/after-reboot.sh`.
+
+## 2026-12-05 21:25 Unattended reboots set up
+- Owner's go-ahead: reboots by `sudo reboot` allowed, continue without them for test series. Hook `harness/reboot/aop-resume` installed as an Omarchy post-boot hook (modelled on DeepIdle's `deepidle-resume`); `harness/reboot/reboot.sh` arms it and reboots. DeepIdle's resume hook paused (`resume.paused-for-aurora-aop`).
+- Rebooting into T2 with `harness/reboot/prompt-t2.txt`.
