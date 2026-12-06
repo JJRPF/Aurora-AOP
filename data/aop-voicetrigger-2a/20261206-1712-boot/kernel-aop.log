@@ -1,0 +1,140 @@
+platform 2a6c00000.aop: Adding to iommu group 3
+apple_aop 2a6c00000.aop: RTKit: Initializing (protocol version 12)
+apple_aop 2a6c00000.aop: RTKit: syslog message: AOP_oslog_init.cpp:96: Start AOP OSLog init
+apple_aop 2a6c00000.aop: RTKit: syslog message: P_os_log_support.cpp:60: AOP os log initialized
+apple_aop 2a6c00000.aop: RTKit: syslog message: ALSVD6286.cpp:80: [ALS1] VD6286 device found. Calibration Override:0
+apple_aop 2a6c00000.aop: RTKit: syslog message: iggerController.cpp:129: VoiceTrig ready!! <AppleAOPVoiceTriggerController v240.2 built: Jun 30 202317:4
+apple_aop 2a6c00000.aop: AOP service "wakehint" on endpoint 0x25 channel 268435457: no new device
+apple_aop 2a6c00000.aop: AOP service "cma" on endpoint 0x2c channel 268435468: no new device
+apple_aop 2a6c00000.aop: AOP service "SPUApp" on endpoint 0x20 channel 268435456: no new device
+apple_aop 2a6c00000.aop: aop-voicetrigger on endpoint 0x28 channel 0x1000000e: replaying macOS's configure + start
+apple_aop 2a6c00000.aop: RTKit: syslog message: SPU_init.cpp:320: ===( AOP IS READY )===
+apple_aop 2a6c00000.aop: aop-voicetrigger tx 0 get state: [00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 01, 00, 00, 00] -> Ok(())
+apple_aop 2a6c00000.aop: RTKit: co-processor has crashed
+apple_aop 2a6c00000.aop: RTKit: Message (id=1): [EndpointAdapter.cpp:109] assert: <0x1010734> 0x18
+apple_aop 2a6c00000.aop: RTKit: Version: RTKit: RTKit-2062.141.1.debug - Client: mac14jaop:AppleSPUFirmwareBuilder-427.100.4~17640
+apple_aop 2a6c00000.aop: RTKit: Crash time: 389485829
+apple_aop 2a6c00000.aop: RTKit: Unknown crashlog section: 43637374
+apple_aop 2a6c00000.aop: RTKit:  + 'Ccst', 96 bytes
+apple_aop 2a6c00000.aop: RTKit:  + 000: 04 00 00 00 00 00 00 80 40 63 07 01 00 00 00 00 74 5d 07 01 00 00 00 00 64 5b 07 01 00 00 00 00
+apple_aop 2a6c00000.aop: RTKit:  + 020: fc 86 07 01 00 00 00 00 40 38 01 01 00 00 00 00 30 07 01 01 00 00 00 00 78 eb 00 01 00 00 00 00
+apple_aop 2a6c00000.aop: RTKit:  + 040: c4 01 01 01 00 00 00 00 2c fb 00 01 00 00 00 00 e8 67 07 01 00 00 00 00 2c 1f 06 01 00 00 00 00
+apple_aop 2a6c00000.aop: RTKit: Unknown crashlog section: 43617343
+apple_aop 2a6c00000.aop: RTKit:  + 'CasC', 64 bytes
+apple_aop 2a6c00000.aop: RTKit:  + 000: 00 00 00 00 fc fb 00 50 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+apple_aop 2a6c00000.aop: RTKit:  + 020: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+apple_aop 2a6c00000.aop: RTKit: Mailbox history (type = 0, index = 0)
+apple_aop 2a6c00000.aop: RTKit:  #000@1458a1f9: 0000000000000004 0080000000000000
+apple_aop 2a6c00000.aop: RTKit:  #001@1458a814: 0000000000000004 0080000000000000
+apple_aop 2a6c00000.aop: RTKit:  #002@1458aa7d: 0000000000000004 0080000000000000
+apple_aop 2a6c00000.aop: RTKit:  #003@1458eda4: 0000000000000004 0080000000000000
+apple_aop 2a6c00000.aop: RTKit:  #004@1458f125: 0000000000000004 0080000000000000
+apple_aop 2a6c00000.aop: RTKit:  #005@14592214: 0000000000000002 0050000000000003
+apple_aop 2a6c00000.aop: RTKit:  #006@14592621: 0000000000000002 0050000000000003
+apple_aop 2a6c00000.aop: RTKit:  #007@14594470: 0000000000000025 0085000000000000
+apple_aop 2a6c00000.aop: RTKit:  #008@145946c4: 000000000000002a 0085000000000000
+apple_aop 2a6c00000.aop: RTKit:  #009@14594850: 0000000000000021 0085000000000000
+apple_aop 2a6c00000.aop: RTKit:  #010@145949ec: 0000000000000022 0085000000000000
+apple_aop 2a6c00000.aop: RTKit:  #011@14594c44: 000000000000002d 0085000000000000
+apple_aop 2a6c00000.aop: RTKit:  #012@14594ecc: 000000000000002c 0085000000000000
+apple_aop 2a6c00000.aop: RTKit:  #013@14595120: 000000000000002b 0085000000000000
+apple_aop 2a6c00000.aop: RTKit:  #014@145952c0: 0000000000000029 0085000000000000
+apple_aop 2a6c00000.aop: RTKit:  #015@14595460: 0000000000000020 0085000000000000
+apple_aop 2a6c00000.aop: RTKit:  #016@145956bc: 0000000000000028 0085000000000000
+apple_aop 2a6c00000.aop: RTKit:  #017@14595858: 0000000000000027 0085000000000000
+apple_aop 2a6c00000.aop: RTKit:  #018@14595d28: 0000000000000002 0050000000000004
+apple_aop 2a6c00000.aop: RTKit:  #019@14596051: 0000000000000002 0050000000000004
+apple_aop 2a6c00000.aop: RTKit:  #020@14596968: 0000000000000022 0086000000000000
+apple_aop 2a6c00000.aop: RTKit:  #021@145a4015: 0000000000000029 00a2000000000040
+apple_aop 2a6c00000.aop: RTKit:  #022@145a4830: 0000000000000029 0085000000000000
+apple_aop 2a6c00000.aop: RTKit:  #023@145a5a15: 0000000000000029 00a2000000000180
+apple_aop 2a6c00000.aop: RTKit:  #024@145a6308: 0000000000000029 0085000000000000
+apple_aop 2a6c00000.aop: RTKit:  #025@145a6779: 0000000000000029 00a2000000000200
+apple_aop 2a6c00000.aop: RTKit:  #026@145abdc8: 0000000000000029 0085000000000000
+apple_aop 2a6c00000.aop: RTKit:  #027@145ac26d: 0000000000000029 00a2000000000280
+apple_aop 2a6c00000.aop: RTKit:  #028@145aeb30: 0000000000000029 0085000000000000
+apple_aop 2a6c00000.aop: RTKit:  #029@15c75de0: 000000000000002a 0085000000000000
+apple_aop 2a6c00000.aop: RTKit:  #030@173596e8: 000000000000002a 0085000000000000
+apple_aop 2a6c00000.aop: RTKit:  #031@17370c81: 0000000000000028 00a2000000000040
+apple_aop 2a6c00000.aop: RTKit: Unknown crashlog section: 4372746b
+apple_aop 2a6c00000.aop: RTKit:  + 'Crtk', 912 bytes
+apple_aop 2a6c00000.aop: RTKit:  + 000: 00 00 00 00 39 00 00 00 39 00 00 00 03 00 00 00 a0 43 0a 01 00 00 00 00 00 08 00 00 00 00 00 00
+apple_aop 2a6c00000.aop: RTKit:  + 020: d0 03 00 00 00 00 00 00 04 00 00 00 72 74 6b 5f 65 70 5f 77 6f 72 6b 00 00 00 00 00 00 00 00 00
+apple_aop 2a6c00000.aop: RTKit:  + 040: 00 00 00 00 00 00 00 00 9c 12 06 01 00 00 00 00 24 28 06 01 00 00 00 00 74 67 07 01 00 00 00 00
+apple_aop 2a6c00000.aop: RTKit:  + 060: 2c 1f 06 01 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 80 88 0c 01 00 00 00 00
+apple_aop 2a6c00000.aop: RTKit:  + 080: 00 10 00 00 00 00 00 00 00 05 00 00 00 00 00 00 04 00 00 00 70 6f 77 65 72 00 00 00 00 00 00 00
+apple_aop 2a6c00000.aop: RTKit:  + 0a0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 9c 12 06 01 00 00 00 00 3c 53 07 01 00 00 00 00
+apple_aop 2a6c00000.aop: RTKit:  + 0c0: 98 4f 07 01 00 00 00 00 2c 1f 06 01 00 00 00 00 02 00 00 00 0d 00 00 00 0d 00 00 00 03 00 00 00
+apple_aop 2a6c00000.aop: RTKit:  + 0e0: 40 27 09 01 00 00 00 00 00 08 00 00 00 00 00 00 20 03 00 00 00 00 00 00 04 00 00 00 6f 73 5f 6c
+apple_aop 2a6c00000.aop: RTKit: Unknown crashlog section: 43636470
+apple_aop 2a6c00000.aop: RTKit:  + 'Ccdp', 368 bytes
+apple_aop 2a6c00000.aop: RTKit:  + 000: 00 00 00 01 00 00 00 00 00 00 c0 a6 02 00 00 00 b8 a3 08 00 00 b0 08 01 00 00 00 00 00 b0 c8 a6
+apple_aop 2a6c00000.aop: RTKit:  + 020: 02 00 00 00 78 23 0a 00 00 00 00 e5 ff ff ff ff 00 c0 ff ff ff 03 00 00 00 20 00 00 00 20 00 e5
+apple_aop 2a6c00000.aop: RTKit:  + 040: ff ff ff ff 00 80 ff ff ff 03 00 00 00 40 00 00 00 60 00 e5 ff ff ff ff 00 40 ff ff ff 03 00 00
+apple_aop 2a6c00000.aop: RTKit:  + 060: 00 10 00 00 00 70 00 e5 ff ff ff ff 00 00 fe ff ff 03 00 00 00 00 01 00 00 70 01 e5 ff ff ff ff
+apple_aop 2a6c00000.aop: RTKit:  + 080: 00 80 fd ff ff 03 00 00 00 80 00 00 00 00 02 e5 ff ff ff ff 00 00 fd ff ff 03 00 00 00 80 00 00
+apple_aop 2a6c00000.aop: RTKit:  + 0a0: 00 80 02 e5 ff ff ff ff 00 00 f0 ff ff 03 00 00 00 c0 08 00 00 40 0b e5 ff ff ff ff 00 00 e8 ff
+apple_aop 2a6c00000.aop: RTKit:  + 0c0: ff 03 00 00 00 40 07 00 00 80 12 e5 ff ff ff ff 00 80 e7 ff ff 03 00 00 00 80 00 00 00 00 13 e5
+apple_aop 2a6c00000.aop: RTKit:  + 0e0: ff ff ff ff 00 00 e7 ff ff 03 00 00 00 80 00 00 00 80 13 e5 ff ff ff ff 00 80 e6 ff ff 03 00 00
+apple_aop 2a6c00000.aop: RTKit: Mailbox history (type = 0, index = 5)
+apple_aop 2a6c00000.aop: RTKit:  #000@14574d94: 0000000000000020 0000000000000017
+apple_aop 2a6c00000.aop: RTKit:  #001@14575e81: 0000000000000020 00000002a3e72100
+apple_aop 2a6c00000.aop: RTKit:  #002@1458fc80: 0000000000000020 4d534c6d00000010
+apple_aop 2a6c00000.aop: RTKit:  #003@145959c1: 0000000000000020 3f80000000040000
+apple_aop 2a6c00000.aop: RTKit:  #004@15c791ac: 0000000000000020 7a45414f00200011
+apple_aop 2a6c00000.aop: RTKit:  #005@15c79d39: 0000000000000020 0000000000000000
+apple_aop 2a6c00000.aop: RTKit:  #006@15c7a46c: 0000000000000020 4d534c6e00040011
+apple_aop 2a6c00000.aop: RTKit:  #007@15c7ac15: 0000000000000020 0000000000000000
+apple_aop 2a6c00000.aop: RTKit:  #008@17359aa0: 0000000000000020 7a45414f00200011
+apple_aop 2a6c00000.aop: RTKit:  #009@1735cc1d: 0000000000000020 0000000000000000
+apple_aop 2a6c00000.aop: RTKit: Unknown crashlog section: 43736d62
+apple_aop 2a6c00000.aop: RTKit:  + 'Csmb', 32 bytes
+apple_aop 2a6c00000.aop: RTKit:  + 000: 30 78 31 30 62 35 35 63 38 00 ef ef ef ef ef ef 18 01 11 08 00 00 00 00 00 00 00 00 40 00 a0 04
+apple_aop 2a6c00000.aop: RTKit: Unknown crashlog section: 43736d62
+apple_aop 2a6c00000.aop: RTKit:  + 'Csmb', 32 bytes
+apple_aop 2a6c00000.aop: RTKit:  + 000: 30 78 31 30 62 35 36 38 38 00 ef ef ef ef ef ef 00 01 01 00 00 00 00 00 00 00 00 00 40 00 a0 04
+apple_aop 2a6c00000.aop: RTKit: Unknown crashlog section: 4373636d
+apple_aop 2a6c00000.aop: RTKit:  + 'Cscm', 1952 bytes
+apple_aop 2a6c00000.aop: RTKit:  + 000: 73 70 69 30 00 ef ef ef ef ef ef ef ef ef ef ef 10 00 00 00 30 00 00 00 74 00 00 00 00 00 00 00
+apple_aop 2a6c00000.aop: RTKit:  + 020: 00 00 00 00 11 00 04 00 00 00 00 00 00 00 00 00 00 9f 24 01 00 00 00 00 00 00 00 00 00 00 00 00
+apple_aop 2a6c00000.aop: RTKit:  + 040: 00 00 00 00 00 00 00 00 55 15 54 55 55 15 54 55 03 00 00 00 02 00 00 00 00 00 00 00 00 00 00 00
+apple_aop 2a6c00000.aop: RTKit:  + 060: 01 00 00 40 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+apple_aop 2a6c00000.aop: RTKit:  + 080: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+apple_aop 2a6c00000.aop: RTKit:  + 0a0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+apple_aop 2a6c00000.aop: RTKit:  + 0c0: 00 00 00 00 00 00 00 00 02 00 00 00 00 00 00 00 00 00 00 00 01 00 00 40 07 00 00 00 00 00 00 00
+apple_aop 2a6c00000.aop: RTKit:  + 0e0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+apple_aop 2a6c00000.aop: RTKit: Unknown crashlog section: 4373636d
+apple_aop 2a6c00000.aop: RTKit:  + 'Cscm', 1952 bytes
+apple_aop 2a6c00000.aop: RTKit:  + 000: 73 70 69 31 00 ef ef ef ef ef ef ef ef ef ef ef 10 00 00 00 30 00 00 00 74 00 00 00 00 00 00 00
+apple_aop 2a6c00000.aop: RTKit:  + 020: 00 00 00 00 11 00 04 00 00 00 00 00 00 00 00 00 00 9f 24 01 00 00 00 00 00 00 00 00 00 00 00 00
+apple_aop 2a6c00000.aop: RTKit:  + 040: 00 00 00 00 00 00 00 00 55 15 55 55 55 15 55 55 03 00 00 00 02 00 00 00 00 00 00 00 00 00 00 00
+apple_aop 2a6c00000.aop: RTKit:  + 060: 01 00 00 40 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+apple_aop 2a6c00000.aop: RTKit:  + 080: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+apple_aop 2a6c00000.aop: RTKit:  + 0a0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+apple_aop 2a6c00000.aop: RTKit:  + 0c0: 00 00 00 00 00 00 00 00 02 00 00 00 00 00 00 00 00 00 00 00 01 00 00 40 07 00 00 00 00 00 00 00
+apple_aop 2a6c00000.aop: RTKit:  + 0e0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+apple_aop 2a6c00000.aop: RTKit: Unknown crashlog section: 4373636d
+apple_aop 2a6c00000.aop: RTKit:  + 'Cscm', 1024 bytes
+apple_aop 2a6c00000.aop: RTKit:  + 000: 69 32 63 6d 30 00 ef ef ef ef ef ef ef ef ef ef 08 00 00 00 30 00 00 00 74 00 00 00 00 00 00 00
+apple_aop 2a6c00000.aop: RTKit:  + 020: 00 00 00 00 11 00 04 00 00 00 00 00 00 00 00 00 00 9f 24 01 00 00 00 00 00 00 00 00 00 00 00 00
+apple_aop 2a6c00000.aop: RTKit:  + 040: 00 00 00 00 00 00 00 00 01 55 00 00 01 55 00 00 03 00 00 00 02 00 00 00 00 00 00 00 00 00 00 00
+apple_aop 2a6c00000.aop: RTKit:  + 060: 01 00 00 40 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+apple_aop 2a6c00000.aop: RTKit:  + 080: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+apple_aop 2a6c00000.aop: RTKit:  + 0a0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+apple_aop 2a6c00000.aop: RTKit:  + 0c0: 00 00 00 00 00 00 00 00 02 00 01 00 00 00 00 00 01 00 01 00 01 00 02 00 07 00 00 00 00 00 00 00
+apple_aop 2a6c00000.aop: RTKit:  + 0e0: bc d7 5a 14 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 79 c9 a6 02 00 00 00 03 00 00 00
+apple_aop 2a6c00000.aop: RTKit: Unknown crashlog section: 4373636d
+apple_aop 2a6c00000.aop: RTKit:  + 'Cscm', 96 bytes
+apple_aop 2a6c00000.aop: RTKit:  + 000: 69 32 63 6d 31 00 ef ef ef ef ef ef ef ef ef ef 00 00 00 00 30 00 00 00 00 00 00 00 00 00 00 00
+apple_aop 2a6c00000.aop: RTKit:  + 020: 01 00 00 00 11 00 04 00 00 00 00 00 00 00 00 00 00 9f 24 01 00 00 00 00 00 00 00 00 00 00 00 00
+apple_aop 2a6c00000.aop: RTKit:  + 040: 00 00 00 00 00 00 00 00 55 55 00 00 55 55 00 00 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+apple_aop 2a6c00000.aop: RTKit: Unknown crashlog section: 43737461
+apple_aop 2a6c00000.aop: RTKit:  + 'Csta', 32 bytes
+apple_aop 2a6c00000.aop: RTKit:  + 000: ea 00 00 00 00 00 00 00 e9 00 00 00 00 00 00 00 04 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+apple_aop 2a6c00000.aop: RTKit: Message (id=1): 
+apple_aop 2a6c00000.aop: RTKit: Message (id=1): user handlers:
+apple_aop 2a6c00000.aop: RTKit: Message (id=1): 
+apple-sleep 28e080000.sleep-controller: 2a6c00000.aop crashed: later sleeps take the deep path
+apple_aop 2a6c00000.aop: AOP firmware crashed
+apple_aop 2a6c00000.aop: aop-voicetrigger tx 1 configure: [00, 00, 00, 00, 00, 00, 00, 00, 01, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 01, 00, 00, 00, 00, 00, 00] -> Err(ENODEV)
+iio_aop_las las.0.auto: interval read failed at probe: ENODEV

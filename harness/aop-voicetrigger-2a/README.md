@@ -27,3 +27,17 @@ for `rx type 0 len 56` lines (trigger packets: event number at byte 8, start/end
 Rollback: install `aop.ko.installed-20261205-2258` the same way, depmod, `stage-main-uki.sh rollback` (or build + install).
 Risk: the replay sends raw entries the stock driver never sends; if the firmware rejects or crashes on them, the AOP's
 other services (ALS, lid angle, lpai mic) may be down for that boot. The rollback restores them.
+
+## Result 2026-12-06 17:12: the AOP firmware crashed on the first request (rolled back)
+- The announce arrived (`aop-voicetrigger on endpoint 0x28 channel 0x1000000e`), 2 s later the first get state was
+  written (24-byte payload, QE type 0) and acked by the doorbell; the AOP then crashed:
+  `RTKit: co-processor has crashed`, `assert: [EndpointAdapter.cpp:109] <0x1010734> 0x18` (0x18 = our payload length),
+  RTKit-2062.141.1.debug, mac14jaop AppleSPUFirmwareBuilder-427.100.4. Log: `data/aop-voicetrigger-2a/20261206-1712-boot/`.
+- After the crash the configure got ENODEV; lpai capture (hw:0,1) gone, aop-wake failed, IIO las ENODEV.
+- Rolled back at 17:2x (files only, effective next boot): stock module df16f928 reinstalled + depmod,
+  `stage-main-uki.sh rollback` -> UKI 37b05e59, its initramfs checked to carry df16f928.
+- Likely cause: the trace's ring dumps do not show whole entries. Linux decodes the 0x28 service announce as an EPIC
+  message (>= 92 bytes), but the trace shows that same first RX entry as 40 bytes with a cut name (`aop-voic` + other
+  bytes), so the 24-byte "requests" replayed here are probably fragments of larger (EPIC-framed?) messages. To settle
+  before any new replay: dump each entry's raw queue header (magic, size, channel, type) and the full payload, plus the
+  ring's bufsize/block size, in the next macOS trace; and/or read the kext's send path (AppleSPUAppInterface).

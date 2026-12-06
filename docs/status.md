@@ -20,7 +20,7 @@ live page https://jjrpf.com/AOP/ (data: `aop-status.json`).
 * Overall about 25%, a hand-set guess.
 
 ## Next
-* Plan: `plan.md`. 1c: first voice-trigger trace done (run 135-vt3): the AOP detected "Hey Siri" 12 times; the 0x28 protocol (state, configure, start, trigger packets) is in `voicetrigger-protocol.md`. Open: how the model reaches the AOP, and why the Pi's TTS did not trigger. Next: 2a, replay configure + start from Linux.
+* Plan: `plan.md`. 1c: the AOP detected "Hey Siri" 12 times in the macOS trace (135-vt3). 2a (replay from Linux) crashed the AOP on the first request: the trace showed fragments of the messages, not whole ones; rolled back. Next: re-trace with whole raw ring entries, then retry 2a.
 * T1 again with speech (3 runs; needs the owner) for speech level and what channel 1 is.
 * Owner: say "Hey Jarvis" to test aop-wake (scores in `journalctl --user -u aop-wake`).
 * The default boot image keeps the T2 `aop.ko` (4 extra boot log lines); rollback in `harness/aop-services/README.md`.

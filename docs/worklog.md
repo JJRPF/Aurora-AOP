@@ -86,3 +86,15 @@ Running log of what was run on the machine and what it showed. Times are local.
   what the owner said and when (enrollment vs later), and whether the TTS voice or level is the problem.
 - Tools: harness/hv-aop/epic-decode.py (EPIC/AFK dumps without Aura), replay.py (Aura's replay; its EPIC decode is stale,
   kept for reference). Raw dumps and said.txt local in ~/Work/macos-re-work/traces/135-vt3/.
+
+## 2026-12-06 16:30-17:30 Step 2a: replaying configure + start from Linux crashed the AOP; rolled back
+- Built patch 0002 (raw logging of channel 0x1000000e + a work item replaying get state / configure / start) against the
+  tree the running kernel came from: `~/Work/src/row-main` (S2R's, built 2026-12-05 22:52), not linux-port. The installed
+  module then was row-main's stock build (df16f928): the T2 logging module had been replaced by S2R's rebuild.
+- Owner's go; installed (8c8541cc), UKI 064a95c6, rebooted 17:11. The AOP announced aop-voicetrigger, took our first
+  get state and crashed: `assert [EndpointAdapter.cpp:109] 0x18`. lpai mic, aop-wake and lid angle down for that boot.
+- Rolled back (module df16f928, UKI 37b05e59, checked). Next boot is healthy again.
+- Cause (likely): the vt3 trace's ring dumps are fragments, not whole entries (the 0x28 announce appears as 40 bytes,
+  Linux sees >= 92). The FourCC states, trigger timestamps and syslog lines are real, but the request framing is not
+  known. Next: a macOS trace that logs raw queue headers and whole entries (Hey Siri is already on in macOS135, so it
+  should arm at boot or login without the owner speaking), then a corrected 2a.
