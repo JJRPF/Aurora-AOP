@@ -12,11 +12,25 @@ state() {  # GetProperty(IS_READY); prints the FourCC as text (redy, cnfg, runn)
   journalctl -k -n 20 -o cat | grep "call subtype 0xa \[00000000, 00000001\] -> retcode 0x0 reply 4" | tail -1 |
     sed -E 's/.*reply 4: \[([0-9a-f]+), ([0-9a-f]+), ([0-9a-f]+), ([0-9a-f]+)\].*/\4\3\2\1/' | xxd -r -p; echo
 }
+# The audio service (aop-audio: endpoint 0x27, channel 0x1000000f on this firmware). Right after the trigger reaches
+# runn, macOS sets the audio device 'lai ' (the voice trigger's low-power input, not the 'lpai' PCM) to power state
+# runn: SetDeviceProp (wrapped call 0xc3000005), property 0xca, {'lai ', 1, 0, 2, 0, 'runn', 1} (trace 135-vt3).
+AUDIO=@1000000f:27
+LAI=6c616920
+lai_state() {  # GetDeviceProp 'lai ' 0xc8 (power state)
+  echo "$AUDIO 20 64 0 ffffffff c3000004 0 0 0 0 0 30 0 $LAI c8 1" > $D/call 2>/dev/null
+  journalctl -k -n 5 -o cat | grep "c3000004.*6c616920" | tail -1 | sed -E 's/.*-> (retcode [^ ]+) reply [0-9]+: \[(.*)\]/\1 \2/'
+}
+lai_on() {
+  echo "$AUDIO 20 64 0 ffffffff c3000005 0 0 0 0 0 60 0 $LAI ca 30 $LAI 1 0 2 0 72756e6e 1 0 0 0 0 0" > $D/call ||
+    log "'lai ' runn call failed"
+  log "'lai ' power state: $(lai_state)"
+}
 for i in $(seq 120); do [ -e $D/configure ] && [ -e $D/call ] && break; sleep 1; done
 [ -e $D/configure ] || { log "no $D/configure (driver without patch 0004?)"; exit 1; }
 [ -r "$MODEL" ] || { log "no model at $MODEL"; exit 1; }
 s=$(state); log "state $s"
-[ "$s" = runn ] && { log "already running"; exit 0; }
+[ "$s" = runn ] && { log "already running"; lai_on; exit 0; }
 if [ "$s" != cnfg ]; then
   # The firmware needs a 0xa000 buffer (macOS's txlen): the 16 KB blob alone fails with 0xe00002be (no resources).
   PADDED=/run/aop-vt-model.bin; sz=$(stat -c %s "$MODEL")
@@ -29,4 +43,5 @@ fi
 echo "23 256 0" > $D/call || log "start call failed"
 for i in 1 2 3 4 5; do s=$(state); [ "$s" = runn ] && break; sleep 0.5; done
 log "after start: $s"
-[ "$s" = runn ]
+[ "$s" = runn ] || exit 1
+lai_on

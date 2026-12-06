@@ -1,0 +1,52 @@
+--- a/drivers/soc/apple/aop.rs
++++ b/drivers/soc/apple/aop.rs
+@@ -1556,14 +1556,25 @@
+ 
+ /// debugfs aop-voicetrigger/call: "<subtype hex> <reply length> <u32 hex>..." sends one call.
+ fn vt_call_write(data: &Arc<AopData>, reader: &mut kernel::uaccess::UserSliceReader) -> Result {
+-    let mut buf = [0u8; 256];
++    let mut buf = [0u8; 512];
+     let n = reader.len();
+     if n == 0 || n > buf.len() {
+         return Err(EINVAL);
+     }
+     reader.read_slice(&mut buf[..n])?;
+     let s = core::str::from_utf8(&buf[..n]).map_err(|_| EINVAL)?;
+-    let mut it = s.split_ascii_whitespace();
++    let mut it = s.split_ascii_whitespace().peekable();
++    // Optional "@<channel hex>:<endpoint hex>": another service (the audio service for the 'lai ' device, 2a v4).
++    let mut target: Option<(u32, u8)> = None;
++    if let Some(t) = it.peek() {
++        if let Some(rest) = t.strip_prefix('@') {
++            let (c, e) = rest.split_once(':').ok_or(EINVAL)?;
++            let c = u32::from_str_radix(c.trim_start_matches("0x"), 16).map_err(|_| EINVAL)?;
++            let e = u8::from_str_radix(e.trim_start_matches("0x"), 16).map_err(|_| EINVAL)?;
++            target = Some((c, e));
++            it.next();
++        }
++    }
+     let subtype = u16::from_str_radix(it.next().ok_or(EINVAL)?.trim_start_matches("0x"), 16).map_err(|_| EINVAL)?;
+     let ret_len = it.next().ok_or(EINVAL)?.parse::<usize>().map_err(|_| EINVAL)?;
+     if ret_len > 4096 {
+@@ -1576,11 +1587,16 @@
+             return Err(EINVAL);
+         }
+     }
+-    let chan = VT_CHANNEL.load(Acquire);
+-    if chan == 0 {
+-        return Err(ENODEV);
+-    }
+-    let svc = EPICService { channel: chan, endpoint: VT_ENDPOINT.load(Acquire) as u8 };
++    let svc = match target {
++        Some((channel, endpoint)) => EPICService { channel, endpoint },
++        None => {
++            let chan = VT_CHANNEL.load(Acquire);
++            if chan == 0 {
++                return Err(ENODEV);
++            }
++            EPICService { channel: chan, endpoint: VT_ENDPOINT.load(Acquire) as u8 }
++        }
++    };
+     vt_call(data, &svc, subtype, &words, ret_len)
+ }
+ 

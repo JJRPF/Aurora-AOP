@@ -141,3 +141,15 @@ Running log of what was run on the machine and what it showed. Times are local.
 - Ready for the owner's test: "Hey Siri" near the Mac -> "Heard" (+ `omarchy-hook wake-word "" aop-hey-siri`).
 - Not yet known: whether the AOP detects with the owner's voice under Linux (TTS can't test it); whether arming survives
   suspend/resume (S2R); whether `aop-vt-mic` (lpai held running) is needed at all.
+
+## 2026-12-06 18:00-18:15 Owner's test: nothing; two causes found; v4
+- Owner: "Hey Siri" did nothing, and the microphone looked disconnected. State was `runn`, no report on the channel.
+- Mic: `aop-vt-mic` opened lpai at login before WirePlumber probed card 0, so PipeWire dropped the whole HPAI card
+  (`omarchy_asahi_mic` gone). Restarting WirePlumber with lpai free brought it back; disabled `aop-vt-mic`.
+- Loud local test (TTS through the Mac speakers at 0.8, lpai held running): no report.
+- Full decode of the trace's audio endpoint: at 16:06:29, 8 ms after `runn`, macOS sets **`'lai '`** (a device distinct
+  from `'lpai'`, the PCM Linux drives) to `runn`: SetDeviceProp 0xc3000005, prop 0xca,
+  {len 0x30, 'lai ', 1, cookie, 2, 0, 'runn', 1}. Linux never touches `'lai '`. (`'lpai'` runn/idle toggles later, around
+  detections: the audio for the second pass.)
+- v4 (patch 0005, aop.ko.2a-v4 7b8ba0ff, UKI 346fd080): the debugfs `call` takes `@<channel>:<endpoint>` to reach other
+  services; `aop-vt-arm` sets `'lai '` runn on the audio service (0x1000000f, ep 0x27) after start and logs its state.

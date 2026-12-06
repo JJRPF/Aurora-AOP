@@ -1,0 +1,14 @@
+Boot resume (Aurora-AOP, step 2a v4: 'lai ' device). Working dir ~/dev/Aurora-AOP.
+1. rm -f ~/.local/state/aurora-aop/resume
+2. Owner's report (18:00): saying "Hey Siri" did nothing, and the internal mic was missing in PipeWire. Found: aop-vt-mic
+   (holding lpai) made WirePlumber drop card 0 (omarchy_asahi_mic) -> disabled. And macOS sets the audio device 'lai '
+   (not 'lpai') to runn after arming; Linux never did. v4 (patch 0005) lets the debugfs call reach the audio service
+   (`@1000000f:27 ...`); aop-vt-arm now sends SetDeviceProp('lai ', 0xca, runn) and logs GetDeviceProp('lai ', 0xc8).
+3. Check: `journalctl -b -u aop-vt-arm` (runn, and the 'lai ' power state line), kernel log for the c3000005 'lai '
+   call retcode (0?) and AOP syslog errors, no crash; `wpctl status | grep omarchy_asahi_mic` present;
+   aop-vt-listen active, aop-vt-mic and aop-wake inactive.
+4. Self-test: play the TTS clip through the Mac speakers (pw-play --volume 0.8 /tmp/claude-1000/... or re-scp from the Pi
+   ~/aop-voice/clips/en_US-lessac-medium-HeySiri.wav) and watch `journalctl -k | grep 'aop-voicetrigger report'`.
+5. If 'lai ' was refused, read the reply and the AOP syslog, fix, reboot with
+   `bash harness/reboot/reboot.sh harness/reboot/prompt-2a-v4.txt 30`. Then log (worklog/status/README), commit, push,
+   and tell the owner to try "Hey Siri" again.
