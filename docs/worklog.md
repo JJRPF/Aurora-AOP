@@ -98,3 +98,25 @@ Running log of what was run on the machine and what it showed. Times are local.
   Linux sees >= 92). The FourCC states, trigger timestamps and syslog lines are real, but the request framing is not
   known. Next: a macOS trace that logs raw queue headers and whole entries (Hey Siri is already on in macOS135, so it
   should arm at boot or login without the owner speaking), then a corrected 2a.
+
+## 2026-12-06 17:24-18:10 Step 2a v2 on the Mac: get state works; configure found; the model is missing
+- Boot 17:23 with 2a v2 (aop.ko e5bd4f5b): the AOP announced aop-voicetrigger and answered GetProperty(IS_READY)
+  `redy`; no crash, lpai mic and IIO fine. `aop-vt-listen` active, `aop-wake` (CPU "hey jarvis") disabled.
+- Tries through debugfs (`~/.local/bin/aop-vt-call`): SetProperty 0x4 [0,0,0x100,0] -> 0xe00002cf (the firmware logs
+  `setProperty()` fail: not writable); AudioProbeDevice 0x20/0xc3000001 dev 0, 1 -> retcode 0, empty.
+- Command codes from macOS's AppleAOPVoiceTrigger (13.5 kernelcache, static): kCommandConfigure 0x22, kCommandStart
+  0x23, kCommandReset 0x24; after each the kext polls IS_READY for `cnfg` / `runn`.
+- configure 0x22 as a NOTIFY [0,0,0x100,0]: the controller ran it and failed: `VoiceTriggerEngineCorealis.cpp:118 ptr
+  "mNDEHandle" is null ... Initialize()` (no model), reply subtype 0xa2 dropped by the driver (EINVAL), call timed out.
+  The AOP stayed up (`redy`).
+- Re-read of the vt3 dumps with whole EPIC v2 sub-headers: macOS's configure is category **COMMAND (0x30)**, subtype
+  0x22, inline_len 0x18, payload Aura's EPICCmd {retcode 0, rxbuf 0, txbuf DVA 0x100001c0000, rxlen 0, txlen 0xa000}:
+  a 40 KB model in a DMA buffer. Start is a NOTIFY 0x23 [0] (reply 0xa3, 0xe8 bytes). So the model does go to the AOP,
+  out of band.
+- The model: `rtblob_1_0.bin` in CoreSpeech.framework/Resources/macOS and in the preinstalled
+  com_apple_MobileAsset_VoiceTriggerAssetsMac assets (per language), found by streaming the 13.5 OTA payload
+  (scanner in the scratchpad; extracted files local only, `~/Work/macos-re-work/13.5/vt-assets/`, never committed).
+- Patch 0004 (on 0001+0003): replies with bit 7 set on the voice-trigger channel are accepted; `epic_send` takes the
+  category and inline length; debugfs `aop-voicetrigger/configure` takes the model in one write, copies it into a
+  coherent DMA buffer (kept) and sends COMMAND 0x22. Built in row-main (aop.ko.2a-v3 cd27a3a0, symbols checked);
+  not installed yet. `harness/aop-vt/aop-vt-arm` (+ root oneshot) arms at boot: configure, `cnfg`, start, `runn`.

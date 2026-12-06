@@ -1,0 +1,12 @@
+[Unit]
+Description=Arm the AOP "Hey Siri" voice trigger (Aurora-AOP)
+After=systemd-modules-load.service sys-kernel-debug.mount
+ConditionPathExists=/var/lib/aurora-aop/vt-model.bin
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/aop-vt-arm
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

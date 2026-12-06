@@ -1,0 +1,144 @@
+--- a/drivers/soc/apple/aop.rs
++++ b/drivers/soc/apple/aop.rs
+@@ -851,6 +851,9 @@
+                 || subtype == EPIC_SUBTYPE_STRING
+                 || subtype == EPIC_SUBTYPE_CLIENT_OPEN_REPLY
+                 || subtype == EPIC_SUBTYPE_CLIENT_CLOSE_REPLY
++                || (subtype & 0x80 != 0
++                    && VT_CHANNEL.load(Acquire) != 0
++                    && qhdr.channel == VT_CHANNEL.load(Acquire))
+             {
+                 if data.len() < mem::size_of::<u32>() {
+                     return Err(EMSGSIZE);
+@@ -970,6 +973,23 @@
+         data: &[u8],
+         ret: Option<KVec<u8>>,
+     ) -> Result<Arc<FutureValue<CallResult>>> {
++        self.epic_send(client, rtkit, channel, EPIC_CATEGORY_NOTIFY, subtype, 0, data, ret)
++    }
++
++    /// `epic_notify` with the sub-header's category and (version 2) inline length chosen by the caller: the
++    /// aop-voicetrigger configure is a COMMAND (0x30) whose payload points at a DMA buffer (Aurora-AOP 2a v3).
++    #[allow(clippy::too_many_arguments)]
++    fn epic_send(
++        &mut self,
++        client: &AopData,
++        rtkit: Pin<&mut rtkit::RtKit<AopData>>,
++        channel: u32,
++        category: u8,
++        subtype: u16,
++        inline_len: u32,
++        data: &[u8],
++        ret: Option<KVec<u8>>,
++    ) -> Result<Arc<FutureValue<CallResult>>> {
+         // A crashed firmware takes no more messages and answers none. Refuse the call before it
+         // reserves a tag: a tag reserved now is never released, and once they are all gone every
+         // caller would see "too many inflight calls" instead of the crash.
+@@ -1006,9 +1026,10 @@
+             seq: self.seq,
+             length: data.len() as u32,
+             sub_version: 2,
+-            category: EPIC_CATEGORY_NOTIFY,
++            category,
+             subtype,
+             tag,
++            inline_len,
+             ..EPICHeader::default()
+         };
+         // The version 4 firmware wants the reply capacity advertised; a
+@@ -1018,7 +1039,7 @@
+             seq: self.seq,
+             length: data.len() as u32,
+             sub_version: 4,
+-            category: EPIC_CATEGORY_NOTIFY,
++            category,
+             subtype,
+             tag,
+             inline_len: ret.as_ref().map_or(0, |ret| ret.len() as u32),
+@@ -1464,6 +1485,75 @@
+     r.map(|_| ())
+ }
+ 
++const VT_CATEGORY_COMMAND: u8 = 0x30;
++const VT_SUBTYPE_CONFIGURE: u16 = 0x22;
++
++impl AopData {
++    /// An EPIC COMMAND (category 0x30) on the voice-trigger service: macOS 13.5 sends configure this way, with
++    /// `{retcode u32, rxbuf u64, txbuf u64, rxlen u32, txlen u32}` pointing at the model (trace 135-vt3).
++    fn vt_command(&self, svc: &EPICService, subtype: u16, payload: &[u8], ret_len: usize) -> Result<(u32, KVec<u8>)> {
++        if self.transport_closing.load(Acquire) || self.sleeping.load(Acquire) {
++            return Err(ENODEV);
++        }
++        let ep_idx = afk_endpoint_index(svc.endpoint).ok_or(EINVAL)?;
++        let _turn = self.take_call_turn(ep_idx);
++        let call = {
++            let mut rtk_guard = self.rtkit.lock();
++            let mut rtk = rtk_guard.as_mut().as_pin_mut().ok_or(ENODEV)?;
++            let mut ep_guard = self.endpoints[ep_idx].lock();
++            let mut ret_buf = KVec::new();
++            ret_buf.resize(ret_len, 0, GFP_KERNEL)?;
++            ep_guard.epic_send(self, rtk.as_mut(), svc.channel, VT_CATEGORY_COMMAND, subtype, 0x18, payload, Some(ret_buf))?
++        };
++        let res = self.wait_call(ep_idx, svc, subtype, call)?;
++        Ok((res.retcode, res.extra_data.ok_or(EIO)?))
++    }
++}
++
++/// debugfs aop-voicetrigger/configure: one write() of the whole model (<= 1 MiB). The bytes go into a coherent DMA
++/// buffer the AOP can read, then configure (COMMAND 0x22) points at it. The buffer is never freed (the firmware may
++/// keep using it).
++fn vt_configure_write(data: &Arc<AopData>, reader: &mut kernel::uaccess::UserSliceReader) -> Result {
++    let n = reader.len();
++    if n == 0 || n > (1 << 20) {
++        return Err(EINVAL);
++    }
++    let mut model = KVec::new();
++    model.resize(n, 0u8, GFP_KERNEL)?;
++    reader.read_slice(&mut model[..])?;
++    let chan = VT_CHANNEL.load(Acquire);
++    if chan == 0 {
++        return Err(ENODEV);
++    }
++    let svc = EPICService { channel: chan, endpoint: VT_ENDPOINT.load(Acquire) as u8 };
++    // SAFETY: the AOP device stays bound while its service work runs; this file exists only after announce and the
++    // experiment never unbinds the driver (the debugfs entry outlives an unload, see VtWork::run).
++    let bound = unsafe { data.dev.as_bound() };
++    let buf = kernel::dma::Coherent::<u8>::from_slice(bound, &model[..], GFP_KERNEL)?;
++    let iova: u64 = buf.dma_address() as u64;
++    let mut payload = KVec::new();
++    payload.extend_from_slice(&0u32.to_le_bytes(), GFP_KERNEL)?; // retcode
++    payload.extend_from_slice(&0u64.to_le_bytes(), GFP_KERNEL)?; // rxbuf
++    payload.extend_from_slice(&iova.to_le_bytes(), GFP_KERNEL)?; // txbuf
++    payload.extend_from_slice(&0u32.to_le_bytes(), GFP_KERNEL)?; // rxlen
++    payload.extend_from_slice(&(n as u32).to_le_bytes(), GFP_KERNEL)?; // txlen
++    core::mem::forget(buf);
++    let r = data.vt_command(&svc, VT_SUBTYPE_CONFIGURE, &payload, 64);
++    match &r {
++        Ok((retcode, reply)) => {
++            let k = cmp::min(reply.len(), 64);
++            dev_info!(data.dev, "aop-voicetrigger configure model {} bytes at iova {:#x} -> retcode {:#x} reply {}: {:02x?}\n",
++                n, iova, retcode, reply.len(), &reply[..k]);
++        }
++        Err(e) => dev_info!(data.dev, "aop-voicetrigger configure model {} bytes at iova {:#x} -> {:?}\n", n, iova, e),
++    }
++    match r {
++        Ok((0, _)) => Ok(()),
++        Ok(_) => Err(EIO),
++        Err(e) => Err(e),
++    }
++}
++
+ /// debugfs aop-voicetrigger/call: "<subtype hex> <reply length> <u32 hex>..." sends one call.
+ fn vt_call_write(data: &Arc<AopData>, reader: &mut kernel::uaccess::UserSliceReader) -> Result {
+     let mut buf = [0u8; 256];
+@@ -1503,6 +1593,10 @@
+         unsafe { bindings::msleep(2000) };
+         let _ = vt_call(&this.data, &this.service, VT_SUBTYPE_GET_PROPERTY, &[0, VT_PROP_IS_READY], 8);
+         let dir = kernel::debugfs::Dir::new(c_str!("aop-voicetrigger"));
++        match KBox::pin_init(dir.write_callback_file(c_str!("configure"), this.data.clone(), &vt_configure_write), GFP_KERNEL) {
++            Ok(f) => core::mem::forget(f),
++            Err(e) => dev_err!(this.data.dev, "aop-voicetrigger: no debugfs configure file: {:?}\n", e),
++        }
+         match KBox::pin_init(dir.write_callback_file(c_str!("call"), this.data.clone(), &vt_call_write), GFP_KERNEL) {
+             // Kept for the module's lifetime (experiment: the entry is not removed on unload).
+             Ok(f) => {

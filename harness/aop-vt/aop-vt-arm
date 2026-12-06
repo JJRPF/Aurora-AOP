@@ -1,0 +1,29 @@
+#!/bin/bash
+# aop-vt-arm: arm the AOP's "Hey Siri" first pass, as macOS 13.5 does (trace 135-vt3):
+#   configure (EPIC COMMAND 0x22, the model in a DMA buffer) -> state 'cnfg' -> start (0x23) -> state 'runn'.
+# Needs the Aurora-AOP aop.ko (patches 0001+0003+0004) and the model (local only, never committed).
+# Root. Logs to the journal (aop-vt-arm.service).
+set -u
+D=/sys/kernel/debug/aop-voicetrigger
+MODEL=${AOP_VT_MODEL:-/var/lib/aurora-aop/vt-model.bin}
+log() { echo "aop-vt-arm: $*"; }
+state() {  # GetProperty(IS_READY); prints the FourCC as text (redy, cnfg, runn)
+  echo "a 8 0 1" > $D/call 2>/dev/null || { echo "?"; return; }
+  journalctl -k -n 20 -o cat | grep "call subtype 0xa \[00000000, 00000001\] -> retcode 0x0 reply 4" | tail -1 |
+    sed -E 's/.*reply 4: \[([0-9a-f]+), ([0-9a-f]+), ([0-9a-f]+), ([0-9a-f]+)\].*/\4\3\2\1/' | xxd -r -p; echo
+}
+for i in $(seq 120); do [ -e $D/configure ] && [ -e $D/call ] && break; sleep 1; done
+[ -e $D/configure ] || { log "no $D/configure (driver without patch 0004?)"; exit 1; }
+[ -r "$MODEL" ] || { log "no model at $MODEL"; exit 1; }
+s=$(state); log "state $s"
+[ "$s" = runn ] && { log "already running"; exit 0; }
+if [ "$s" != cnfg ]; then
+  dd if="$MODEL" of=$D/configure bs=4M status=none 2>&1 || log "configure write failed"
+  for i in 1 2 3 4 5; do s=$(state); [ "$s" = cnfg ] && break; sleep 0.5; done
+  log "after configure: $s"
+  [ "$s" = cnfg ] || exit 1
+fi
+echo "23 256 0" > $D/call || log "start call failed"
+for i in 1 2 3 4 5; do s=$(state); [ "$s" = runn ] && break; sleep 0.5; done
+log "after start: $s"
+[ "$s" = runn ]
