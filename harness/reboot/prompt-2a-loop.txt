@@ -1,0 +1,15 @@
+[Automatic resume after a reboot, started by the post-boot hook aop-resume (Aurora-AOP).]
+1. First: `rm -f ~/.local/state/aurora-aop/resume`.
+2. Owner's standing instruction (2026-12-06): keep going until the AOP "Hey Siri" listener is completely ready for the
+   owner to test; after each fix reboot on your own (harness/reboot/reboot.sh <this prompt> 30), fix new issues, repeat.
+   Only the AOP listener: the CPU "hey jarvis" service aop-wake stays disabled.
+3. This boot runs aop.ko 2a v2 (patch 0003, harness/aop-voicetrigger-2a/README.md "v2"). Check
+   `journalctl -k -b | grep -E 'aop-voicetrigger|co-processor has crashed|AOP firmware'`: the boot GetProperty(IS_READY)
+   result (expect retcode 0 + 'redy' as LE FourCC 79 64 65 72), any crash. Health: `arecord -l` (lpai device 1),
+   /sys/bus/iio/devices, aop-vt-listen active, aop-wake inactive.
+4. Find configure and start through `/sys/kernel/debug/aop-voicetrigger/call` (sudo), checking IS_READY (`a 8 0 1`)
+   after each: candidates in order, configure first: SetProperty `4 8 0 0 100 0`; then start candidates. Record every
+   call and result in data/aop-voicetrigger-2a/. A crash ends the boot's tries: note it, reboot, continue with the next.
+5. When the state is `runn`: make arming automatic at boot (root oneshot writing the working calls to debugfs after
+   the file appears), reboot once to prove it, then tell the owner it is ready to test ("Hey Siri" -> "Heard").
+6. Commit and push to main after each step (worklog, status, README).

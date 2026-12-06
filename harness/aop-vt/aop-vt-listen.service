@@ -1,0 +1,12 @@
+[Unit]
+Description=Hey Siri on the AOP (first pass on the AOP; this only forwards its reports) -> wake-word hook (Aurora-AOP)
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=%h/.local/bin/aop-vt-listen
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

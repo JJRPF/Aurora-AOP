@@ -41,3 +41,18 @@ other services (ALS, lid angle, lpai mic) may be down for that boot. The rollbac
   bytes), so the 24-byte "requests" replayed here are probably fragments of larger (EPIC-framed?) messages. To settle
   before any new replay: dump each entry's raw queue header (magic, size, channel, type) and the full payload, plus the
   ring's bufsize/block size, in the next macOS trace; and/or read the kext's send path (AppleSPUAppInterface).
+
+## v2 (patch 0003, replaces 0002): EPIC calls, a debugfs call file, reports logged
+Why: every service in the 135-vt3 trace shows the same short framing (16-byte header + body), including aop-audio,
+which Linux drives with EPIC: macOS 13.5 negotiates another framing than Linux. The bodies match Aura's EPIC calls
+(m1n1/fw/aop/ipc.py): `[0, key]` = GetProperty (subtype 0xa; key 1 IS_READY -> retcode + FourCC state), wakehint `[0]`
+returned a HID descriptor = GetHIDDescriptor (subtype 1). So under Linux the voice-trigger service takes EPIC calls; the
+subtypes of macOS's configure (`[0, 0, 0x100, 0]`) and start (`[0]`) are not in the trace and have to be found.
+- At announce + 2 s: GetProperty(IS_READY) via `epic_call_ret` (as aop_las), logged.
+- `/sys/kernel/debug/aop-voicetrigger/call` (root): write `<subtype hex> <reply len> <u32 hex>...` -> one call, logged
+  as `aop-voicetrigger call subtype .. [..] -> retcode .. reply ..`. Example: `echo "a 8 0 1" > .../call`.
+- Reports (category REPORT) on the channel: logged as `aop-voicetrigger report subtype .. len ..: [..]`.
+- The raw (non-EPIC) writes of v1 are gone. Module `aop.ko.2a-v2` sha256 e5bd4f5b..., 143 symbols resolved.
+User side (`harness/aop-vt/`): `aop-vt-listen` (user service) follows the kernel log and runs `aop-wake-action`
+(notification "Heard" + `omarchy-hook wake-word "" aop-hey-siri`) per report, 2 s apart. The CPU stand-in `aop-wake`
+(openWakeWord "hey jarvis") is disabled (owner, 2026-12-06).

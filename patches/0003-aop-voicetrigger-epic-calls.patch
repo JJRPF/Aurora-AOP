@@ -1,0 +1,142 @@
+--- a/drivers/soc/apple/aop.rs
++++ b/drivers/soc/apple/aop.rs
+@@ -836,6 +836,10 @@
+                 || subtype == EPIC_SUBTYPE_ACCEL_REPORT
+             {
+                 return client.process_fakehid_report(self, qhdr.channel, data);
++            } else if qhdr.channel == VT_CHANNEL.load(Acquire) && VT_CHANNEL.load(Acquire) != 0 {
++                let len = cmp::min(data.len(), 96);
++                dev_info!(client.dev, "aop-voicetrigger report subtype {:#x} len {}: {:02x?}\n", subtype, data.len(), &data[..len]);
++                return Ok(());
+             } else if client.process_report(self, qhdr.channel, subtype, data)? {
+                 return Ok(());
+             }
+@@ -1277,6 +1281,14 @@
+ /// before a reboot.
+ static RETIRED: Atomic<bool> = Atomic::new(false);
+ 
++// Aurora-AOP experiment (2a v2): the aop-voicetrigger service. Its channel and endpoint once announced; 0 = not seen.
++// Under Linux it speaks EPIC like the other services (macOS 13.5 negotiated a shorter framing, see Aurora-AOP
++// docs/voicetrigger-protocol.md). Calls go through epic_call_ret; reports on its channel are logged.
++static VT_CHANNEL: Atomic<u32> = Atomic::new(0);
++static VT_ENDPOINT: Atomic<u32> = Atomic::new(0);
++const VT_SUBTYPE_GET_PROPERTY: u16 = 0xa;
++const VT_PROP_IS_READY: u32 = 1;
++
+ impl ChildDevice {
+     /// Keeps the child from binding to any driver again; it stays registered.
+     fn retire(&self) {
+@@ -1413,6 +1425,96 @@
+     }
+ }
+ 
++#[pin_data]
++struct VtWork {
++    data: Arc<AopData>,
++    service: EPICService,
++    #[pin]
++    work: Work<VtWork>,
++}
++
++impl_has_work! {
++    impl HasWork<Self, 0> for VtWork { self.work }
++}
++
++impl VtWork {
++    fn new(data: Arc<AopData>, service: EPICService) -> Result<Pin<KBox<Self>>> {
++        KBox::pin_init(
++            pin_init!(VtWork { data, service, work <- new_work!("VtWork::work") }),
++            GFP_KERNEL,
++        )
++    }
++}
++
++/// One EPIC call on the aop-voicetrigger service, logged with its return code and reply.
++fn vt_call(data: &AopData, svc: &EPICService, subtype: u16, words: &[u32], ret_len: usize) -> Result<()> {
++    let mut msg = KVec::new();
++    for w in words {
++        msg.extend_from_slice(&w.to_le_bytes(), GFP_KERNEL)?;
++    }
++    let r = data.epic_call_ret(svc, subtype, &msg, ret_len);
++    match &r {
++        Ok((retcode, reply)) => {
++            let n = cmp::min(reply.len(), 160);
++            dev_info!(data.dev, "aop-voicetrigger call subtype {:#x} {:08x?} -> retcode {:#x} reply {}: {:02x?}\n",
++                subtype, words, retcode, reply.len(), &reply[..n]);
++        }
++        Err(e) => dev_info!(data.dev, "aop-voicetrigger call subtype {:#x} {:08x?} -> {:?}\n", subtype, words, e),
++    }
++    r.map(|_| ())
++}
++
++/// debugfs aop-voicetrigger/call: "<subtype hex> <reply length> <u32 hex>..." sends one call.
++fn vt_call_write(data: &Arc<AopData>, reader: &mut kernel::uaccess::UserSliceReader) -> Result {
++    let mut buf = [0u8; 256];
++    let n = reader.len();
++    if n == 0 || n > buf.len() {
++        return Err(EINVAL);
++    }
++    reader.read_slice(&mut buf[..n])?;
++    let s = core::str::from_utf8(&buf[..n]).map_err(|_| EINVAL)?;
++    let mut it = s.split_ascii_whitespace();
++    let subtype = u16::from_str_radix(it.next().ok_or(EINVAL)?.trim_start_matches("0x"), 16).map_err(|_| EINVAL)?;
++    let ret_len = it.next().ok_or(EINVAL)?.parse::<usize>().map_err(|_| EINVAL)?;
++    if ret_len > 4096 {
++        return Err(EINVAL);
++    }
++    let mut words = KVec::new();
++    for t in it {
++        words.push(u32::from_str_radix(t.trim_start_matches("0x"), 16).map_err(|_| EINVAL)?, GFP_KERNEL)?;
++        if words.len() > 32 {
++            return Err(EINVAL);
++        }
++    }
++    let chan = VT_CHANNEL.load(Acquire);
++    if chan == 0 {
++        return Err(ENODEV);
++    }
++    let svc = EPICService { channel: chan, endpoint: VT_ENDPOINT.load(Acquire) as u8 };
++    vt_call(data, &svc, subtype, &words, ret_len)
++}
++
++impl WorkItem for VtWork {
++    type Pointer = Pin<KBox<VtWork>>;
++
++    /// At announce: GetProperty(IS_READY) only (EPIC subtype 0xa, [0, 1], as aop_las does), then the debugfs file.
++    fn run(this: Pin<KBox<VtWork>>) {
++        // SAFETY: plain sleep in process context (a work item).
++        unsafe { bindings::msleep(2000) };
++        let _ = vt_call(&this.data, &this.service, VT_SUBTYPE_GET_PROPERTY, &[0, VT_PROP_IS_READY], 8);
++        let dir = kernel::debugfs::Dir::new(c_str!("aop-voicetrigger"));
++        match KBox::pin_init(dir.write_callback_file(c_str!("call"), this.data.clone(), &vt_call_write), GFP_KERNEL) {
++            // Kept for the module's lifetime (experiment: the entry is not removed on unload).
++            Ok(f) => {
++                core::mem::forget(f);
++                core::mem::forget(dir);
++                dev_info!(this.data.dev, "aop-voicetrigger: debugfs aop-voicetrigger/call ready\n");
++            }
++            Err(e) => dev_err!(this.data.dev, "aop-voicetrigger: no debugfs file: {:?}\n", e),
++        }
++    }
++}
++
+ impl WorkItem for AopServiceRegisterWork {
+     type Pointer = Pin<KBox<AopServiceRegisterWork>>;
+ 
+@@ -1677,6 +1779,16 @@
+         if self.removing.load(Acquire) {
+             return Ok(());
+         }
++        if name == b"aop-voicetrigger" {
++            VT_ENDPOINT.store(u32::from(ep.index), Release);
++            VT_CHANNEL.store(channel, Release);
++            dev_info!(self.dev, "aop-voicetrigger on endpoint {:#04x} channel {:#x}\n", ep.index, channel);
++            match VtWork::new(self.clone(), svc) {
++                Ok(work) => self.registration_queue.enqueue(work),
++                Err(e) => dev_err!(self.dev, "aop-voicetrigger: no work item: {:?}\n", e),
++            }
++            return Ok(());
++        }
+         let dev_name = match claims.claim(svc, name) {
+             Ok(Some(dev_name)) => dev_name,
+             Ok(None) => {

@@ -1,0 +1,14 @@
+#!/bin/bash
+# Aurora-AOP: the AOP's own "Hey Siri" first pass -> the wake-word action. Nothing listens on the CPU: the AOP detects
+# the phrase and the aop driver (patch 0003) logs its report; this only follows the kernel log and runs the action.
+#   aop-vt-listen          (user service aop-vt-listen)
+ACTION=${AOP_VT_ACTION:-$HOME/.local/bin/aop-wake-action}
+GAP=${AOP_VT_GAP:-2}
+last=0
+journalctl -k -f -n 0 -o cat | grep --line-buffered "aop-voicetrigger report" | while IFS= read -r line; do
+    now=$(date +%s)
+    (( now - last < GAP )) && continue
+    last=$now
+    echo "$(date '+%F %T') $line"
+    "$ACTION" "" "aop-hey-siri" &
+done
