@@ -1,0 +1,246 @@
+1796684891.337818 omarchy kernel: brcmfmac: brcmf_cfg80211_update_country: country US already set in firmware (US rev 0)
+1796684891.348813 omarchy kernel: apple_sep 396400000.sep: verify: match operation ended (MATCH_CANCEL)
+1796684891.360828 omarchy kernel: apple_sep 396400000.sep: verify: post-result steps done 15 ms after the touch was finished
+1796684891.460822 omarchy kernel: PM: suspend entry (s2idle)
+1796684891.485816 omarchy kernel: Filesystems sync: 0.024 seconds
+1796685132.398157 omarchy kernel: Freezing user space processes
+1796685132.398402 omarchy kernel: Freezing user space processes completed (elapsed 0.003 seconds)
+1796685132.398419 omarchy kernel: OOM killer disabled.
+1796685132.398432 omarchy kernel: Freezing remaining freezable tasks
+1796685132.398440 omarchy kernel: Freezing remaining freezable tasks completed (elapsed 0.001 seconds)
+1796685132.398455 omarchy kernel: printk: Suspending console(s) (use no_console_suspend to debug)
+1796685132.398462 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: BrightnessLCD.cpp:803: [AFK]nitsToDBV: iDAC out of range
+1796685132.398619 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10490: set_run_mode_safe: deferring: 4 -> 1
+1796685132.398870 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10395: virtual IOMFBStatus IOMFB::UPPipeDCP_H13P::ready_for_run_mode_change(IOMFB::AppleRegisterStream *): initiating deferred run mod
+1796685132.399046 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:150: IOMFBStatus IOMFB::UPTSQManager::power_down_M3(IOMFB::AppleRegisterStream *, UPTSQManager::ModeChangeWaiter *): request mode ch
+1796685132.399124 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:162: IOMFBStatus IOMFB::UPTSQManager::power_down_M3(IOMFB::AppleRegisterStream *, UPTSQManager::ModeChangeWaiter *): disabling M3
+1796685132.399190 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 1 -> 0
+1796685132.399376 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ck_PCC2DBlm_v5.cpp:3300: Quiescing callback
+1796685132.399455 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:433: IOMFB: VideoInterfaceIOAV::did_power_off: m_power_ctrl->setPower( 0 )
+1796685132.399518 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:146: IOMFB: IOAVVideoInterface terminated
+1796685132.399610 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: oInterfaceIOAV.cpp:1094: void VideoInterfaceIOAV::unplug_gated(IOAVVideoInterface *): display HPD removed
+1796685132.399685 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1356: set_device_enabled_gated: current state: 1, requested state: 0
+1796685132.399753 omarchy kernel: apple-dcp 389c00000.dcp: dcp_poweroff() done
+1796685132.399815 omarchy kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: cmd.c:7963: NVMe shutdown start seg->lba: 0, seg->size: 0
+1796685132.399901 omarchy kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: cmd.c:7991: seg->lba 0 saveCtx 1 took 406 ms - clog 29104038
+1796685132.399965 omarchy kernel: apple_aop 2a6c00000.aop: aop-voicetrigger: endpoint 0x28 left running for the sleep
+1796685132.400048 omarchy kernel: apple_aop 2a6c00000.aop: RTKit: co-processor has crashed
+1796685132.400120 omarchy kernel: apple_aop 2a6c00000.aop: RTKit: Version: RTKit: RTKit-2062.141.1.debug - Client: mac14jaop:AppleSPUFirmwareBuilder-427.100.4~17640
+1796685132.400189 omarchy kernel: apple_aop 2a6c00000.aop: RTKit: Crash time: 39634624338
+1796685132.400254 omarchy kernel: apple_aop 2a6c00000.aop: RTKit: Exception dump:
+1796685132.400325 omarchy kernel: apple_aop 2a6c00000.aop:   == Exception taken from EL1t ==
+1796685132.400386 omarchy kernel: apple_aop 2a6c00000.aop:   PSR    = 0x80000004
+1796685132.400452 omarchy kernel: apple_aop 2a6c00000.aop:   PC     = 0x1002880
+1796685132.402426 omarchy kernel: apple_aop 2a6c00000.aop:   ESR    = 0x96000061
+1796685132.402504 omarchy kernel: apple_aop 2a6c00000.aop:   FAR    = 0xffffffffe5025eb4
+1796685132.402571 omarchy kernel: apple_aop 2a6c00000.aop:   SP     = 0x10abb00
+1796685132.402645 omarchy kernel: apple_aop 2a6c00000.aop: 
+1796685132.402712 omarchy kernel: apple_aop 2a6c00000.aop:   x00-x03 = ffffffffe5025e38 00000000010c2e84 fffffffffffffff4 ffffffffe5025e94
+1796685132.402793 omarchy kernel: apple_aop 2a6c00000.aop:   x04-x07 = 0000000000000040 0000000000000008 0000000000000000 00000000010abe54
+1796685132.402869 omarchy kernel: apple_aop 2a6c00000.aop:   x08-x11 = 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+1796685132.403361 omarchy kernel: apple_aop 2a6c00000.aop:   x12-x15 = 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+1796685132.403432 omarchy kernel: apple_aop 2a6c00000.aop:   x16-x19 = 00000000000000c4 00000000010f5120 0000000000000000 00000000010e2998
+1796685132.403498 omarchy kernel: apple_aop 2a6c00000.aop:   x20-x23 = 00000000010abb38 0000000000001d40 00000000010e2960 00000000000000f0
+1796685132.403559 omarchy kernel: apple_aop 2a6c00000.aop:   x24-x27 = 0000000000000001 000000000000009c ffffffffe5025e00 00000000000000c4
+1796685132.403625 omarchy kernel: apple_aop 2a6c00000.aop:   x28-x30 = ffffffffe5025e38 00000000010abb00 000000000100f0dc
+1796685132.403686 omarchy kernel: apple_aop 2a6c00000.aop: 
+1796685132.403750 omarchy kernel: apple_aop 2a6c00000.aop: RTKit: Unknown crashlog section: 43637374
+1796685132.403812 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 'Ccst', 96 bytes
+1796685132.403879 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 000: 07 00 00 00 00 00 00 80 80 28 00 01 00 00 00 00 d8 f0 00 01 00 00 00 00 54 e7 00 01 00 00 00 00
+1796685132.403941 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 020: 68 08 01 01 00 00 00 00 c8 61 03 01 00 00 00 00 e8 2f 03 01 00 00 00 00 5c 35 03 01 00 00 00 00
+1796685132.404014 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 040: 88 1d 03 01 00 00 00 00 14 1d 03 01 00 00 00 00 2c 1f 06 01 00 00 00 00 00 00 00 00 00 00 00 00
+1796685132.404093 omarchy kernel: apple_aop 2a6c00000.aop: RTKit: Unknown crashlog section: 43617343
+1796685132.404154 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 'CasC', 64 bytes
+1796685132.404215 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 000: 00 00 00 00 fc fb 00 50 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+1796685132.404280 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 020: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+1796685132.404360 omarchy kernel: apple_aop 2a6c00000.aop: RTKit: Mailbox history (type = 0, index = 0)
+1796685132.404686 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #000@de8329f4: 000000000000002a 0085000000000000
+1796685132.404912 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #001@dff16510: 000000000000002a 0085000000000000
+1796685132.404991 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #002@e0f44be9: 0000000000000028 00a20000000003c0
+1796685132.405077 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #003@e0f45314: 0000000000000028 0085000000000000
+1796685132.405142 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #004@e15f95cc: 000000000000002a 0085000000000000
+1796685132.405203 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #005@e27aa801: 0000000000000027 00a2000000001e80
+1796685132.405269 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #006@e27ad7c0: 0000000000000027 0085000000000000
+1796685132.405336 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #007@e2cdcbd8: 000000000000002a 0085000000000000
+1796685132.405403 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #008@e356a2b1: 0000000000000020 00a4000000000000
+1796685132.405466 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #009@e356a734: 0000000000000020 0087000000000000
+1796685132.405531 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #010@e356ae55: 0000000000000021 00a4000000000000
+1796685132.405596 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #011@e356b204: 0000000000000021 0087000000000000
+1796685132.405659 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #012@e356ba01: 0000000000000022 00a4000000000000
+1796685132.405731 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #013@e356be38: 0000000000000022 0087000000000000
+1796685132.405793 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #014@e356c529: 0000000000000025 00a4000000000000
+1796685132.405860 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #015@e356c8fc: 0000000000000025 0087000000000000
+1796685132.405925 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #016@e356cfa9: 0000000000000026 00a4000000000000
+1796685132.406177 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #017@e356d30c: 0000000000000026 0087000000000000
+1796685132.406268 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #018@e356d945: 0000000000000027 00a4000000000000
+1796685132.406365 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #019@e356f820: 0000000000000027 0087000000000000
+1796685132.406475 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #020@e3570081: 0000000000000029 00a4000000000000
+1796685132.406557 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #021@e3570478: 0000000000000029 0087000000000000
+1796685132.406624 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #022@e3570c59: 000000000000002a 00a4000000000000
+1796685132.406711 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #023@e357107c: 000000000000002a 0087000000000000
+1796685132.406784 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #024@e35718f1: 000000000000002b 00a4000000000000
+1796685132.406846 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #025@e3571d1c: 000000000000002b 0087000000000000
+1796685132.406911 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #026@e3572411: 000000000000002c 00a4000000000000
+1796685132.406975 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #027@e35727b0: 000000000000002c 0087000000000000
+1796685132.407044 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #028@e3572e51: 000000000000002d 00a4000000000000
+1796685132.407111 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #029@e35731f0: 000000000000002d 0087000000000000
+1796685132.407178 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #030@e3573875: 0000000000000000 00b0000000000201
+1796685132.407264 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #031@e3573e44: 0000000000000000 00b0000000000201
+1796685132.407328 omarchy kernel: apple_aop 2a6c00000.aop: RTKit: Unknown crashlog section: 4372746b
+1796685132.407419 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 'Crtk', 912 bytes
+1796685132.407500 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 000: 00 00 00 00 39 00 00 00 39 00 00 00 03 00 00 00 a0 43 0a 01 00 00 00 00 00 08 00 00 00 00 00 00
+1796685132.407567 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 020: d0 03 00 00 00 00 00 00 04 00 00 00 72 74 6b 5f 65 70 5f 77 6f 72 6b 00 00 00 00 00 00 00 00 00
+1796685132.407630 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 040: 00 00 00 00 00 00 00 00 9c 12 06 01 00 00 00 00 24 28 06 01 00 00 00 00 74 67 07 01 00 00 00 00
+1796685132.407696 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 060: 2c 1f 06 01 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 80 88 0c 01 00 00 00 00
+1796685132.407778 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 080: 00 10 00 00 00 00 00 00 00 05 00 00 00 00 00 00 04 00 00 00 70 6f 77 65 72 00 00 00 00 00 00 00
+1796685132.407874 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 0a0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 9c 12 06 01 00 00 00 00 3c 53 07 01 00 00 00 00
+1796685132.407977 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 0c0: 98 4f 07 01 00 00 00 00 2c 1f 06 01 00 00 00 00 02 00 00 00 0d 00 00 00 0d 00 00 00 03 00 00 00
+1796685132.408071 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 0e0: 40 27 09 01 00 00 00 00 00 08 00 00 00 00 00 00 20 03 00 00 00 00 00 00 04 00 00 00 6f 73 5f 6c
+1796685132.408150 omarchy kernel: apple_aop 2a6c00000.aop: RTKit: Unknown crashlog section: 43636470
+1796685132.408228 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 'Ccdp', 368 bytes
+1796685132.408322 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 000: 00 00 00 01 00 00 00 00 00 00 c0 a6 02 00 00 00 b8 a3 08 00 00 b0 08 01 00 00 00 00 00 b0 c8 a6
+1796685132.408412 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 020: 02 00 00 00 78 23 0a 00 00 00 00 e5 ff ff ff ff 00 c0 ff ff ff 03 00 00 00 20 00 00 00 20 00 e5
+1796685132.408514 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 040: ff ff ff ff 00 80 ff ff ff 03 00 00 00 40 00 00 00 60 00 e5 ff ff ff ff 00 40 ff ff ff 03 00 00
+1796685132.408603 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 060: 00 10 00 00 00 70 00 e5 ff ff ff ff 00 00 fe ff ff 03 00 00 00 00 01 00 00 80 01 e5 ff ff ff ff
+1796685132.408670 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 080: 00 80 fd ff ff 03 00 00 00 80 00 00 00 00 02 e5 ff ff ff ff 00 00 fd ff ff 03 00 00 00 80 00 00
+1796685132.408735 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 0a0: 00 80 02 e5 ff ff ff ff 00 00 f0 ff ff 03 00 00 00 c0 08 00 00 40 0b e5 ff ff ff ff 00 00 e8 ff
+1796685132.408814 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 0c0: ff 03 00 00 00 40 07 00 00 80 12 e5 ff ff ff ff 00 80 e7 ff ff 03 00 00 00 80 00 00 00 00 13 e5
+1796685132.408925 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 0e0: ff ff ff ff 00 00 e7 ff ff 03 00 00 00 80 00 00 00 80 13 e5 ff ff ff ff 00 80 e6 ff ff 03 00 00
+1796685132.409047 omarchy kernel: apple_aop 2a6c00000.aop: RTKit: Mailbox history (type = 0, index = 5)
+1796685132.409156 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #000@300d31a0: 0000000000000020 7a45414f00200011
+1796685132.409268 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #001@300de871: 0000000000000020 0000000000000000
+1796685132.409344 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #002@317b67a0: 0000000000000020 7a45414f00200011
+1796685132.409460 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #003@317c1d65: 0000000000000020 0000000000000000
+1796685132.409581 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #004@32e99d90: 0000000000000020 7a45414f00200011
+1796685132.409708 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #005@32ea54a9: 0000000000000020 0000000000000000
+1796685132.409816 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #006@3457d3a4: 0000000000000020 7a45414f00200011
+1796685132.409909 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #007@345886c9: 0000000000000020 0000000000000000
+1796685132.410044 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #008@35c609b4: 0000000000000020 7a45414f00200011
+1796685132.410142 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #009@35c6c04d: 0000000000000020 0000000000000000
+1796685132.410218 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #010@37343fc0: 0000000000000020 7a45414f00200011
+1796685132.410292 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #011@3734f4ed: 0000000000000020 0000000000000000
+1796685132.410383 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #012@38a275c4: 0000000000000020 7a45414f00200011
+1796685132.410481 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #013@38a32cdd: 0000000000000020 0000000000000000
+1796685132.410568 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #014@3a10ab98: 0000000000000020 7a45414f00200011
+1796685132.410639 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  #015@3a116169: 0000000000000020 0000000000000000
+1796685132.410703 omarchy kernel: apple_aop 2a6c00000.aop: RTKit: Unknown crashlog section: 43736d62
+1796685132.410782 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 'Csmb', 32 bytes
+1796685132.410853 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 000: 30 78 31 30 62 35 35 63 38 00 ef ef ef ef ef ef 18 01 11 08 00 00 00 00 00 00 00 00 40 00 a0 04
+1796685132.410938 omarchy kernel: apple_aop 2a6c00000.aop: RTKit: Unknown crashlog section: 43736d62
+1796685132.411029 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 'Csmb', 32 bytes
+1796685132.411131 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 000: 30 78 31 30 62 35 36 38 38 00 ef ef ef ef ef ef 00 01 01 00 00 00 00 00 00 00 00 00 40 00 a0 04
+1796685132.411207 omarchy kernel: apple_aop 2a6c00000.aop: RTKit: Unknown crashlog section: 4373636d
+1796685132.411290 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 'Cscm', 1952 bytes
+1796685132.411388 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 000: 73 70 69 30 00 ef ef ef ef ef ef ef ef ef ef ef 10 00 00 00 30 00 00 00 74 00 00 00 00 00 00 00
+1796685132.412352 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 020: 00 00 00 00 11 00 04 00 00 00 00 00 00 00 00 00 00 9f 24 01 00 00 00 00 00 00 00 00 00 00 00 00
+1796685132.412423 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 040: 00 00 00 00 00 00 00 00 55 15 54 55 55 15 54 55 03 00 00 00 02 00 00 00 00 00 00 00 00 00 00 00
+1796685132.412490 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 060: 01 00 00 40 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+1796685132.412586 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 080: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+1796685132.412660 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 0a0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+1796685132.412730 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 0c0: 00 00 00 00 00 00 00 00 02 00 00 00 00 00 00 00 00 00 00 00 01 00 00 40 07 00 00 00 00 00 00 00
+1796685132.412797 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 0e0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+1796685132.412867 omarchy kernel: apple_aop 2a6c00000.aop: RTKit: Unknown crashlog section: 4373636d
+1796685132.412933 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 'Cscm', 1952 bytes
+1796685132.413000 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 000: 73 70 69 31 00 ef ef ef ef ef ef ef ef ef ef ef 10 00 00 00 30 00 00 00 74 00 00 00 00 00 00 00
+1796685132.413065 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 020: 00 00 00 00 11 00 04 00 00 00 00 00 00 00 00 00 00 9f 24 01 00 00 00 00 00 00 00 00 00 00 00 00
+1796685132.413132 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 040: 00 00 00 00 00 00 00 00 55 15 55 55 55 15 55 55 03 00 00 00 02 00 00 00 00 00 00 00 00 00 00 00
+1796685132.413200 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 060: 01 00 00 40 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+1796685132.413265 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 080: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+1796685132.413332 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 0a0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+1796685132.413405 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 0c0: 00 00 00 00 00 00 00 00 02 00 00 00 00 00 00 00 00 00 00 00 01 00 00 40 07 00 00 00 00 00 00 00
+1796685132.413473 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 0e0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+1796685132.413542 omarchy kernel: apple_aop 2a6c00000.aop: RTKit: Unknown crashlog section: 4373636d
+1796685132.413609 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 'Cscm', 208 bytes
+1796685132.413672 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 000: 69 32 63 6d 30 00 ef ef ef ef ef ef ef ef ef ef 01 00 00 00 30 00 00 00 74 00 00 00 00 00 00 00
+1796685132.413741 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 020: 01 00 00 00 11 00 04 00 00 00 00 00 00 00 00 00 00 9f 24 01 00 00 00 00 00 00 00 00 00 00 00 00
+1796685132.413826 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 040: 00 00 00 00 00 00 00 00 01 55 00 00 01 55 00 00 03 00 00 00 02 00 00 00 00 00 00 00 00 00 00 00
+1796685132.413904 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 060: 01 00 00 40 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+1796685132.413975 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 080: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+1796685132.414044 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 0a0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+1796685132.414110 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 0c0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+1796685132.414175 omarchy kernel: apple_aop 2a6c00000.aop: RTKit: Unknown crashlog section: 4373636d
+1796685132.414275 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 'Cscm', 48 bytes
+1796685132.414346 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 000: 69 32 63 6d 31 00 ef ef ef ef ef ef ef ef ef ef 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+1796685132.414428 omarchy kernel: apple_aop 2a6c00000.aop: RTKit:  + 020: 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+1796685132.414495 omarchy kernel: apple_aop 2a6c00000.aop: RTKit: Message (id=1): 
+1796685132.414568 omarchy kernel: apple_aop 2a6c00000.aop: RTKit: Message (id=1): user handl
+1796685132.414634 omarchy kernel: apple-sleep 28e080000.sleep-controller: 2a6c00000.aop crashed: later sleeps take the deep path
+1796685132.414718 omarchy kernel: apple_aop 2a6c00000.aop: AOP firmware crashed
+1796685132.414787 omarchy kernel: nvme-apple 34bcc0000.nvme: RTKit: Initializing (protocol version 12)
+1796685132.414868 omarchy kernel: apple-dcp 389c00000.dcp: dcp_poweron() starting
+1796685132.414947 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1356: set_device_enabled_gated: current state: 0, requested state: 1
+1796685132.415017 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 0 -> 1
+1796685132.415090 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ock_Tunables_v1.cpp:651: IOMFB: Writing tunables with target 1
+1796685132.415161 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ck_Config_H13P.cpp:1771: program_frame_size: pixel_clock 804560000, vid0 402280000, 00019247 000000a3
+1796685132.415298 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LED M3 IMem : size 0x7b74
+1796685132.415384 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LED M3 DMem : size 0x102e0
+1796685132.415455 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ock_PCC2DLTM_v4.cpp:324: IOMFBStatus IOMFB::UPBlock_PCC2DLTM_v4::set_mcpu_power(IOMFB::AppleRegisterStream *, bool) Loading M3 Hal
+1796685132.415532 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LTM M3 IMem : size 0x7308
+1796685132.415606 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LTM M3 DMem : size 0xd190
+1796685132.415683 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ck_PCC2DBlm_v5.cpp:4938: [set_lts_buffer] buffer 0x10001cf8000 Add_lo = 0x1cf8000, Add_hi = 0x100, size 0x2500 stride 0x100
+1796685132.415761 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 1 -> 2
+1796685132.415835 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:237: bool VideoInterfaceIOAV::open_ioav_gated(): IOAVVideoInterface open failed
+1796685132.415908 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:296: IOMFB: VideoInterfaceIOAV::power_on: m_power_ctrl->setPower( 1 )
+1796685132.415980 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: AppleDCPDPTX.cpp:355: [AFK]powering nub 0x854050
+1796685132.416048 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: AppleDCPDPTX.cpp:355: [AFK]powering nub 0x8541d0
+1796685132.416132 omarchy kernel: apple-dcp 389c00000.dcp: dcp_set_power_state_req returned, 9971 ms remaining
+1796685132.416200 omarchy kernel: apple-dcp 389c00000.dcp: set_digital_out_mode(color:1 timing:2) "3024x1964": 120 804560 3024 3032 3064 3104 1964 2066 2074 2160 0x48 0x5
+1796685132.416270 omarchy kernel: apple-dcp 389c00000.dcp: set_digital_out_mode() color mode depth:8 format:0 colorimetry:16 eotf:0 range:0 vrr:1
+1796685132.416355 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: FramebufferDCP.cpp:5931: IOMFBParameter_adaptive_sync Req minRR = 0x180000, mediaTargetRate = 0x0, Fractional Rate = 0
+1796685132.416438 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:7462: set_digital_out_mode: Modeset requested for colorID: 1, timingID: 2
+1796685132.416542 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:18011: Dual pipe disabled offset 0
+1796685132.416630 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:7465: set_digital_out_mode returned 8000000a
+1796685132.416722 omarchy kernel: apple-dcp 389c00000.dcp: set_digital_out_mode finished:8500
+1796685132.416814 omarchy kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: apcie.c:423: APCIe 1 is configured as unused.
+1796685132.416887 omarchy kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: apcie.c:1110: power up done[0]: PMU=Ocarina, PWR=0
+1796685132.416955 omarchy kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: apcie.c:1110: power up done[1]: PMU=Undefined, PWR=0
+1796685132.417028 omarchy kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+1796685132.417127 omarchy kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+1796685132.417196 omarchy kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+1796685132.417265 omarchy kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+1796685132.417340 omarchy kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: cmd.c:6438:  boot mode normal
+1796685132.417437 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ileCDIDPDisplay.cpp:119: [AFK]SAC enable: DP=1 CDI=1
+1796685132.417516 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: DCPDP13Service.cpp:60: [AFK]version: 14
+1796685132.417588 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: DCPDPService.cpp:76: [AFK]version: 14
+1796685132.417657 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:135: IOMFB: IOAVVideoInterface published
+1796685132.417741 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:714: IOMFBStatus VideoInterfaceIOAV::plug_gated(IOAVVideoInterface *, bool): display HPD asserted
+1796685132.417828 omarchy kernel: apple-dcp 389c00000.dcp: dcp_hotplug() connected:1 valid_mode:1 nr_modes:12
+1796685132.417892 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load BLM M3 IMem : size 0x764c
+1796685132.417956 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load BLM M3 DMem : size 0xaf6c
+1796685132.418025 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: FBPropertyManager.h:189: value_t<P> IOMFB::PropMgr::getVal(IOMFB::RuntimeProperty) [P = IOMFB::RuntimePropertyType::boolean]: WARNING - type mismatch on
+1796685132.418096 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10490: set_run_mode_safe: deferring: 2 -> 4
+1796685132.418162 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10395: virtual IOMFBStatus IOMFB::UPPipeDCP_H13P::ready_for_run_mode_change(IOMFB::AppleRegisterStream *): initiating deferred run mod
+1796685132.418223 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load APT M3 IMem : size 0x7b40
+1796685132.418293 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load APT M3 DMem : size 0x6fd4
+1796685132.418355 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: CAHandler.cpp:188: IOMFB load_ca_data: Unrecognized data version 0 (expected 1 or 2)
+1796685132.418439 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:14085: IOMFB Int RTBandwidth: program_M3_rt_config: Using Dashboard 28e3d1208
+1796685132.418517 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:133: IOMFB: clearing M3 reset
+1796685132.418604 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQ_Hal_v1.cpp:349: IOMFB: timebase_offset = 4
+1796685132.418668 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:105: IOMFB: switch to normal mode succeeded
+1796685132.418726 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: MMailboxHandler.cpp:214: pcc firmware: MailBox Printf is enabled in BLM Pipe Line Init
+1796685132.418797 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:17179: handle_stage1_enable blm_en 1 ltm_en 0
+1796685132.418866 omarchy kernel: snd_soc_apple_aop audio.6.auto: array microphones not back after the sleep: ENODEV
+1796685132.418956 omarchy kernel: OOM killer enabled.
+1796685132.418961 omarchy kernel: Restarting tasks: Starting
+1796685132.418972 omarchy kernel: Restarting tasks: Done
+1796685132.418977 omarchy kernel: efivarfs: resyncing variable state
+1796685132.418983 omarchy kernel: efivarfs: finished resyncing variable state
+1796685132.418987 omarchy kernel: random: crng reseeded on system resumption
+1796685132.418994 omarchy kernel: PM: suspend exit
+1796685132.418999 omarchy kernel: apple-dcp 389c00000.dcp: using firmware-derived EDID metadata for connection 0
+1796685132.690417 omarchy kernel: apple_sep 396400000.sep: sbio: registering sensor at bring-up stage 2
+1796685132.690605 omarchy kernel: apple_sep 396400000.sep: sbio: identity count 1 before CLEAR_STATE for sensor re-registration
+1796685132.690674 omarchy kernel: apple_sep 396400000.sep: sbio: identity count 1 after CLEAR_STATE for sensor re-registration
+1796685132.696414 omarchy kernel: apple_sep 396400000.sep: sbio: identity count 1 after sensor serial registration
+1796685132.803414 omarchy kernel: apple_sep 396400000.sep: scrd: unlock preflight: policy device-owner-biometry, user 1000, request 0x55, parameters 1, status 0, satisfied false, requirement Some((3, 1, 1)), generation 4
+1796685132.803519 omarchy kernel: apple_sep 396400000.sep: scrd: unlock preflight: requirement carries acm-mechanism-bit0
+1796685132.803578 omarchy kernel: apple_sep 396400000.sep: verify: match operation opened (OPERATION_DEVICE_LIST, 1 device(s))
+1796685132.803637 omarchy kernel: apple_sep 396400000.sep: verify: match mode 0x88, user 1000, credential length 16, image init length 0xa7, match context generation 4
+1796685133.242407 omarchy kernel: brcmfmac: brcmf_cfg80211_update_country: country US already set in firmware (US rev 0)
+1796685134.988419 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:3a:47:87:d8:13:45:08:00 SRC=192.168.1.185 DST=192.168.1.64 LEN=515 TOS=0x00 PREC=0x00 TTL=64 ID=44714 DF PROTO=UDP SPT=39180 DPT=40769 LEN=495 
+1796685134.990417 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:3a:47:87:d8:13:45:08:00 SRC=192.168.1.185 DST=192.168.1.64 LEN=563 TOS=0x00 PREC=0x00 TTL=64 ID=44717 DF PROTO=UDP SPT=52116 DPT=40769 LEN=543 
+1796685134.990427 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:3a:47:87:d8:13:45:08:00 SRC=192.168.1.185 DST=192.168.1.64 LEN=524 TOS=0x00 PREC=0x00 TTL=64 ID=44715 DF PROTO=UDP SPT=39180 DPT=40769 LEN=504 
+1796685134.990433 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:3a:47:87:d8:13:45:08:00 SRC=192.168.1.185 DST=192.168.1.64 LEN=561 TOS=0x00 PREC=0x00 TTL=64 ID=44716 DF PROTO=UDP SPT=39180 DPT=40769 LEN=541 
+1796685135.416423 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:3a:47:87:d8:13:45:08:00 SRC=192.168.1.185 DST=192.168.1.64 LEN=515 TOS=0x00 PREC=0x00 TTL=64 ID=44812 DF PROTO=UDP SPT=38492 DPT=58289 LEN=495 
+1796685135.417412 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:3a:47:87:d8:13:45:08:00 SRC=192.168.1.185 DST=192.168.1.64 LEN=563 TOS=0x00 PREC=0x00 TTL=64 ID=44815 DF PROTO=UDP SPT=52926 DPT=58289 LEN=543 
+1796685138.447412 omarchy kernel: apple_aop 2a6c00000.aop: aop-voicetrigger: sleep bits 0x0

@@ -341,3 +341,17 @@ Running log of what was run on the machine and what it showed. Times are local.
   false alarm or a voice in the room, unknown.
 - Overriding the inhibitor from the harness was refused by this session's permissions; the runs wait for the owner
   (turn Headless Mode off, or allow the override). Bits reset to 0 after the run; boot resume hook disarmed.
+
+## 2026-12-07 18:03-18:12: aop-vt-sleep runs 1 and 2 (s2idle)
+- Harness: the test's suspend now runs as `sudo -n systemctl suspend --check-inhibitors=no` (owner-approved), as
+  Omarchy Headless Mode holds a block inhibitor; as jjr the override asks polkit (Touch ID) and timed out
+  (`20261207-175413-no-sleep-polkit`, no sleep).
+- Run 1 (s2idle, bits 1, `20261207-180357`): as predicted, 3 of 3 plays detected while asleep (scores 1.25, 1.27,
+  1.25, gaps 22.48/22.48 s on the AOP clock against 22.46/22.48 s on the Pi), all delivered at the alarm, 180.8 s after
+  the first play: a stopped endpoint sends nothing, so the wakeup event fires only at resume.
+- Run 2 (s2idle, bits 3, endpoint 0x28 left running, `20261207-180810`): **the AOP firmware crashed** (data abort,
+  ESR 0x96000061, PC 0x1002880, FAR 0xffffffffe5025eb4, task `rtk_ep_work`). Its mailbox history ends with the 13
+  other endpoints stopped and the AP idle notice (0x201) sent and acked; then the crash. No report, no early wake
+  (exit at the alarm). The same failure DeepIdle saw with an endpoint running after the idle notice. The AOP is down
+  until a reboot (sensors, lpai, the trigger).
+- Next: reboot, then bits 11 (no AP idle notice) in s2idle; if it wakes cleanly, deep 11 and 15.

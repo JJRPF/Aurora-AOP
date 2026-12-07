@@ -27,7 +27,7 @@ T0=$(date +%s.%N); echo "$T0" > $OUT/t_start
 [ "$MODE" = deep ] || echo s2idle | sudo -n tee /sys/power/mem_sleep >/dev/null
 sudo -n rtcwake -d rtc1 -m no -s $SLEEP_S > $OUT/rtcwake.txt 2>&1
 date +%s.%N > $OUT/t_suspend
-systemctl suspend
+sudo -n systemctl suspend --check-inhibitors=no   # owner-approved 2026-12-07: the test sleep (alarm-ended) overrides block inhibitors such as Omarchy Headless Mode
 # wait for the resume
 for i in $(seq 1 $(( SLEEP_S + 300 ))); do
   journalctl -k --since "@${T0%.*}" -o cat | grep -q "PM: suspend exit" && break; sleep 1

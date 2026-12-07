@@ -1,0 +1,10 @@
+6 reports, 3 new detections; plays: 3
+detection: AOP time +  0.00 s from the first, score 1.247, delivered +180.8 s after the first play
+detection: AOP time + 22.48 s from the first, score 1.270, delivered +180.8 s after the first play
+detection: AOP time + 44.97 s from the first, score 1.247, delivered +180.8 s after the first play
+gaps between detections (AOP clock): [22.48, 22.48]
+gaps between plays (Pi clock):        [22.46, 22.48]  (p2 p2 p2)
+apple_aop 2a6c00000.aop: aop-voicetrigger: detection during a sleep: wakeup event
+apple_aop 2a6c00000.aop: aop-voicetrigger: detection during a sleep: wakeup event
+apple_aop 2a6c00000.aop: aop-voicetrigger: detection during a sleep: wakeup event
+suspend exit +180.8 s after the first play
