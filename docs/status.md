@@ -21,6 +21,8 @@ scope). Detail: `aop-research.md`, `custom-wake-word.md`, `worklog.md`; live pag
   - it finds the near misses by sound, synthesises takes, records the owner's voice, trains, and tests with the
     offline decoder;
   - it prints JSON for agents.
+  - "Hey Omarchy", from the bare phrase: 33 min to build; recall 0.74 on the test stream; on the AOP 4/6 synthetic
+    takes, 0/6 near misses.
 * **Hey Aurora results:**
   - run 4 (owner's voice in training): recall 0.81 on the test stream at 28 false alarms per hour, all of them near
     misses ("Hey Ora", "Hey Rory");
@@ -29,7 +31,6 @@ scope). Detail: `aop-research.md`, `custom-wake-word.md`, `worklog.md`; live pag
 * Overall about 75%, a hand-set guess.
 
 ## Next
-* **"Hey Omarchy" built end to end with `aopww`**, as the any-phrase test: results to come in `worklog.md`.
 * **Sleep:** does the armed trigger survive s2idle and S2R, and does a detection wake the Mac? Then its power cost,
   against Aurora-DeepIdle.
 * **Better recall for the owner:** more takes in the styles that miss (quick, casual): `aopww record hey-aurora`, then

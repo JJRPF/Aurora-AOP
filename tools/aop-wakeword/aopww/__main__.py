@@ -3,7 +3,7 @@
 Every command prints its result on stdout (--json for JSON; progress goes to stderr) and exits non-zero on failure,
 so an agent can drive the whole thing. The usual path:
 
-  aopww build "Hey Aurora" --install     new + synth + train + install, in one go (about 1-2 h; --background)
+  aopww build "Hey Aurora" --install     new + synth + train + install, in one go (about 35 min; --background)
   aopww record hey-aurora                the owner says it 30 times (opens a terminal on the desktop)
   aopww build hey-aurora --install       train again with the owner's takes included
   aopww status                           what the AOP is running; recent detections
@@ -267,7 +267,7 @@ def main(argv=None):
 
     s = add("train", cmd_train, "train a model on all clips and the owner's takes; pick its threshold")
     s.add_argument("name")
-    s.add_argument("--steps", type=int, default=40000, help="first-pass steps (total is 1.75x); 40000 is about 1 h")
+    s.add_argument("--steps", type=int, default=40000, help="first-pass steps (total is 1.75x); 40000 takes about 11 min on the M2 Pro")
     s.add_argument("--seed", type=int, default=7)
     s.add_argument("--owner-copies", type=int, default=30)
     s.add_argument("--max-fa-per-hour", type=float, default=30.0,

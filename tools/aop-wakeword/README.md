@@ -18,7 +18,7 @@ How the engine and its model format work is in [docs/custom-wake-word.md](../../
 
 ```bash
 tools/aop-wakeword/setup.sh --system     # Python env + Piper voices (~500 MB), AOP scripts and services (sudo)
-aopww build "Hey Aurora" --install       # about 1.5 h on the M2 Pro: synth 15 min, train 1 h+
+aopww build "Hey Aurora" --install       # about 35 min on the M2 Pro: synth 21 min, train 11 min
 aopww record hey-aurora                  # optional, recommended: you say it ~20 times (3-4 minutes)
 aopww build hey-aurora --install         # train again with your takes, put the new model on the AOP
 ```
@@ -36,7 +36,7 @@ goes to stderr.
 | `new "PHRASE" [--confusable "..."]` | Starts a wake word. The near misses are found automatically: every word of the system word list is turned into phonemes, and the closest ones stand in for the phrase's own words ("Hey Laura", "Hey Nora", "Hey Flora" for "Hey Aurora") |
 | `synth NAME [--pos 6000 --neg 6000]` | Generates synthetic speech: the phrase in eight voices (hundreds of speakers) at several speeds. Negatives are 45% near misses, 15% other assistants' wake words, 20% random words and 20% ordinary sentences |
 | `record NAME [--takes 30]` | A prompted session in a terminal. It records 6 s of your room, then about two thirds wake word (said normally, quietly, quickly, slowly, turned away, from 2 m, casually) and one third near misses. Each take is checked, and bad ones (silent, clipped, cut off) are asked again at the end. Run from an agent, it opens a terminal on the desktop and waits for the session to finish |
-| `train NAME [--steps 40000]` | Trains on everything (your takes count 30x), tests on held-out audio, and picks the threshold |
+| `train NAME [--steps 40000]` | About 11 min. Trains on everything (your takes count 30x), tests on held-out audio, and picks the threshold |
 | `build "PHRASE"\|NAME [--install] [--background]` | `new` + `synth` (to 6000/6000) + `train` (+ `install`). `--background` runs it detached under a memory cap; poll `status NAME` |
 | `install NAME [--live-only]` / `install --siri` | Puts the model on the AOP now and makes it the boot default. `--live-only` keeps the boot default; `--siri` goes back to Apple's model |
 | `use NAME [--run N] [--threshold T] [--model FILE]` | Chooses a run, changes the threshold without retraining, or imports a model file |
