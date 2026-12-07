@@ -1,0 +1,14 @@
+1796685628.617877 omarchy systemd-logind[1062]: suspend requested from client PID 12792 ('systemctl') (unit user@1000.service)...
+1796685628.620889 omarchy systemd-logind[1062]: The system will suspend now!
+1796685628.837074 omarchy systemd[1]: Starting System Suspend...
+1796685628.850083 omarchy systemd-sleep[12896]: User sessions remain unfrozen on explicit request ($SYSTEMD_SLEEP_FREEZE_USER_SESSIONS=0).
+1796685628.850087 omarchy systemd-sleep[12896]: This is not recommended, and might result in unexpected behavior, particularly
+1796685628.850089 omarchy systemd-sleep[12896]: in suspend-then-hibernate operations or setups with encrypted home directories.
+1796685628.854584 omarchy systemd-sleep[12896]: Performing sleep operation 'suspend'...
+1796685870.443697 omarchy systemd-sleep[12896]: System returned from sleep operation 'suspend'.
+1796685870.544558 omarchy systemd[1]: systemd-suspend.service: Deactivated successfully.
+1796685870.545113 omarchy systemd[1]: Finished System Suspend.
+1796685870.548447 omarchy systemd-logind[1062]: Operation 'suspend' finished.
+1796685871.144201 omarchy systemd-logind[1062]: Watching system buttons on /dev/input/event9 (Logitech USB Receiver Consumer Control)
+1796685871.150593 omarchy systemd-logind[1062]: Watching system buttons on /dev/input/event7 (Logitech USB Receiver)
+1796685871.150948 omarchy systemd-logind[1062]: Watching system buttons on /dev/input/event10 (Logitech USB Receiver System Control)

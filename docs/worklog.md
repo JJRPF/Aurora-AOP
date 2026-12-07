@@ -355,3 +355,14 @@ Running log of what was run on the machine and what it showed. Times are local.
   (exit at the alarm). The same failure DeepIdle saw with an endpoint running after the idle notice. The AOP is down
   until a reboot (sensors, lpai, the trigger).
 - Next: reboot, then bits 11 (no AP idle notice) in s2idle; if it wakes cleanly, deep 11 and 15.
+
+## 2026-12-07 18:14-18:25: aop-vt-sleep, wake on detection works in s2idle; deep still deaf
+- Reboot recovered the AOP (runn, no crash).
+- s2idle, bits 11 (wake + endpoint kept + no AP idle notice), `20261207-181452`: **the detection woke the Mac 2.3 s
+  after the play** (score 0.98; "detection during a sleep: wakeup event"), no crash. Only one play logged: the run
+  ended before the others.
+- deep, bits 11 (`20261207-181612`) and 15 (+ SLP_DDR, `20261207-182027`): 0 of 3 heard, woken by the alarm
+  (NUB.SPMI0Sw3IRQ) at +182 s, no crash. Awake detection right after: fine.
+- Conclusion: s2idle is solved by not stopping the trigger's endpoint and not sending the AP idle notice. Deep needs
+  the sleep sequence itself to leave the voice trigger's power and clocks (and maybe DRAM) up: DeepIdle work, a
+  kernel rebuild. Details: `harness/aop-vt-sleep/README.md`.

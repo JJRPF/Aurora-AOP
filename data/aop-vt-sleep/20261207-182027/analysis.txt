@@ -1,0 +1,5 @@
+0 reports, 0 new detections; plays: 3
+apple_aop 2a6c00000.aop: aop-voicetrigger: SLP_DDR requested for the sleep
+apple_aop 2a6c00000.aop: aop-voicetrigger: endpoint 0x28 left running for the sleep
+apple-sleep 28e080000.sleep-controller: wake source: NUB.SPMI0Sw3IRQ
+suspend exit +181.9 s after the first play

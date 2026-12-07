@@ -36,3 +36,19 @@ Risks: the AOP firmware may crash with an endpoint running while told the AP is 
 when the notice went alone): then sensors and the low-power mic are gone until a reboot. A deep sleep that does not
 complete is reset by the S2R watchdog (WD2). Rollback: install `aop.ko.installed-before-vt-sleep`, depmod,
 `stage-main-uki.sh rollback`.
+
+## Results 2026-12-07 (data/aop-vt-sleep)
+| Run | Mode, bits | Heard while asleep | Woke | AOP |
+|---|---|---|---|---|
+| 20261207-180357 | s2idle, 1 | 3 of 3 (1.25, 1.27, 1.25), delivered at the alarm | alarm (+180.8 s) | fine |
+| 20261207-180810 | s2idle, 3 | none | alarm | **crashed** after the AP idle notice (data abort, `rtk_ep_work`) |
+| 20261207-181452 | s2idle, 11 | 1st play (0.98) | **the detection, +2.3 s** | fine |
+| 20261207-181612 | deep, 11 | none | alarm (+182.4 s) | fine |
+| 20261207-182027 | deep, 15 | none | alarm (+181.9 s) | fine |
+- s2idle: a detection wakes the Mac when the voice trigger's endpoint keeps running and the AP idle notice is not sent.
+  With the notice, a running endpoint crashes the AOP.
+- deep: the AOP hears nothing even with its endpoint running and SLP_DDR requested (whether the bit was honoured at the
+  commit is not verified: the T6020 commit has no read of it, and a deep-once request clears it). The AOP survives
+  and detects again after the wake. What the commit stops that the voice trigger needs (its clocks, a power word such
+  as AUDIO_P or SOC_DPE, DRAM) is DeepIdle's sleep sequence, replayed from macOS; whether macOS hears "Hey Siri" in its
+  own S2R is not known.

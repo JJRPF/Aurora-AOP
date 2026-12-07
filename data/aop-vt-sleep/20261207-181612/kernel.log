@@ -1,0 +1,234 @@
+1796685373.599178 omarchy kernel: brcmfmac: brcmf_cfg80211_update_country: country US already set in firmware (US rev 0)
+1796685373.766175 omarchy kernel: apple_sep 396400000.sep: verify: match operation ended (MATCH_CANCEL)
+1796685373.778178 omarchy kernel: apple_sep 396400000.sep: verify: post-result steps done 15 ms after the touch was finished
+1796685373.778338 omarchy kernel: PM: suspend entry (deep)
+1796685373.796294 omarchy kernel: Filesystems sync: 0.017 seconds
+1796685373.796382 omarchy kernel: snd-soc-macaudio sound: Speaker volumes locked: System suspend
+1796685615.865669 omarchy kernel: Freezing user space processes
+1796685615.865753 omarchy kernel: xhci-hcd xhci-hcd.8.auto: remove, state 4
+1796685615.865993 omarchy kernel: usb usb2: USB disconnect, device number 1
+1796685615.866423 omarchy kernel: xhci-hcd xhci-hcd.8.auto: USB bus 2 deregistered
+1796685615.866451 omarchy kernel: xhci-hcd xhci-hcd.8.auto: remove, state 1
+1796685615.866480 omarchy kernel: usb usb1: USB disconnect, device number 1
+1796685615.866502 omarchy kernel: usb 1-1: USB disconnect, device number 2
+1796685615.866531 omarchy kernel: Freezing user space processes completed (elapsed 0.002 seconds)
+1796685615.866544 omarchy kernel: OOM killer disabled.
+1796685615.866549 omarchy kernel: Freezing remaining freezable tasks
+1796685615.866553 omarchy kernel: Freezing remaining freezable tasks completed (elapsed 0.000 seconds)
+1796685615.866564 omarchy kernel: printk: Suspending console(s) (use no_console_suspend to debug)
+1796685615.866572 omarchy kernel: aurora 406400000.gpu: s2r: GPU firmware stops at the sleep commit
+1796685615.866720 omarchy kernel: xhci-hcd xhci-hcd.8.auto: USB bus 1 deregistered
+1796685615.866870 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: BrightnessLCD.cpp:803: [AFK]nitsToDBV: iDAC out of range
+1796685615.866958 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10490: set_run_mode_safe: deferring: 4 -> 1
+1796685615.867030 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10395: virtual IOMFBStatus IOMFB::UPPipeDCP_H13P::ready_for_run_mode_change(IOMFB::AppleRegisterStream *): initiating deferred run mod
+1796685615.867102 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:150: IOMFBStatus IOMFB::UPTSQManager::power_down_M3(IOMFB::AppleRegisterStream *, UPTSQManager::ModeChangeWaiter *): request mode ch
+1796685615.867170 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:162: IOMFBStatus IOMFB::UPTSQManager::power_down_M3(IOMFB::AppleRegisterStream *, UPTSQManager::ModeChangeWaiter *): disabling M3
+1796685615.867250 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 1 -> 0
+1796685615.867317 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ck_PCC2DBlm_v5.cpp:3300: Quiescing callback
+1796685615.867796 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:433: IOMFB: VideoInterfaceIOAV::did_power_off: m_power_ctrl->setPower( 0 )
+1796685615.867880 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:146: IOMFB: IOAVVideoInterface terminated
+1796685615.867959 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: oInterfaceIOAV.cpp:1094: void VideoInterfaceIOAV::unplug_gated(IOAVVideoInterface *): display HPD removed
+1796685615.868056 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1356: set_device_enabled_gated: current state: 1, requested state: 0
+1796685615.868135 omarchy kernel: apple-dcp 389c00000.dcp: dcp_poweroff() done
+1796685615.868288 omarchy kernel: apple-dcp 315c00000.dcp: 13.5 S2R: firmware idled and stopped for the sleep
+1796685615.868379 omarchy kernel: apple-dcp 289c00000.dcp: 13.5 S2R: firmware idled and stopped for the sleep
+1796685615.868472 omarchy kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: cmd.c:7963: NVMe shutdown start seg->lba: 0, seg->size: 0
+1796685615.868566 omarchy kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: cmd.c:7991: seg->lba 0 saveCtx 1 took 385 ms - clog 29122270
+1796685615.868649 omarchy kernel: apple-dcp 389c00000.dcp: 13.5 S2R: firmware idled and stopped for the sleep
+1796685615.869812 omarchy kernel: apple-mca 39b600000.mca: 1 cluster(s) in use: registers saved for the sleep
+1796685615.870089 omarchy kernel: apple_aop 2a6c00000.aop: aop-voicetrigger: endpoint 0x28 left running for the sleep
+1796685615.870191 omarchy kernel: Disabling non-boot CPUs ...
+1796685615.870197 omarchy kernel: apple-sleep 28e080000.sleep-controller: 3 coprocessors up and stopped
+1796685615.870280 omarchy kernel: apple-sleep 28e080000.sleep-controller: 194 of 252 AP pins changed by the sleep, all put back
+1796685615.870348 omarchy kernel: Enabling non-boot CPUs ...
+1796685615.870547 omarchy kernel: Detected PIPT I-cache on CPU1
+1796685615.870558 omarchy kernel: CPU1: Booted secondary processor 0x0000000001 [0x611f0340]
+1796685615.870564 omarchy kernel: CPU1 is up
+1796685615.870570 omarchy kernel: Detected PIPT I-cache on CPU2
+1796685615.870576 omarchy kernel: CPU2: Booted secondary processor 0x0000000002 [0x611f0340]
+1796685615.870582 omarchy kernel: CPU2 is up
+1796685615.870587 omarchy kernel: Detected PIPT I-cache on CPU3
+1796685615.870592 omarchy kernel: CPU3: Booted secondary processor 0x0000000003 [0x611f0340]
+1796685615.870598 omarchy kernel: CPU3 is up
+1796685615.870603 omarchy kernel: Detected PIPT I-cache on CPU4
+1796685615.870608 omarchy kernel: CPU4: Booted secondary processor 0x0000010100 [0x611f0350]
+1796685615.870617 omarchy kernel: CPU4 is up
+1796685615.870622 omarchy kernel: Detected PIPT I-cache on CPU5
+1796685615.870632 omarchy kernel: CPU5: Booted secondary processor 0x0000010101 [0x611f0350]
+1796685615.870637 omarchy kernel: CPU5 is up
+1796685615.870642 omarchy kernel: Detected PIPT I-cache on CPU6
+1796685615.870647 omarchy kernel: CPU6: Booted secondary processor 0x0000010102 [0x611f0350]
+1796685615.870652 omarchy kernel: CPU6 is up
+1796685615.870657 omarchy kernel: Detected PIPT I-cache on CPU7
+1796685615.870662 omarchy kernel: CPU7: Booted secondary processor 0x0000010200 [0x611f0350]
+1796685615.870667 omarchy kernel: CPU7 is up
+1796685615.870676 omarchy kernel: Detected PIPT I-cache on CPU8
+1796685615.870683 omarchy kernel: CPU8: Booted secondary processor 0x0000010201 [0x611f0350]
+1796685615.870694 omarchy kernel: CPU8 is up
+1796685615.870702 omarchy kernel: Detected PIPT I-cache on CPU9
+1796685615.870708 omarchy kernel: CPU9: Booted secondary processor 0x0000010202 [0x611f0350]
+1796685615.870713 omarchy kernel: CPU9 is up
+1796685615.870718 omarchy kernel: apple-sleep 28e080000.sleep-controller: T6020: wake status 00000000 00400000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 (entry 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000)
+1796685615.870791 omarchy kernel: apple-sleep 28e080000.sleep-controller: T6020: halted 0x19, held stuck 0, macOS-off stuck 0, clusters stuck 0x0, sep 0x1000030f at the commit; clusters E 0xf P0 0xf P1 0xf, 26 words back (5 left), sep 0x1000030f (0), wd2 ctl 0x0 count 0xd9ec19 bite 0x55d4a800
+1796685615.870868 omarchy kernel: apple-sleep 28e080000.sleep-controller: back from sleep, boot object resumes 0 -> 1
+1796685615.870946 omarchy kernel: apple-sleep 28e080000.sleep-controller: wake source: NUB.SPMI0Sw3IRQ
+1796685615.871029 omarchy kernel: macsmc 2a2400000.smc: wake record: MBSE 0x10630, MBSW 00 00 00 00 00 00 00 00
+1796685615.871129 omarchy kernel: macsmc 2a2400000.smc: RTKit: syslog message: drv_t5078.cpp:1053: Unsupported IRQ Number to read PMU DVC Status
+1796685615.871222 omarchy kernel: apple-pmgr-pwrstate 290280000.power-management:power-controller@c000: PS prores: resync after sleep failed: -5
+1796685615.871255 omarchy kernel: pcie-apple 580000000.pcie: S2R: /soc/pcie@580000000/pci@0,0 lost its link, setting it up again
+1796685615.871334 omarchy kernel: pcie-apple 580000000.pcie: S2R: /soc/pcie@580000000/pci@1,0 lost its link, setting it up again
+1796685615.871399 omarchy kernel: brcmfmac 0000:01:00.0: Unable to change power state from D3hot to D0, device inaccessible
+1796685615.871527 omarchy kernel: sdhci-pci 0000:02:00.0: Unable to change power state from D3hot to D0, device inaccessible
+1796685615.871639 omarchy kernel: hci_bcm4377 0000:01:00.1: Unable to change power state from D3hot to D0, device inaccessible
+1796685615.871737 omarchy kernel: apple_pmp 28e700000.pmp: RTKit: sleep return: ASC control 0x0, setting RUN
+1796685615.871820 omarchy kernel: apple_pmp 28e700000.pmp: RTKit: Initializing (protocol version 12)
+1796685615.871884 omarchy kernel: apple-mca 39b600000.mca: 1 cluster(s) in use: registers back after the sleep
+1796685615.871957 omarchy kernel: rtkit-helper 2a9400000.mtp: RTKit: syslog message: touch_pwr_mgr_fsm.c:958: Sending Cumulus Report to enter Dependent Mode (9A)
+1796685615.872037 omarchy kernel: apple-dcp 389c00000.dcp: 13.5 S2R: power cycle: cpu 0x1f0403ff fe 0x3ff sys 0x3ff (0)
+1796685615.872101 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: Initializing (protocol version 12)
+1796685615.872170 omarchy kernel: apple-dcp 389c00000.dcp: 13.5 S2R: firmware warm-restarted
+1796685615.872232 omarchy kernel: nvme-apple 34bcc0000.nvme: RTKit: Initializing (protocol version 12)
+1796685615.872299 omarchy kernel: apple-dcp 289c00000.dcp: 13.5 S2R: power cycle: cpu 0x1f0403ff fe 0x3ff sys 0x3ff (0)
+1796685615.872370 omarchy kernel: apple-dcp 289c00000.dcp: RTKit: Initializing (protocol version 12)
+1796685615.872465 omarchy kernel: apple-dcp 289c00000.dcp: 13.5 S2R: firmware warm-restarted
+1796685615.872535 omarchy kernel: apple-dcp 289c00000.dcp: HDMI: setting up the output again (after the 13.5 restart)
+1796685615.872611 omarchy kernel: apple-display-crossbar 130304c000.mux: Switched dpphy to disconnected state
+1796685615.872701 omarchy kernel: apple-display-crossbar 130304c000.mux: Switched dpphy to dispext0,0
+1796685615.872778 omarchy kernel: apple-dcp 289c00000.dcp: dcp_fixed_hdmi_reconnect: DP2HDMI HPD connected:0
+1796685615.872842 omarchy kernel: apple-dcp 289c00000.dcp: dcp_hotplug() connected:0 valid_mode:0 nr_modes:0
+1796685615.872918 omarchy kernel: apple-dcp 315c00000.dcp: 13.5 S2R: power cycle: cpu 0x1f0403ff fe 0x3ff sys 0x3ff (0)
+1796685615.872990 omarchy kernel: apple-dcp 315c00000.dcp: RTKit: Initializing (protocol version 12)
+1796685615.876129 omarchy kernel: apple-dcp 315c00000.dcp: 13.5 S2R: firmware warm-restarted
+1796685615.880055 omarchy kernel: apple-dcp 389c00000.dcp: dcp_poweron() starting
+1796685615.880210 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1356: set_device_enabled_gated: current state: 0, requested state: 1
+1796685615.880290 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 0 -> 1
+1796685615.880357 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ock_Tunables_v1.cpp:651: IOMFB: Writing tunables with target 1
+1796685615.880425 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ck_Config_H13P.cpp:1771: program_frame_size: pixel_clock 804560000, vid0 402280000, 00019247 000000a3
+1796685615.880503 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LED M3 IMem : size 0x7b74
+1796685615.880566 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LED M3 DMem : size 0x102e0
+1796685615.880631 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ock_PCC2DLTM_v4.cpp:324: IOMFBStatus IOMFB::UPBlock_PCC2DLTM_v4::set_mcpu_power(IOMFB::AppleRegisterStream *, bool) Loading M3 Hal
+1796685615.880697 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LTM M3 IMem : size 0x7308
+1796685615.880761 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LTM M3 DMem : size 0xd190
+1796685615.880833 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ck_PCC2DBlm_v5.cpp:4938: [set_lts_buffer] buffer 0x10001cf8000 Add_lo = 0x1cf8000, Add_hi = 0x100, size 0x2500 stride 0x100
+1796685615.880898 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 1 -> 2
+1796685615.880967 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:237: bool VideoInterfaceIOAV::open_ioav_gated(): IOAVVideoInterface open failed
+1796685615.881031 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:296: IOMFB: VideoInterfaceIOAV::power_on: m_power_ctrl->setPower( 1 )
+1796685615.881094 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: AppleDCPDPTX.cpp:355: [AFK]powering nub 0x854050
+1796685615.881166 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: AppleDCPDPTX.cpp:355: [AFK]powering nub 0x8541d0
+1796685615.881234 omarchy kernel: apple-dcp 389c00000.dcp: dcp_set_power_state_req returned, 9973 ms remaining
+1796685615.881306 omarchy kernel: apple-dcp 389c00000.dcp: set_digital_out_mode(color:1 timing:2) "3024x1964": 120 804560 3024 3032 3064 3104 1964 2066 2074 2160 0x48 0x5
+1796685615.881377 omarchy kernel: apple-dcp 389c00000.dcp: set_digital_out_mode() color mode depth:8 format:0 colorimetry:16 eotf:0 range:0 vrr:1
+1796685615.881445 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: FramebufferDCP.cpp:5931: IOMFBParameter_adaptive_sync Req minRR = 0x180000, mediaTargetRate = 0x0, Fractional Rate = 0
+1796685615.881509 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:7462: set_digital_out_mode: Modeset requested for colorID: 1, timingID: 2
+1796685615.881573 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:18011: Dual pipe disabled offset 0
+1796685615.881637 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:7465: set_digital_out_mode returned 8000000a
+1796685615.881707 omarchy kernel: apple-dcp 389c00000.dcp: set_digital_out_mode finished:8499
+1796685615.881772 omarchy kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: apcie.c:1110: power up done[0]: PMU=Ocarina, PWR=1
+1796685615.881857 omarchy kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: apcie.c:1110: power up done[1]: PMU=Undefined, PWR=0
+1796685615.881922 omarchy kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: apcie.c:423: APCIe 1 is configured as unused.
+1796685615.881996 omarchy kernel: nvme-apple 34bcc0000.nvme: ANS: on after the sleep
+1796685615.882068 omarchy kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+1796685615.882150 omarchy kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+1796685615.882223 omarchy kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+1796685615.882298 omarchy kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+1796685615.882371 omarchy kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: cmd.c:6438:  boot mode normal
+1796685615.882441 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ileCDIDPDisplay.cpp:119: [AFK]SAC enable: DP=1 CDI=1
+1796685615.882506 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: DCPDP13Service.cpp:60: [AFK]version: 14
+1796685615.882569 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: DCPDPService.cpp:76: [AFK]version: 14
+1796685615.882632 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:135: IOMFB: IOAVVideoInterface published
+1796685615.882694 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:714: IOMFBStatus VideoInterfaceIOAV::plug_gated(IOAVVideoInterface *, bool): display HPD asserted
+1796685615.882768 omarchy kernel: apple-dcp 389c00000.dcp: dcp_hotplug() connected:1 valid_mode:1 nr_modes:12
+1796685615.882831 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load BLM M3 IMem : size 0x764c
+1796685615.882900 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load BLM M3 DMem : size 0xaf6c
+1796685615.882967 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: FBPropertyManager.h:189: value_t<P> IOMFB::PropMgr::getVal(IOMFB::RuntimeProperty) [P = IOMFB::RuntimePropertyType::boolean]: WARNING - type mismatch on
+1796685615.883030 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10490: set_run_mode_safe: deferring: 2 -> 4
+1796685615.883092 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10395: virtual IOMFBStatus IOMFB::UPPipeDCP_H13P::ready_for_run_mode_change(IOMFB::AppleRegisterStream *): initiating deferred run mod
+1796685615.884109 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load APT M3 IMem : size 0x7b40
+1796685615.884201 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load APT M3 DMem : size 0x6fd4
+1796685615.884267 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: CAHandler.cpp:188: IOMFB load_ca_data: Unrecognized data version 0 (expected 1 or 2)
+1796685615.884974 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:14085: IOMFB Int RTBandwidth: program_M3_rt_config: Using Dashboard 28e3d1208
+1796685615.885464 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:133: IOMFB: clearing M3 reset
+1796685615.885794 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQ_Hal_v1.cpp:349: IOMFB: timebase_offset = 4
+1796685615.887972 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:105: IOMFB: switch to normal mode succeeded
+1796685615.888055 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: MMailboxHandler.cpp:214: pcc firmware: MailBox Printf is enabled in BLM Pipe Line Init
+1796685615.888136 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:17179: handle_stage1_enable blm_en 1 ltm_en 0
+1796685615.888204 omarchy kernel: pcie-apple 580000000.pcie: S2R: /soc/pcie@580000000/pci@0,0 link back, PWREN and PERST# cycled as at probe
+1796685615.888286 omarchy kernel: apple_sep 396400000.sep: the enclave is back from its sleep request
+1796685615.888369 omarchy kernel: pcie-apple 580000000.pcie: S2R: /soc/pcie@580000000/pci@1,0 link back, PWREN and PERST# cycled as at probe
+1796685615.888440 omarchy kernel: pcieport 0000:00:00.0: S2R: bridge configuration restored (buses 0x010100, command 0x406)
+1796685615.888562 omarchy kernel: pcieport 0000:00:01.0: S2R: bridge configuration restored (buses 0x020200, command 0x406)
+1796685615.888662 omarchy kernel: brcmfmac 0000:01:00.0: S2R: L1.2 off on the link set up again
+1796685615.888769 omarchy kernel: sdhci-pci 0000:02:00.0: S2R: L1.2 off on the link set up again
+1796685615.888870 omarchy kernel: hci_bcm4377 0000:01:00.1: post-sleep before reset: bootstage 0, RTI 0
+1796685615.889186 omarchy kernel: brcmfmac: brcmf_fw_alloc_request: using brcm/brcmfmac4388c0-pcie for chip BCM4388/4
+1796685615.889194 omarchy kernel: cpu cpu0: could not find frequency for pstate 1
+1796685615.889418 omarchy kernel: aurora 406400000.gpu: RTKit: Initializing (protocol version 12)
+1796685615.889528 omarchy kernel: aurora 406400000.gpu: s2r: GPU firmware restarted warm (real true, idle 2550 us, kick Ok(()))
+1796685615.889633 omarchy kernel: OOM killer enabled.
+1796685615.889638 omarchy kernel: Restarting tasks: Starting
+1796685615.889643 omarchy kernel: hci_bcm4377 0000:01:00.1: device marked for reset, reinitializing hardware before open
+1796685615.889811 omarchy kernel: hci_bcm4377 0000:01:00.1: performing hardware reset recovery
+1796685615.889927 omarchy kernel: Restarting tasks: Done
+1796685615.889935 omarchy kernel: efivarfs: resyncing variable state
+1796685615.895136 omarchy kernel: efivarfs: finished resyncing variable state
+1796685615.895208 omarchy kernel: random: crng reseeded on system resumption
+1796685615.901094 omarchy kernel: PM: suspend exit
+1796685615.926126 omarchy kernel: apple-dcp 389c00000.dcp: using firmware-derived EDID metadata for connection 0
+1796685616.155124 omarchy kernel: xhci-hcd xhci-hcd.8.auto: xHCI Host Controller
+1796685616.155326 omarchy kernel: xhci-hcd xhci-hcd.8.auto: new USB bus registered, assigned bus number 1
+1796685616.155436 omarchy kernel: xhci-hcd xhci-hcd.8.auto: hcc params 0x0238ffcd hci version 0x110 quirks 0x0010808000000010
+1796685616.155557 omarchy kernel: xhci-hcd xhci-hcd.8.auto: irq 151, io mem 0xb02280000
+1796685616.155636 omarchy kernel: xhci-hcd xhci-hcd.8.auto: xHCI Host Controller
+1796685616.155702 omarchy kernel: xhci-hcd xhci-hcd.8.auto: new USB bus registered, assigned bus number 2
+1796685616.156117 omarchy kernel: xhci-hcd xhci-hcd.8.auto: Host supports USB 3.1 Enhanced SuperSpeed
+1796685616.156237 omarchy kernel: usb usb1: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 7.03
+1796685616.156361 omarchy kernel: usb usb1: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+1796685616.156488 omarchy kernel: usb usb1: Product: xHCI Host Controller
+1796685616.156589 omarchy kernel: usb usb1: Manufacturer: Linux 7.3.0-port+ xhci-hcd
+1796685616.156701 omarchy kernel: usb usb1: SerialNumber: xhci-hcd.8.auto
+1796685616.156803 omarchy kernel: hub 1-0:1.0: USB hub found
+1796685616.156952 omarchy kernel: hub 1-0:1.0: 1 port detected
+1796685616.157078 omarchy kernel: usb usb2: We don't know the algorithms for LPM for this host, disabling LPM.
+1796685616.157195 omarchy kernel: usb usb2: New USB device found, idVendor=1d6b, idProduct=0003, bcdDevice= 7.03
+1796685616.157309 omarchy kernel: usb usb2: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+1796685616.157397 omarchy kernel: usb usb2: Product: xHCI Host Controller
+1796685616.157474 omarchy kernel: usb usb2: Manufacturer: Linux 7.3.0-port+ xhci-hcd
+1796685616.157554 omarchy kernel: usb usb2: SerialNumber: xhci-hcd.8.auto
+1796685616.157630 omarchy kernel: hub 2-0:1.0: USB hub found
+1796685616.157757 omarchy kernel: hub 2-0:1.0: 1 port detected
+1796685616.164140 omarchy kernel: apple_sep 396400000.sep: sbio: registering sensor at bring-up stage 2
+1796685616.164235 omarchy kernel: apple_sep 396400000.sep: sbio: identity count 1 before CLEAR_STATE for sensor re-registration
+1796685616.164293 omarchy kernel: apple_sep 396400000.sep: sbio: identity count 1 after CLEAR_STATE for sensor re-registration
+1796685616.171127 omarchy kernel: apple_sep 396400000.sep: sbio: identity count 1 after sensor serial registration
+1796685616.281127 omarchy kernel: apple_sep 396400000.sep: scrd: unlock preflight: policy device-owner-biometry, user 1000, request 0x55, parameters 1, status 0, satisfied false, requirement Some((3, 1, 1)), generation 3
+1796685616.281238 omarchy kernel: apple_sep 396400000.sep: scrd: unlock preflight: requirement carries acm-mechanism-bit0
+1796685616.281299 omarchy kernel: apple_sep 396400000.sep: verify: match operation opened (OPERATION_DEVICE_LIST, 1 device(s))
+1796685616.281358 omarchy kernel: apple_sep 396400000.sep: verify: match mode 0x88, user 1000, credential length 16, image init length 0xa7, match context generation 3
+1796685616.394129 omarchy kernel: usb 1-1: new full-speed USB device number 2 using xhci-hcd
+1796685616.520128 omarchy kernel: usb 1-1: New USB device found, idVendor=046d, idProduct=c548, bcdDevice= 5.04
+1796685616.524117 omarchy kernel: usb 1-1: New USB device strings: Mfr=1, Product=2, SerialNumber=0
+1796685616.524263 omarchy kernel: usb 1-1: Product: USB Receiver
+1796685616.524334 omarchy kernel: usb 1-1: Manufacturer: Logitech
+1796685616.532122 omarchy kernel: input: Logitech USB Receiver as /devices/platform/soc/b02280000.usb/xhci-hcd.8.auto/usb1/1-1/1-1:1.0/0003:046D:C548.000A/input/input14
+1796685616.576136 omarchy kernel: hid-generic 0003:046D:C548.000A: input,hidraw5: USB HID v1.11 Keyboard [Logitech USB Receiver] on usb-xhci-hcd.8.auto-1/input0
+1796685616.577136 omarchy kernel: input: Logitech USB Receiver Mouse as /devices/platform/soc/b02280000.usb/xhci-hcd.8.auto/usb1/1-1/1-1:1.1/0003:046D:C548.000B/input/input15
+1796685616.577162 omarchy kernel: input: Logitech USB Receiver Consumer Control as /devices/platform/soc/b02280000.usb/xhci-hcd.8.auto/usb1/1-1/1-1:1.1/0003:046D:C548.000B/input/input16
+1796685616.577173 omarchy kernel: input: Logitech USB Receiver System Control as /devices/platform/soc/b02280000.usb/xhci-hcd.8.auto/usb1/1-1/1-1:1.1/0003:046D:C548.000B/input/input17
+1796685616.577183 omarchy kernel: input: Logitech USB Receiver as /devices/platform/soc/b02280000.usb/xhci-hcd.8.auto/usb1/1-1/1-1:1.1/0003:046D:C548.000B/input/input18
+1796685616.577193 omarchy kernel: hid-generic 0003:046D:C548.000B: input,hiddev96,hidraw6: USB HID v1.11 Mouse [Logitech USB Receiver] on usb-xhci-hcd.8.auto-1/input1
+1796685616.580128 omarchy kernel: hid-generic 0003:046D:C548.000C: hiddev97,hidraw7: USB HID v1.11 Device [Logitech USB Receiver] on usb-xhci-hcd.8.auto-1/input2
+1796685616.584130 omarchy kernel: input: Logitech USB Receiver as /devices/platform/soc/b02280000.usb/xhci-hcd.8.auto/usb1/1-1/1-1:1.3/0003:046D:C548.000D/input/input19
+1796685616.584153 omarchy kernel: hid-multitouch 0003:046D:C548.000D: input,hidraw8: USB HID v1.11 Device [Logitech USB Receiver] on usb-xhci-hcd.8.auto-1/input3
+1796685616.739135 omarchy kernel: brcmfmac 0000:01:00.0: using bidirectional receive DMA
+1796685616.842139 omarchy kernel: brcmfmac: brcmf_c_process_txcap_blob: TxCap blob found, loading
+1796685616.844130 omarchy kernel: brcmfmac: brcmf_c_process_cal_blob: Calibration blob provided by platform, loading
+1796685616.857131 omarchy kernel: brcmfmac: brcmf_c_preinit_dcmds: Firmware: BCM4388/4 wl0: Jun 11 2023 05:20:59 version 23.20.95.0.40.50.92 FWID 01-ec505a98
+1796685617.137287 omarchy kernel: brcmfmac: brcmf_cfg80211_update_country: country US set in firmware (US rev 0)
+1796685617.532142 omarchy kernel: hci_bcm4377 0000:01:00.1: hardware reset recovery completed successfully
+1796685617.609134 omarchy kernel: hci_bcm4377 0000:01:00.1: controller ACL MTU 2764 exceeds the ACL ring's 1024, using 1024
+1796685617.609289 omarchy kernel: hci_bcm4377 0000:01:00.1: reloading calibration and PTB after hardware reset
+1796685618.039129 omarchy kernel: hci_bcm4377 0000:01:00.1: restoring BD_ADDR 6c:7e:67:ca:e2:2e after hardware reset
+1796685618.045129 omarchy kernel: Bluetooth: hci0: firmware booted again after the sleep
+1796685618.208189 omarchy kernel: brcmfmac: brcmf_cfg80211_update_country: country US already set in firmware (US rev 0)
+1796685619.234147 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:3a:47:87:d8:13:45:08:00 SRC=192.168.1.185 DST=192.168.1.64 LEN=563 TOS=0x00 PREC=0x00 TTL=64 ID=56959 DF PROTO=UDP SPT=57292 DPT=46377 LEN=543 
+1796685621.899131 omarchy kernel: apple_aop 2a6c00000.aop: aop-voicetrigger: sleep bits 0x0
