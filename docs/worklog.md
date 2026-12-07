@@ -190,3 +190,20 @@ Running log of what was run on the machine and what it showed. Times are local.
 - Run 1 (1259 pos / 9000 neg clips, 3.4 M frames): packed model matches the float net (mean diff 0.001), but phrase
   scores overlap other speech (median pos 1.0; 22 false alarms in 0.73 h at recall 0.51). Cause: 889 negatives
   contain "aurora" (Okay Aurora, Aurora borealis...), so the same sounds were labelled both ways. Run 2 leaves them out.
+
+## 2026-12-06 20:40-21:20 Chunk 3: runs 2-3; our own model detects "Hey Aurora" on the AOP
+- Run 2 (no "aurora" negatives): no better. Cause found by comparing with Apple's net: on non-phrase frames ours gave
+  the phrase units a median log p of -3.0 (Apple -8.5), because batches held 37.5% phrase frames (real share 9%).
+  The clip-by-clip test also hid that a long-lived path in continuous speech can swallow a later phrase.
+- Run 3: 20% then 10% phrase frames, 40k+20k+10k steps; test = held-out phrases placed inside 0.77 h of held-out
+  other speech, decoded continuously. Median log p on other speech -4.55. Recall 0.73 at 24 false alarms (thr 1.10),
+  0.56 at 9, 0.21 at 0. `fa_report.py`: 40 of 42 false alarms at thr 1.0 are near-misses (Hey Ora 13, Hey Horror 8,
+  Hey Laurel 6, Hey Laura 4, ...), 2 from ordinary sentences. `tune.py` replays the decoder with other settings.
+- Live on the AOP (`/var/lib/aurora-aop/hey-aurora-test.bin`, run 3 at thr 1.10; boot still arms Apple's model):
+  `aop-vt-arm --reload` reset -> configure (engine result 0) -> start -> runn, 'lai ' runn. arm fix: wait 0.3 s for
+  the reply to reach the journal (the state read came back empty under sudo).
+- Speaker test with the owner logged out (WirePlumber gives a seatless user no ALSA devices: Dummy Output; ACL change
+  tried and undone). Played with root `aplay` on the speakers, which are `hw:1,1` ("Secondary", per 'Speaker
+  Playback Mux'; `hw:1,0` is not the speakers: the first pass heard nothing). 8 fresh Piper "Hey Aurora" (seed 77,
+  never trained on): 4 clear detections, 2 with only a closing report (unclear), 2 missed; 2 "Hey Siri" and a
+  sentence: nothing. AOP scores 1.12-1.32, in line with vtengine on the same files (1.08-1.75; 7/8 offline).

@@ -178,14 +178,15 @@ class Net(nn.Module):
         return F.log_softmax(h, -1)
 
 
-def train(net, u, steps, rng, lr=2e-3, quant=False, log=print):
+def train(net, u, steps, rng, lr=2e-3, quant=False, log=print, kw_frac=0.1, batch=1024):
     net.quant = quant
     opt = torch.optim.Adam(net.parameters(), lr=lr)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, steps)
     kw = np.nonzero(u.Y >= 2)[0]
     rest = np.nonzero(u.Y < 2)[0]
     for step in range(steps):
-        idx = np.concatenate([rng.choice(kw, 384), rng.choice(rest, 640)])
+        n_kw = int(round(batch * kw_frac))
+        idx = np.concatenate([rng.choice(kw, n_kw), rng.choice(rest, batch - n_kw)])
         x = torch.from_numpy(u.windows(idx))
         y = torch.from_numpy(u.Y[idx])
         loss = F.nll_loss(net(x), y)
@@ -195,11 +196,11 @@ def train(net, u, steps, rng, lr=2e-3, quant=False, log=print):
         sched.step()
         if step % 1000 == 0 or step == steps - 1:
             log(f"step {step} loss {loss.item():.3f}")
-    # class frequencies in the training draws: 384/1024 keyword frames spread over the parts, the rest by count
-    pk = 384 / 1024 / PARTS
+    # class frequencies in the training draws: kw_frac phrase frames spread over the parts, the rest by count
+    pk = kw_frac / PARTS
     counts = np.bincount(u.Y[rest], minlength=2)[:2].astype(np.float64)
     prior = np.full(N_UNITS, pk)
-    prior[:2] = 640 / 1024 * counts / counts.sum()
+    prior[:2] = (1 - kw_frac) * counts / counts.sum()
     return np.log(prior)
 
 
@@ -263,6 +264,22 @@ def stream_step_scores(blob, pcm):
     return out
 
 
+def evaluate(steps, spans, thr, refractory_frames=50):
+    """Fires on a stream: a fire within a phrase (from its start to 1 s after its end) is a hit, any other a false
+    alarm. Returns (phrases hit, false alarms)."""
+    hit, fa, last = set(), 0, -10**9
+    frames = [((a // HOP), (b + 16000) // HOP) for a, b in spans]
+    for t, sc in steps:
+        if sc > thr and t - last > refractory_frames:
+            last = t
+            k = next((i for i, (a, b) in enumerate(frames) if a <= t <= b), None)
+            if k is None:
+                fa += 1
+            else:
+                hit.add(k)
+    return len(hit), fa
+
+
 def count_fires(steps, thr, refractory_frames=50):
     n, last = 0, -10**9
     for t, sc in steps:
@@ -278,6 +295,7 @@ def main():
     ap.add_argument("--steps", type=int, default=20000)
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--d", type=float, default=10.0, help="HMM mean duration per phrase state, in steps")
+    ap.add_argument("--kw-frac", type=float, default=0.1, help="share of phrase frames in each training batch")
     ap.add_argument("--drop-neg", default="aurora",
                     help="leave out negatives whose text contains this (they hold the phrase's own sounds, so their "
                          "frames would be labelled both ways)")
@@ -320,11 +338,12 @@ def main():
     log("feature range lo", lo.tolist(), "hi", hi.tolist())
 
     net = Net(lo, hi)
-    train(net, u, a.steps, rng, log=log)
+    kf = a.kw_frac
+    train(net, u, a.steps, rng, log=log, kw_frac=max(kf, 0.2))       # first pass: enough phrase frames to learn the parts
     log("realigned frames", realign(net, u))
-    train(net, u, a.steps // 2, rng, lr=1e-3, log=log)
+    train(net, u, a.steps // 2, rng, lr=1e-3, log=log, kw_frac=kf)
     log("realigned frames", realign(net, u))
-    log_prior = train(net, u, a.steps // 4, rng, lr=3e-4, quant=True, log=log)
+    log_prior = train(net, u, a.steps // 4, rng, lr=3e-4, quant=True, log=log, kw_frac=kf)
 
     # durations of the parts in steps, from the final alignment
     pos_k = [k for k in range(len(u.kinds)) if u.kinds[k] == "pos"]
@@ -337,30 +356,36 @@ def main():
     states = [(1, 1.001)] * 8 + [(p + 2, a.d) for p in range(PARTS)]
     hmm_bytes = cblob.hmm(states)
 
-    # test material: positives and negatives in fresh noise, and a long negative stream for false alarms
+    # test material: held-out positives placed among held-out negatives in one continuous recording, decoded as the
+    # AOP decodes it (a long-lived path in other speech can swallow a later phrase, so clips alone are not enough)
     trng = np.random.default_rng(a.seed + 1000)
-    tp = [mix(np.load(p), "pos", beds, trng)[0] for _, p in test_pos]
-    tn = [mix(np.load(p), "neg", beds, trng)[0] for _, p in test_neg]
-    stream = np.concatenate(tn)
-    probe = cblob.pack(net_bytes, hmm_bytes, threshold=0.0)
-    sp = decode_scores(probe, tp)
-    sn = decode_scores(probe, tn)
+    pieces = [("pos", p) for _, p in test_pos] + [("neg", p) for _, p in test_neg]
+    order = trng.permutation(len(pieces))
+    stream, spans, at = [], [], 0
+    for i in order:
+        kind, p = pieces[i]
+        pcm, _, (s0, s1) = mix(np.load(p), kind, beds, trng)
+        if kind == "pos":
+            spans.append((at + s0, at + s1))
+        stream.append(pcm)
+        at += len(pcm)
+    stream = np.concatenate(stream)
     hours = len(stream) / 16000 / 3600
-    report = {"pos_scores": np.round(np.sort(sp), 3).tolist(), "neg_scores_top": np.round(np.sort(sn)[-20:], 3).tolist(),
-              "stream_hours": hours}
-    best = None
+    probe = cblob.pack(net_bytes, hmm_bytes, threshold=0.0)
     steps = stream_step_scores(probe, stream)
-    for thr in np.arange(0.4, 3.5, 0.05):
-        fa = count_fires(steps, thr)
-        rec = float(np.mean(sp > thr))
+    report = {"stream_hours": hours, "positives": len(spans)}
+    best = None
+    for thr in np.arange(0.4, 4.0, 0.05):
+        hit, fa = evaluate(steps, spans, thr)
+        rec = hit / len(spans)
         report.setdefault("sweep", []).append([round(float(thr), 2), rec, fa])
-        log(f"thr {thr:.2f}: recall {rec:.3f}, false alarms {fa} in {hours:.2f} h of other speech")
+        log(f"thr {thr:.2f}: recall {rec:.3f} ({hit}/{len(spans)}), false alarms {fa} in {hours:.2f} h")
         if fa == 0 and best is None:
             best = float(thr)
     thr = (best if best is not None else 3.0) + 0.1
     blob = cblob.pack(net_bytes, hmm_bytes, threshold=thr)
     report["threshold"] = thr
-    report["recall_at_threshold"] = float(np.mean(sp > thr))
+    report["recall_at_threshold"] = evaluate(steps, spans, thr)[0] / len(spans)
     open(os.path.join(a.out, "model.bin"), "wb").write(blob)
     torch.save({"state": net.state_dict(), "lo": lo, "hi": hi, "log_prior": log_prior}, os.path.join(a.out, "net.pt"))
     json.dump(report, open(os.path.join(a.out, "report.json"), "w"), indent=1)

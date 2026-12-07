@@ -10,6 +10,7 @@ MODEL=${AOP_VT_MODEL:-/var/lib/aurora-aop/vt-model.bin}
 log() { echo "aop-vt-arm: $*"; }
 state() {  # GetProperty(IS_READY); prints the FourCC as text (redy, cnfg, runn)
   echo "a 8 0 1" > $D/call 2>/dev/null || { echo "?"; return; }
+  sleep 0.3  # let the reply reach the journal
   journalctl -k -n 20 -o cat | grep "call subtype 0xa \[00000000, 00000001\] -> retcode 0x0 reply 4" | tail -1 |
     sed -E 's/.*reply 4: \[([0-9a-f]+), ([0-9a-f]+), ([0-9a-f]+), ([0-9a-f]+)\].*/\4\3\2\1/' | xxd -r -p; echo
 }
@@ -20,6 +21,7 @@ AUDIO=@1000000f:27
 LAI=6c616920
 lai_state() {  # GetDeviceProp 'lai ' 0xc8 (power state)
   echo "$AUDIO 20 64 0 ffffffff c3000004 0 0 0 0 0 30 0 $LAI c8 1" > $D/call 2>/dev/null
+  sleep 0.3
   journalctl -k -n 5 -o cat | grep "c3000004.*6c616920" | tail -1 | sed -E 's/.*-> (retcode [^ ]+) reply [0-9]+: \[(.*)\]/\1 \2/'
 }
 lai_on() {
