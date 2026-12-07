@@ -1,0 +1,8 @@
+Boot resume after the AOP sleep test (2026-12-07). The results are already logged and committed (worklog entry
+"Sleep test: the AOP hears in s2idle, not in deep"; data/aop-sleep/20261207-171829 and 20261207-172327).
+1. Remove ~/.local/state/aurora-aop/resume (stops this hook).
+2. Check Hey Aurora came back armed at boot: `aopww status --json` (aop_state runn, listener active).
+3. On the Pi (ssh -o IdentitiesOnly=yes -i ~/.ssh/corenode_ed25519 jjrpfister@192.168.1.112): stop the kmsg stream
+   (~/deepidle/pi-watch.sh stop) and release the guard hold (~/deepidle/mac-guard.sh hold 0).
+4. Tell the owner, briefly: the boot check result, and the sleep test result (s2idle 4/5 heard while suspended but
+   reports wait for resume, no wake; deep 0/5), and the proposed next step (a wake-on-report patch for aop.ko).
