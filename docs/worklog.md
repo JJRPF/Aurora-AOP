@@ -241,3 +241,20 @@ Running log of what was run on the machine and what it showed. Times are local.
 - `aopww selftest hey-aurora -n 6`, out loud through the speakers:
   - first try 0/6, because the speakers were at 15%;
   - with the speakers raised to 0.6 for the test only, then restored: wake word 2/6, near misses 0/6.
+
+## 2026-12-07 07:20-07:55 aopww end to end: "Hey Omarchy" from nothing
+- `aopww build "Hey Omarchy" --background` (6000/6000 clips, 40000 steps, memory cap 16G, nice 10). The first try
+  died at once on a stale wrapper path; fixed, and `status` now reports a build whose unit is gone.
+- Timing: 12000 clips synthesised in 1268 s (4 workers), training plus test in 660 s, so the whole build took
+  33 min. The research runs took about 1 h to train, likely from int64 window indices and competing jobs.
+- Near misses found automatically: Anarchy, Sparky, Starkey, Marcy, Mardi, Marker, Marks, Marley, Marquee, Marty,
+  Marx, Mark, plus "Omarchy" and "Hey" alone.
+- Test stream (0.97 h, 600 positives among 584 negatives, synthetic only):
+  - threshold 1.00: recall 0.743, 24.8 false alarms per hour (verdict "usable");
+  - no false alarms from 1.50 (recall 0.228);
+  - for comparison, Hey Aurora run 3 (also synthetic only) had 0.727 at about 31 per hour.
+- On the AOP (`install --live-only`, then `selftest -n 6`, out loud): wake word 4/6 (scores 1.00-1.19), near misses
+  and other wake words 0/6. Hey Aurora reinstalled as the boot default afterwards.
+- Fixes:
+  - detections drop reports with a score of 0 or less (one, -1.15, came right after a model swap);
+  - selftest names the wake word it tested.

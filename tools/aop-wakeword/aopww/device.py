@@ -103,7 +103,8 @@ def detections(since="-10min", until=None):
         if "aop-voicetrigger report" not in line or "[" not in line:
             continue
         x = bytes(int(v, 16) for v in line.split("[", 1)[1].rstrip("]").split(", "))
-        if int.from_bytes(x[16:24], "little") < 32000:
+        score = float(np.frombuffer(x[40:44], "<f4")[0])
+        if int.from_bytes(x[16:24], "little") < 32000 and score > 0:      # <= 0: left over from a model swap
             res.append({"time": float(line.split()[0]),
                         "score": round(float(np.frombuffer(x[40:44], "<f4")[0]), 3)})
     return res
@@ -166,7 +167,7 @@ def selftest(project, n=8, gap=4.0, seed=None, volume=None, sink_volume=0.6, log
         _restart_listener()
     pos = [r for r in results if r["kind"] == "pos"]
     neg = [r for r in results if r["kind"] == "neg"]
-    return {"armed": (active() or {}).get("slug"),
+    return {"tested": project.slug, "boot_default": (active() or {}).get("slug"),
             "wake_word_fired": f"{sum(1 for r in pos if r['fired'])}/{len(pos)}",
             "near_misses_fired": f"{sum(1 for r in neg if r['fired'])}/{len(neg)}",
             "note": "synthetic voices through the laptop speakers into its own mic: a rough check, harder than a "
