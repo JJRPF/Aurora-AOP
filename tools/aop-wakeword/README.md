@@ -46,6 +46,43 @@ goes to stderr.
 | `selftest [NAME] [-n 8]` | Plays unseen synthetic takes and near misses through the speakers (out loud; the volume is raised only for the test) and counts detections. A rough check: the laptop's speakers into its own mic is harder than a person |
 | `list` | The wake words made so far |
 
+## The TUI
+
+`aopww tui` (or `aopww tui --source lpai`) is for watching and testing by hand. It has four tabs.
+
+**Live:**
+- the armed wake word, the AOP's state (`runn`) and the hook listener;
+- detection counts for this session and today;
+- the mic level and peak, the speaker volume, a 3 s waveform and a 4 s mel spectrogram;
+- the decoder's score, step by step, against the threshold. This is the AOP's first pass run on the same audio,
+  bit for bit the offline engine, with the AOP's own detections marked;
+- a table of every detection the AOP reports.
+
+**Wake words:**
+- each wake word with its threshold, recall, false alarms per hour, owner takes and clips, plus build state;
+- the details pane: near misses, and recall against false alarms around the threshold.
+
+**Builds:** running background builds with progress and loss, and their log.
+
+**Log:** what the TUI ran, and the result.
+
+| Key | Action |
+|---|---|
+| `space` | Freeze the display |
+| `s` | Switch the mic between PipeWire's default and the AOP's low-power PCM (`lpai`, channel 0, shown x30) |
+| `m` | Stop or start the hook listener: detections still show, but no "Heard" and no hook |
+| `+` / `-`, `a` | Preview another threshold on the score plot; `a` installs the armed wake word at it |
+| `[` / `]` | Speaker volume |
+| `n` | New wake word: asks for the phrase, builds in the background |
+| `b` | Build or retrain the selected (or armed) wake word in the background |
+| `i` | Install the selected wake word: live and at boot |
+| `r` | Voice session for the selected wake word: opens a terminal |
+| `t` | Self-test of the armed wake word through the speakers (out loud) |
+| `q` | Quit |
+
+The PipeWire mic is the main microphone after PipeWire's processing. The AOP hears the same sounds through its own
+low-power path, so its scores differ a little from the ones shown.
+
 ## Reading the results
 
 `train` tests on held-out takes placed among held-out near misses and speech, in one continuous recording. It decodes

@@ -11,7 +11,7 @@ if [ ! -x "$H/venv/bin/python" ]; then
   uv venv -q --python 3.12 "$H/venv"
 fi
 VIRTUAL_ENV=$H/venv uv pip install -q --index-strategy unsafe-best-match \
-  --extra-index-url https://download.pytorch.org/whl/cpu numpy scipy soundfile torch piper-tts
+  --extra-index-url https://download.pytorch.org/whl/cpu numpy scipy soundfile torch piper-tts textual
 ln -sf "$T/bin/aopww" "$HOME/.local/bin/aopww"
 
 # Piper voices: eight English voices, several of them multi-speaker (hundreds of speakers in all)

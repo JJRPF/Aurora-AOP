@@ -203,6 +203,12 @@ def cmd_list(a):
     return {"home": common.HOME, "wake_words": out}
 
 
+def cmd_tui(a):
+    from . import tui
+    tui.main(a.source)
+    return {}
+
+
 def cmd_setup(a):
     """Python environment, Piper voices, and (with --system) the scripts and services on this machine."""
     msgs = []
@@ -322,6 +328,10 @@ def main(argv=None):
 
     s = add("list", cmd_list, "the wake words made so far")
 
+    s = add("tui", cmd_tui, "live view (level, waveform, spectrogram, decoder score, detections) and builds")
+    s.add_argument("--source", choices=["pipewire", "lpai"], default="pipewire",
+                   help="microphone shown: PipeWire's default, or the AOP's low-power PCM")
+
     a = ap.parse_args(argv)
     try:
         res = a.fn(a)
@@ -330,6 +340,8 @@ def main(argv=None):
             emit({"error": e.code}, a.json)
             sys.exit(1)
         raise
+    if a.cmd == "tui":
+        return
     emit(res, a.json)
     if isinstance(res, dict) and (res.get("installed") is False or res.get("started") is False):
         sys.exit(2)

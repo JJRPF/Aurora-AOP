@@ -258,3 +258,33 @@ Running log of what was run on the machine and what it showed. Times are local.
 - Fixes:
   - detections drop reports with a score of 0 or less (one, -1.15, came right after a model swap);
   - selftest names the wake word it tested.
+
+## 2026-12-07 07:57-12:05 Boot check; Pi calibration for the sleep test; aopww tui
+- Reboot 07:57: `aop-vt-arm` armed active.bin (Hey Aurora) at boot: configure -> `cnfg`, start -> `runn`, `'lai '`
+  on. The first state read was empty: a race; harmless. Checked by the one-off aopww-boot-check unit, which then
+  disabled itself.
+- Sleep test prep:
+  - mem_sleep offers s2idle and [deep] (the S2R tree; DeepIdle 2026-12-05: deep sleep and wake work);
+  - wake alarm on rtc1 (apple-pmu-rtc);
+  - the Pi `core-node` (192.168.1.112) plays clips through the JLab Studio Pro over Bluetooth (battery 30%).
+- Calibration awake, before any sleep, Pi playing through the headphones:
+  - Cups sealed on the right grille: mic peak 1568; Piper "Hey Aurora" 0/4; offline scores about -1 at any gain.
+    Most of the energy is below 500 Hz, and 0.5-1 kHz is 7 dB weaker than the owner's voice (the cup seals the
+    grille into a bass chamber).
+  - Highs boosted by +12 dB above 700 Hz: peak 8773, offline score -2.27, 0 fired (it hurts).
+  - The mics are under the LEFT grille (Apple Community answer; unanswered.io guide; not Apple's own statement).
+  - Cups on the left grille: peak 13957, lessac 1/4 (0.929), 8 other voices 2/8 (0.96, 0.99, both slow takes),
+    boosted 0/6.
+  - Owner's question: near the grille without sealing it is likely better. Calibration to redo with that placement.
+- `aopww tui` (Textual; added to setup):
+  - Live: level and peak, waveform, mel spectrogram, the decoder score against the threshold, AOP detections from
+    the kernel log, counts. Mic is PipeWire's default or lpai.
+  - Wake words: table plus details with the recall/false-alarm curve; imported research reports are read too.
+  - Builds: progress and log. Log tab.
+  - Keys: freeze, mic source, hook on/off, threshold preview/apply, speaker volume, new/build/install/record/selftest.
+- Checks:
+  - the streaming decoder (`stream.StreamScorer`, 50 ms pieces) equals the offline engine to 4 decimals on 5 owner
+    takes;
+  - headless Textual run of every tab;
+  - fixed: `pw-record -` writes a Sun .au header with big-endian samples (`--raw` is needed); the spectrogram scale
+    is anchored to the noise floor.
