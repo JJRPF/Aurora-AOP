@@ -3,6 +3,7 @@
 #   configure (EPIC COMMAND 0x22, the model in a DMA buffer) -> state 'cnfg' -> start (0x23) -> state 'runn'.
 # Needs the Aurora-AOP aop.ko (patches 0001+0003+0004) and the model (local only, never committed).
 # Root. Logs to the journal (aop-vt-arm.service).
+# --reload: swap in the model at $MODEL while running: reset (0x24: runn -> cnfg), configure, start, as macOS does.
 set -u
 D=/sys/kernel/debug/aop-voicetrigger
 MODEL=${AOP_VT_MODEL:-/var/lib/aurora-aop/vt-model.bin}
@@ -30,12 +31,21 @@ for i in $(seq 120); do [ -e $D/configure ] && [ -e $D/call ] && break; sleep 1;
 [ -e $D/configure ] || { log "no $D/configure (driver without patch 0004?)"; exit 1; }
 [ -r "$MODEL" ] || { log "no model at $MODEL"; exit 1; }
 s=$(state); log "state $s"
+RELOAD=0; [ "${1:-}" = --reload ] && RELOAD=1
+if [ $RELOAD = 1 ] && [ "$s" = runn ]; then
+  echo "24 256 0" > $D/call || log "reset call failed"
+  for i in 1 2 3 4 5; do s=$(state); [ "$s" = cnfg ] && break; sleep 0.5; done
+  log "after reset: $s"
+fi
 [ "$s" = runn ] && { log "already running"; lai_on; exit 0; }
-if [ "$s" != cnfg ]; then
+if [ "$s" != cnfg ] || [ $RELOAD = 1 ]; then
   # The firmware needs a 0xa000 buffer (macOS's txlen): the 16 KB blob alone fails with 0xe00002be (no resources).
   PADDED=/run/aop-vt-model.bin; sz=$(stat -c %s "$MODEL")
   { cat "$MODEL"; [ "$sz" -lt 40960 ] && head -c $((40960 - sz)) /dev/zero; } > $PADDED
   dd if=$PADDED of=$D/configure bs=4M status=none 2>&1 || log "configure write failed"
+  r=$(journalctl -k -n 30 -o cat | grep "aop-voicetrigger configure model" | tail -1)
+  log "${r:-no configure log line}"
+  case "$r" in *"retcode 0x0 reply 24: [00, 00, 00, 00,"*) ;; *) log "configure not accepted"; exit 1;; esac
   for i in 1 2 3 4 5; do s=$(state); [ "$s" = cnfg ] && break; sleep 0.5; done
   log "after configure: $s"
   [ "$s" = cnfg ] || exit 1

@@ -177,3 +177,16 @@ Running log of what was run on the machine and what it showed. Times are local.
   (greeter only), aop-vt-listen stopped with it. 798 of 10000 clips were made (kept).
 - Rerun one job at a time in `systemd-run --user --scope -p MemoryMax=...` (Ghidra 6 GB heap, 9 GB cap).
 - Piper's voice models return no phoneme alignments; keyword states will come from VAD + uniform split, then realignment.
+
+## 2026-12-06 19:10-20:40 Chunk 3: engine decoded, offline model, first "Hey Aurora" training
+- Decoder built for aarch64 had been the console target (`decomp_opt`); Ghidra needs `ghidra_opt` (fixed). Firmware
+  imported as a raw image (6 GB cap) after the Mach-O import ran out of memory again.
+- Engine described in docs/custom-wake-word.md; `harness/custom-ww/vtengine.py` (clean-room) reproduces it: Apple's
+  model fires on 30/30 Piper "Hey Siri" (median 2.51, thr 0.977), 1/30 "Hey Aurora". Still fires with the phrase at
+  peak 97/32767 in lpai room noise, so training covers peaks 100..25000.
+- `cblob.py` packs our own model; `train.py` trains it (247 -> 32 -> 4 x 32 -> 8, 8-bit aware), realigns the six
+  phrase parts, sweeps the threshold on held-out speech. `aop-vt-arm --reload` swaps a model live (not yet run).
+- Smoke run: the realignment collapsed (one part 61 frames, three 1 frame): each part now keeps a minimum length.
+- Run 1 (1259 pos / 9000 neg clips, 3.4 M frames): packed model matches the float net (mean diff 0.001), but phrase
+  scores overlap other speech (median pos 1.0; 22 false alarms in 0.73 h at recall 0.51). Cause: 889 negatives
+  contain "aurora" (Okay Aurora, Aurora borealis...), so the same sounds were labelled both ways. Run 2 leaves them out.

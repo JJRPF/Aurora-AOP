@@ -153,36 +153,49 @@ def mel_bank(b: Blob, n_fft):
     return bank
 
 
-def mfcc(b: Blob, pcm):
-    """int16 samples -> (frames, n_cep) features, c0 last."""
-    x = np.asarray(pcm, np.float32)
-    n_fft = 1
-    while n_fft < b.win:
-        n_fft <<= 1
-    window = (0.54 - 0.46 * np.cos(2 * np.pi * np.arange(b.win) / (b.win - 1))).astype(np.float32) \
-        if b.hamming else np.ones(b.win, np.float32)
-    bank = mel_bank(b, n_fft)
-    n = b.n_cep
-    j = np.arange(b.n_mel)
-    dct = np.array([np.sqrt(2.0 / b.n_mel) * np.cos(np.pi / b.n_mel * i * (j + 0.5)) for i in range(n)], np.float32)
-    lift = np.ones(n, np.float32)
-    lift[0] = 1.4144271226587684 / np.sqrt(2.0)
-    if b.lifter:
-        lift[1:] = 1.0 + b.lifter / 2.0 * np.sin(np.pi * np.arange(1, n) / b.lifter)
-    out = []
-    for start in range(0, len(x) - b.win, b.hop):          # needs win + 1 samples
-        s = x[start:start + b.win + 1]
-        f = s[1:] - np.float32(b.preemph) * s[:-1]
+class FrontEnd:
+    """Per-frame MFCC as the AOP computes it, all frames at once."""
+
+    def __init__(self, b: Blob):
+        self.b = b
+        n_fft = 1
+        while n_fft < b.win:
+            n_fft <<= 1
+        self.n_fft = n_fft
+        self.window = (0.54 - 0.46 * np.cos(2 * np.pi * np.arange(b.win) / (b.win - 1))).astype(np.float32) \
+            if b.hamming else np.ones(b.win, np.float32)
+        self.bank = mel_bank(b, n_fft)
+        n, j = b.n_cep, np.arange(b.n_mel)
+        self.dct = np.array([np.sqrt(2.0 / b.n_mel) * np.cos(np.pi / b.n_mel * i * (j + 0.5)) for i in range(n)],
+                            np.float32)
+        self.lift = np.ones(n, np.float32)
+        self.lift[0] = 1.4144271226587684 / np.sqrt(2.0)
+        if b.lifter:
+            self.lift[1:] = 1.0 + b.lifter / 2.0 * np.sin(np.pi * np.arange(1, n) / b.lifter)
+
+    def __call__(self, pcm):
+        """int16 samples -> (frames, n_cep) features, c0 last. A frame needs win + 1 samples."""
+        b = self.b
+        x = np.asarray(pcm, np.float32)
+        n_frames = max(0, (len(x) - b.win - 1) // b.hop + 1)
+        if n_frames == 0:
+            return np.zeros((0, b.n_cep), np.float32)
+        idx = np.arange(n_frames)[:, None] * b.hop + np.arange(b.win + 1)[None, :]
+        s = x[idx]
+        f = s[:, 1:] - np.float32(b.preemph) * s[:, :-1]
         if b.remove_dc:
-            f = f - f.mean()
-        f = f * window
-        spec = np.abs(np.fft.rfft(f, n_fft)).astype(np.float32) ** 2 + np.float32(1.0)
+            f = f - f.mean(1, keepdims=True)
+        f = f * self.window
+        spec = (np.abs(np.fft.rfft(f, self.n_fft, axis=1)) ** 2).astype(np.float32) + np.float32(1.0)
         if not b.power:
             spec = np.sqrt(spec)
-        e = np.log(bank @ spec + np.float32(b.floor))
-        c = (dct @ e) * lift
-        out.append(np.concatenate([c[1:], c[:1]]))
-    return np.array(out, np.float32)
+        e = np.log(spec @ self.bank.T + np.float32(b.floor))
+        c = (e @ self.dct.T) * self.lift
+        return np.concatenate([c[:, 1:], c[:, :1]], 1).astype(np.float32)
+
+
+def mfcc(b: Blob, pcm):
+    return FrontEnd(b)(pcm)
 
 
 def contexts(feats, frames_in):
