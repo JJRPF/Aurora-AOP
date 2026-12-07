@@ -207,3 +207,16 @@ Running log of what was run on the machine and what it showed. Times are local.
   Playback Mux'; `hw:1,0` is not the speakers: the first pass heard nothing). 8 fresh Piper "Hey Aurora" (seed 77,
   never trained on): 4 clear detections, 2 with only a closing report (unclear), 2 missed; 2 "Hey Siri" and a
   sentence: nothing. AOP scores 1.12-1.32, in line with vtengine on the same files (1.08-1.75; 7/8 offline).
+
+## 2026-12-06 21:20-22:30 Chunk 3: owner's voice; run 4 live
+- Owner recorded 30 takes (`record-voice.sh`, local only): 20 "Hey Aurora" in 8 styles, 10 others. Run 3 live on the
+  AOP during recording: 9/20 fired (slowly 2/2, 2 m away 2/2, turned away 2/2, louder 1/2, normal 2/6, quickly 0/2,
+  quietly 0/2, casually 0/2), 0/10 others (incl. Hey Laura, Hey Nora, Hey Ora, Aurora, Hey Siri). Owner's phrase is
+  quicker than Piper's (about 0.55 s vs median 0.69 s).
+- speech_span: frames 12 dB over the clip's noise floor, the stretch around the loudest frame (it had marked 2-3 s of
+  the quieter takes). Positives under 0.3 s (broken synthesis) skipped.
+- Run 4 = run 3 + owner takes (every 4th held out; 30 noisy copies per positive). At equal recall about 3x fewer
+  false alarms (recall 0.73: 9 vs 24). At thr 0.90: recall 0.81, 21 false alarms in 0.77 h, all near-misses (Hey Ora
+  6, Hey Rory 5, Hey Laurel 3...), none from sentences. Owner held-out: pos 1.12 / 1.02 / 0.87 / 0.87 / 1.13 (run 3:
+  0.87 / 0.94 / 0.56 / 1.00 / 1.09), Hey Nora 0.69, "Hey, are you there?" -0.58.
+- Live: run 4 at thr 0.90 (`/var/lib/aurora-aop/hey-aurora-test.bin`, --reload OK). Boot still arms Apple's model.

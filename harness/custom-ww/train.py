@@ -70,11 +70,29 @@ def reverb(x, rng):
 
 
 def speech_span(x):
-    """First and last sample of speech in a clean clip (frame energy within 35 dB of the loudest)."""
+    """First and last sample of the utterance in a clip: frames at least 12 dB over the clip's noise floor and within
+    30 dB of its loudest frame; the stretch around the loudest frame, bridging pauses of up to 0.5 s."""
     n = max(1, (len(x) - WIN) // HOP + 1)
     e = np.array([10 * np.log10(np.mean(x[i * HOP:i * HOP + WIN].astype(np.float64) ** 2) + 1) for i in range(n)])
-    on = np.nonzero(e > e.max() - 35)[0]
-    return on[0] * HOP, on[-1] * HOP + WIN
+    thr = max(e.max() - 30, np.percentile(e, 20) + 12)
+    on = e > thr
+    peak = int(np.argmax(e))
+    lo = hi = peak
+    gap = 0
+    for i in range(peak - 1, -1, -1):
+        gap = 0 if on[i] else gap + 1
+        if gap > 50:
+            break
+        if on[i]:
+            lo = i
+    gap = 0
+    for i in range(peak + 1, n):
+        gap = 0 if on[i] else gap + 1
+        if gap > 50:
+            break
+        if on[i]:
+            hi = i
+    return lo * HOP, hi * HOP + WIN
 
 
 def mix(clip, kind, beds, rng):
@@ -138,6 +156,10 @@ def build_set(rows, beds, fe, rng, copies):
     u = Utterances()
     for r, path in rows:
         clip = np.load(path)
+        if r["kind"] == "pos":
+            a, b = speech_span(clip)
+            if b - a < 0.3 * 16000:                      # broken synthesis: no real phrase in it
+                continue
         for _ in range(copies[r["kind"]]):
             pcm, lab, span = mix(clip, r["kind"], beds, rng)
             f = fe(pcm)
@@ -295,6 +317,9 @@ def main():
     ap.add_argument("--steps", type=int, default=20000)
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--d", type=float, default=10.0, help="HMM mean duration per phrase state, in steps")
+    ap.add_argument("--owner", action="append", default=[],
+                    help="directory of the owner's own takes (record-voice.sh); every 4th take is held out")
+    ap.add_argument("--owner-copies", type=int, default=30, help="noisy copies of each owner take in training")
     ap.add_argument("--kw-frac", type=float, default=0.1, help="share of phrase frames in each training batch")
     ap.add_argument("--drop-neg", default="aurora",
                     help="leave out negatives whose text contains this (they hold the phrase's own sounds, so their "
@@ -327,11 +352,24 @@ def main():
     test_pos, train_pos = pos[:n_tp], pos[n_tp:]
     test_neg, train_neg = neg[:n_tn], neg[n_tn:]
     log(f"clips: train {len(train_pos)} pos {len(train_neg)} neg, test {len(test_pos)} pos {len(test_neg)} neg")
+    owner_train, owner_test = [], []
+    for d in a.owner:
+        for line in open(os.path.join(d, "index.jsonl")):
+            r = json.loads(line)
+            take = int(r["file"].split("-")[1].split(".")[0])
+            (owner_test if take % 4 == 0 else owner_train).append((r, os.path.join(d, r["file"])))
+    if a.owner:
+        log(f"owner takes: train {len(owner_train)}, held out {len(owner_test)}")
 
     beds = load_noise()
     fe = V.FrontEnd(cblob.frontend_params())
     t0 = time.time()
     u = build_set(train_pos + train_neg, beds, fe, rng, {"pos": 3, "neg": 1})
+    if owner_train:
+        uo = build_set(owner_train, beds, fe, rng, {"pos": a.owner_copies, "neg": a.owner_copies // 3})
+        for k in range(len(uo.kinds)):
+            u.add(uo.feats[k], uo.labels[k], uo.kinds[k], uo.spans[k])
+        u.build()
     log(f"train frames {len(u.F)} (built in {time.time() - t0:.0f}s), by unit {np.bincount(u.Y).tolist()}")
     lo = np.floor(np.percentile(u.F, 0.5, 0))
     hi = np.ceil(np.percentile(u.F, 99.5, 0))
@@ -390,6 +428,12 @@ def main():
     torch.save({"state": net.state_dict(), "lo": lo, "hi": hi, "log_prior": log_prior}, os.path.join(a.out, "net.pt"))
     json.dump(report, open(os.path.join(a.out, "report.json"), "w"), indent=1)
     log(f"wrote {a.out}/model.bin: threshold {thr:.2f}, test recall {report['recall_at_threshold']:.3f}")
+    if owner_test:
+        bb = V.Blob(probe)
+        for r, p in owner_test:
+            x = np.load(p)
+            pad = np.concatenate([np.tile(x[:6400], 3), x])          # the take's own quiet start as the lead-in pause
+            log(f"owner held-out {r['kind']} {r['text']!r} ({r.get('style', '')}): score {V.run(bb, pad)[0]:.2f}")
 
 
 if __name__ == "__main__":
