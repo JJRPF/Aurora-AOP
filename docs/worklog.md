@@ -320,3 +320,14 @@ Running log of what was run on the machine and what it showed. Times are local.
     pm_wakeup_event on report 0xc5). The s2idle-wake module notes the AOP mailbox already wakes the SoC a few times
     a second in s2idle.
   - Then find what deep does to the AOP (the PMGR/sleep-controller path, cf. DeepIdle).
+
+## 2026-12-07 17:45: aop-vt-sleep, patch 0006 built and installed (wake on detection)
+- Owner: test a wake on detection in s2idle; deep is to become the default, so it must work there too; a real version
+  should put the Mac back to sleep and be easy to turn off.
+- Reading the sources (row-main): `aop.ko` stops every AOP endpoint and sends the AP idle notice in both sleep modes,
+  so the voice trigger's reports queue. In s2idle the AOP mailbox's IRQ still runs (`IRQF_NO_SUSPEND`). The PMGR wake
+  mask for deep already enables `AOP.OutboxNotEmpty` and `AOP.CPUWakeupAP`. Deep keeps DRAM up only for USB
+  (`WAKE_SLP_DDR`); hypothesis, unverified: the voice trigger stalls without DRAM.
+- Patch 0006: debugfs `aop-voicetrigger/sleep` bits (1 wakeup event on a detection, 2 keep the endpoint running,
+  4 SLP_DDR in deep, 8 no AP idle notice), default 0. Module 103f958c, 155 symbols resolved, UKI fa9f3a67 installed
+  (previous 346fd080). Plan and risks: `harness/aop-vt-sleep/README.md`. Next: reboot, four runs.

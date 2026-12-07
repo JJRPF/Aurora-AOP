@@ -1,0 +1,160 @@
+--- a/drivers/soc/apple/aop.rs
++++ b/drivers/soc/apple/aop.rs
+@@ -839,6 +839,14 @@
+             } else if qhdr.channel == VT_CHANNEL.load(Acquire) && VT_CHANNEL.load(Acquire) != 0 {
+                 let len = cmp::min(data.len(), 96);
+                 dev_info!(client.dev, "aop-voicetrigger report subtype {:#x} len {}: {:02x?}\n", subtype, data.len(), &data[..len]);
++                if VT_SLEEP.load(Acquire) & VT_SLEEP_WAKE != 0 && vt_is_detection(subtype, data) {
++                    let asleep = client.sleeping.load(Acquire);
++                    if asleep {
++                        dev_info!(client.dev, "aop-voicetrigger: detection during a sleep: wakeup event\n");
++                    }
++                    // SAFETY: the device is bound while its endpoints receive. A hard event wakes s2idle.
++                    unsafe { bindings::pm_wakeup_dev_event(client.dev.as_raw(), 0, asleep) };
++                }
+                 return Ok(());
+             } else if client.process_report(self, qhdr.channel, subtype, data)? {
+                 return Ok(());
+@@ -1308,6 +1316,35 @@
+ static VT_CHANNEL: Atomic<u32> = Atomic::new(0);
+ static VT_ENDPOINT: Atomic<u32> = Atomic::new(0);
+ const VT_SUBTYPE_GET_PROPERTY: u16 = 0xa;
++
++// Aurora-AOP experiment (aop-vt-sleep): the voice trigger across a system sleep, set by writing a number to
++// debugfs aop-voicetrigger/sleep. 0 (the default) is the stock behaviour. Bits:
++const VT_SLEEP_WAKE: u32 = 1 << 0; // a new detection is a wakeup event of the AOP device (it wakes s2idle)
++const VT_SLEEP_KEEP_EP: u32 = 1 << 1; // the voice trigger's endpoint is not stopped for the sleep
++const VT_SLEEP_KEEP_DDR: u32 = 1 << 2; // a firmware (deep) sleep keeps DRAM up for the always-on side (SLP_DDR)
++const VT_SLEEP_NO_AP_IDLE: u32 = 1 << 3; // the AP idle notice is not sent
++const VT_SLEEP_ALL: u32 = 0xf;
++static VT_SLEEP: Atomic<u32> = Atomic::new(0);
++/// Set while this driver holds the SLP_DDR request for a sleep.
++static VT_DDR_HELD: Atomic<bool> = Atomic::new(false);
++/// The voice-trigger report of a new detection (Aurora-AOP docs/custom-wake-word.md).
++const VT_SUBTYPE_DETECTION: u16 = 0xc5;
++
++unsafe extern "C" {
++    /// Exported by the Apple sleep controller (drivers/soc/apple/sleep.c): bit 0 of its wake block's word 0.
++    fn apple_sleep_usb_slp_ddr(up: bool);
++}
++
++/// True for the report of a new detection: lag under 32000 samples and a positive score.
++fn vt_is_detection(subtype: u16, data: &[u8]) -> bool {
++    if subtype != VT_SUBTYPE_DETECTION || data.len() < 44 {
++        return false;
++    }
++    let lag = (le_u32(data, 16) as u64) | ((le_u32(data, 20) as u64) << 32);
++    // The score is an f32; the kernel has no float compare, so its bits: positive, not zero, not NaN.
++    let score = le_u32(data, 40);
++    lag < 32000 && score != 0 && score < 0x7f80_0001
++}
+ const VT_PROP_IS_READY: u32 = 1;
+ 
+ impl ChildDevice {
+@@ -1554,6 +1591,44 @@
+     }
+ }
+ 
++/// debugfs aop-voicetrigger/sleep, read: the VT_SLEEP bits.
++fn vt_sleep_read(_data: &Arc<AopData>, f: &mut fmt::Formatter<'_>) -> fmt::Result {
++    writeln!(f, "{}", VT_SLEEP.load(Acquire))
++}
++
++/// debugfs aop-voicetrigger/sleep, write: a number (decimal or 0x hex), the VT_SLEEP bits. The wake bit makes the
++/// AOP device a wakeup source (its count shows in /sys/kernel/debug/wakeup_sources).
++fn vt_sleep_write(data: &Arc<AopData>, reader: &mut kernel::uaccess::UserSliceReader) -> Result {
++    let mut buf = [0u8; 16];
++    let n = reader.len();
++    if n == 0 || n > buf.len() {
++        return Err(EINVAL);
++    }
++    reader.read_slice(&mut buf[..n])?;
++    let s = core::str::from_utf8(&buf[..n]).map_err(|_| EINVAL)?.trim();
++    let v = match s.strip_prefix("0x") {
++        Some(h) => u32::from_str_radix(h, 16),
++        None => s.parse::<u32>(),
++    }
++    .map_err(|_| EINVAL)?;
++    if v & !VT_SLEEP_ALL != 0 {
++        return Err(EINVAL);
++    }
++    let dev = data.dev.as_raw();
++    // SAFETY: the device is bound while the file exists (the module is not unloaded in this experiment).
++    unsafe {
++        if v & VT_SLEEP_WAKE != 0 {
++            bindings::device_set_wakeup_capable(dev, true);
++            bindings::device_wakeup_enable(dev);
++        } else {
++            bindings::device_wakeup_disable(dev);
++        }
++    }
++    VT_SLEEP.store(v, Release);
++    dev_info!(data.dev, "aop-voicetrigger: sleep bits {:#x}\n", v);
++    Ok(())
++}
++
+ /// debugfs aop-voicetrigger/call: "<subtype hex> <reply length> <u32 hex>..." sends one call.
+ fn vt_call_write(data: &Arc<AopData>, reader: &mut kernel::uaccess::UserSliceReader) -> Result {
+     let mut buf = [0u8; 512];
+@@ -1613,6 +1688,13 @@
+             Ok(f) => core::mem::forget(f),
+             Err(e) => dev_err!(this.data.dev, "aop-voicetrigger: no debugfs configure file: {:?}\n", e),
+         }
++        match KBox::pin_init(
++            dir.read_write_callback_file(c_str!("sleep"), this.data.clone(), &vt_sleep_read, &vt_sleep_write),
++            GFP_KERNEL,
++        ) {
++            Ok(f) => core::mem::forget(f),
++            Err(e) => dev_err!(this.data.dev, "aop-voicetrigger: no debugfs sleep file: {:?}\n", e),
++        }
+         match KBox::pin_init(dir.write_callback_file(c_str!("call"), this.data.clone(), &vt_call_write), GFP_KERNEL) {
+             // Kept for the module's lifetime (experiment: the entry is not removed on unload).
+             Ok(f) => {
+@@ -2099,6 +2181,10 @@
+                 dev_err!(self.dev, "Endpoint {:#04x} did not restart ({:?})", endpoint, e);
+             }
+         }
++        if VT_DDR_HELD.xchg(false, Relaxed) {
++            // SAFETY: as in sleep_enter.
++            unsafe { apple_sleep_usb_slp_ddr(false) };
++        }
+         self.sleeping.store(false, Release);
+         if was_idle {
+             dev_dbg!(self.dev, "AP on notice sent and endpoints restarted after a sleep\n");
+@@ -2125,6 +2211,14 @@
+ 
+         let mut result = Ok(());
+         let notice = self.s2r_notice;
++        let vt = VT_SLEEP.load(Acquire);
++        // SAFETY: reads a PM flag.
++        if vt & VT_SLEEP_KEEP_DDR != 0 && unsafe { bindings::pm_suspend_via_firmware() } {
++            // SAFETY: the sleep controller is built in; it takes a spinlock.
++            unsafe { apple_sleep_usb_slp_ddr(true) };
++            VT_DDR_HELD.store(true, Release);
++            dev_info!(self.dev, "aop-voicetrigger: SLP_DDR requested for the sleep\n");
++        }
+         // An empty order is every endpoint: without the stops, the loop doesn't run.
+         let stops = AfkOrder::new(&self.sleep_endpoints)
+             .take_while(|_| notice & AOP_S2R_ENDPOINTS != 0);
+@@ -2135,6 +2229,12 @@
+             if !self.endpoints[index].lock().started {
+                 continue;
+             }
++            if vt & VT_SLEEP_KEEP_EP != 0 && VT_CHANNEL.load(Acquire) != 0
++                && endpoint as u32 == VT_ENDPOINT.load(Acquire)
++            {
++                dev_info!(self.dev, "aop-voicetrigger: endpoint {:#04x} left running for the sleep\n", endpoint);
++                continue;
++            }
+             result = self.sleep_switch(endpoint, AFK_MSG_SLEEP).inspect_err(|e| {
+                 dev_err!(self.dev, "Endpoint {:#04x} did not stop ({:?})", endpoint, e);
+             });
+@@ -2144,7 +2244,7 @@
+             self.sleep_stopped
+                 .store(self.sleep_stopped.load(Relaxed) | (1 << index), Relaxed);
+         }
+-        if result.is_ok() && notice & AOP_S2R_AP_IDLE != 0 {
++        if result.is_ok() && notice & AOP_S2R_AP_IDLE != 0 && vt & VT_SLEEP_NO_AP_IDLE == 0 {
+             // Set first: a notice without an answer may still have been taken.
+             self.ap_idle.store(true, Relaxed);
+             result = self.ap_power(false).inspect_err(|e| {

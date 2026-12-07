@@ -1,0 +1,8 @@
+Boot resume for the aop-vt-sleep tests (2026-12-07; harness/aop-vt-sleep/README.md). Keep ~/.local/state/aurora-aop/resume
+armed until all four runs are done (a deep run may end in a watchdog reset); remove it at the end.
+1. Check the boot: `sha256sum /lib/modules/$(uname -r)/kernel/drivers/soc/apple/aop.ko` (103f958c...),
+   `sudo cat /sys/kernel/debug/aop-voicetrigger/sleep` (0), `aopww status --json` (aop_state runn).
+   If this is an unplanned boot (a reset during a run), find the last run in data/aop-vt-sleep, note it, and go on.
+2. Run the four runs of the README one at a time (Pi calibration first: one p2 with the Mac awake must fire),
+   `harness/aop-sleep/report.py` after each, and stop at the first AOP crash.
+3. Log the results in docs/worklog.md and the README, commit and push, then tell the owner.

@@ -1,16 +1,23 @@
 #!/bin/bash
 # AOP sleep test: does the armed wake word hear, and wake the Mac, while Linux is suspended?
-#   harness/aop-sleep/run.sh [SLEEP_S=240] [MODE=deep]
+#   [VT_SLEEP=bits] harness/aop-sleep/run.sh [SLEEP_S=240] [MODE=deep]
+# VT_SLEEP (patch 0006, debugfs aop-voicetrigger/sleep; 0 = stock): 1 a detection is a wakeup event, 2 the voice
+# trigger's endpoint is not stopped, 4 a deep sleep keeps DRAM up for the always-on side, 8 no AP idle notice.
 # The Pi (core-node) plays "Hey Aurora" clips through the JLab headphones over the Mac's mic (left grille) during the
 # sleep; a PMU-RTC alarm (rtc1) ends the sleep if nothing else does. Logs: data/aop-sleep/<stamp>/.
 # Before: the clips must fire with the Mac awake (calibration). After: harness/aop-sleep/report.py <dir>.
 set -u
-SLEEP_S=${1:-240}; MODE=${2:-deep}
-REPO=$(cd "$(dirname "$0")/../.." && pwd); STAMP=$(date +%Y%m%d-%H%M%S); OUT=$REPO/data/aop-sleep/$STAMP; mkdir -p $OUT
+SLEEP_S=${1:-240}; MODE=${2:-deep}; VT_SLEEP=${VT_SLEEP:-}
+VTS=/sys/kernel/debug/aop-voicetrigger/sleep
+REPO=$(cd "$(dirname "$0")/../.." && pwd); STAMP=$(date +%Y%m%d-%H%M%S); OUT=${OUTROOT:-$REPO/data/aop-sleep}/$STAMP; mkdir -p $OUT
 PI="ssh -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=8 -i $HOME/.ssh/corenode_ed25519 jjrpfister@192.168.1.112"
 SINK=bluez_output.58_75_12_05_92_25.1
 PLAYS=${PLAYS:-"p2 p3 p2 p4 p2"}; FIRST=${FIRST:-60}; GAP=${GAP:-20}
-echo "$STAMP mode=$MODE sleep=${SLEEP_S}s plays='$PLAYS' first=${FIRST}s gap=${GAP}s" | tee $OUT/params.txt
+echo "$STAMP mode=$MODE sleep=${SLEEP_S}s plays='$PLAYS' first=${FIRST}s gap=${GAP}s vt_sleep=${VT_SLEEP:-unset}" | tee $OUT/params.txt
+if [ -n "$VT_SLEEP" ]; then
+  echo "$VT_SLEEP" | sudo -n tee $VTS >/dev/null || { echo "cannot set $VTS (patch 0006 not loaded?)"; exit 1; }
+  sudo -n cat $VTS > $OUT/vt_sleep.txt
+fi
 aopww status --json > $OUT/before.json
 cat /sys/power/mem_sleep > $OUT/mem_sleep.txt
 timeout 30 $PI "~/deepidle/mac-guard.sh hold 1200 >/dev/null 2>&1; ~/deepidle/pi-watch.sh start aop-sleep-$STAMP 2>&1 | tail -1" 2>/dev/null
@@ -28,6 +35,7 @@ done
 date +%s.%N > $OUT/t_back
 [ "$MODE" = deep ] || echo deep | sudo -n tee /sys/power/mem_sleep >/dev/null
 sleep 5
+[ -n "$VT_SLEEP" ] && echo 0 | sudo -n tee $VTS >/dev/null
 journalctl -k --since "@${T0%.*}" -o short-unix > $OUT/kernel.log
 journalctl --since "@${T0%.*}" -o short-unix -u systemd-suspend -u systemd-logind > $OUT/suspend-units.log 2>&1
 cat /sys/power/pm_wakeup_irq > $OUT/pm_wakeup_irq.txt 2>&1

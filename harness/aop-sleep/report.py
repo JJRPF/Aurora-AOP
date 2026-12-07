@@ -25,5 +25,11 @@ if new:
     gaps_pi = [round(b[0] - a[0], 2) for a, b in zip(plays, plays[1:])]
     lines.append(f"gaps between detections (AOP clock): {gaps_aop}")
     lines.append(f"gaps between plays (Pi clock):        {gaps_pi}  ({' '.join(c for _, c in plays)})")
+# when the sleep ended, against the first play: a wake on detection ends it about 1-2 s after a play
+for l in open(os.path.join(d, "kernel.log")):
+    if "PM: suspend exit" in l and plays:
+        lines.append(f"suspend exit {float(l.split()[0]) - plays[0][0]:+.1f} s after the first play")
+    if "wake source:" in l or "detection during a sleep" in l or "left running for the sleep" in l or "SLP_DDR requested" in l:
+        lines.append(l.split("kernel: ", 1)[-1].strip())
 print("\n".join(lines))
 open(os.path.join(d, "analysis.txt"), "w").write("\n".join(lines) + "\n")
