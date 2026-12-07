@@ -1,0 +1,40 @@
+{
+ "active_wake_word": {
+  "phrase": "Hey Aurora",
+  "slug": "hey-aurora",
+  "run": null,
+  "imported": "/home/jjr/Work/aurora-ww-data/run-4/model-thr090.bin",
+  "threshold": 0.9,
+  "note": "research run 4 (harness/custom-ww/train.py), owner's voice included",
+  "installed": "2026-12-07T07:54:06-05:00"
+ },
+ "aop_state": "runn",
+ "arm_service": "active",
+ "listener": "active",
+ "recent_detections": [
+  {
+   "time": 1796682182.24597,
+   "score": 1.156
+  },
+  {
+   "time": 1796682449.35717,
+   "score": 1.033
+  },
+  {
+   "time": 1796682449.357518,
+   "score": 1.014
+  },
+  {
+   "time": 1796682449.359305,
+   "score": 1.246
+  },
+  {
+   "time": 1796682449.359613,
+   "score": 1.239
+  }
+ ],
+ "wake_words": [
+  "hey-aurora",
+  "hey-omarchy"
+ ]
+}

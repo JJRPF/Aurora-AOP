@@ -1,0 +1,1 @@
+20261207-171829 mode=deep sleep=240s plays='p2 p3 p2 p4 p2' first=60s gap=20s

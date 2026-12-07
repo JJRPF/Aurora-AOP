@@ -1,0 +1,1 @@
+20261207-172327 mode=s2idle sleep=240s plays='p2 p3 p2 p4 p2' first=60s gap=20s

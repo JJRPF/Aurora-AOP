@@ -1,0 +1,11 @@
+1796682208.585544 omarchy systemd-logind[1066]: suspend requested from client PID 107305 ('systemctl') (unit user@1000.service)...
+1796682208.588432 omarchy systemd-logind[1066]: The system will suspend now!
+1796682209.328335 omarchy systemd[1]: Starting System Suspend...
+1796682209.343928 omarchy systemd-sleep[107584]: User sessions remain unfrozen on explicit request ($SYSTEMD_SLEEP_FREEZE_USER_SESSIONS=0).
+1796682209.343933 omarchy systemd-sleep[107584]: This is not recommended, and might result in unexpected behavior, particularly
+1796682209.343935 omarchy systemd-sleep[107584]: in suspend-then-hibernate operations or setups with encrypted home directories.
+1796682209.348854 omarchy systemd-sleep[107584]: Performing sleep operation 'suspend'...
+1796682449.354859 omarchy systemd-sleep[107584]: System returned from sleep operation 'suspend'.
+1796682449.418036 omarchy systemd[1]: systemd-suspend.service: Deactivated successfully.
+1796682449.418299 omarchy systemd[1]: Finished System Suspend.
+1796682449.418889 omarchy systemd-logind[1066]: Operation 'suspend' finished.

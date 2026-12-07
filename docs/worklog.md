@@ -288,3 +288,35 @@ Running log of what was run on the machine and what it showed. Times are local.
   - headless Textual run of every tab;
   - fixed: `pw-record -` writes a Sun .au header with big-endian samples (`--raw` is needed); the spectrogram scale
     is anchored to the noise floor.
+
+## 2026-12-07 17:05-17:28 Sleep test: the AOP hears in s2idle, not in deep; a detection does not wake the Mac
+- Setup (`harness/aop-sleep/run.sh`, data in `data/aop-sleep/<stamp>/`):
+  - cups near the left grille (owner);
+  - the Pi plays Piper clips through the JLab headphones during a 240 s sleep (p2 p3 p2 p4 p2, from 60 s, 22 s
+    apart);
+  - PMU-RTC alarm (rtc1) to end the sleep; the Pi streams the Mac's kmsg (pi-watch); the resume hook is armed.
+- Calibration awake first, same placement: p2 fires 3/3 (1.06, 1.04, 0.97), p3 and p4 1/3 each.
+  - Louder clips (tanh compression, about +6 dB RMS) fire 0/8 against 3/8 plain: they score lower (0.69 vs 1.04,
+    no clipping at the mic).
+  - The headphones have no Bluetooth volume to raise; the Pi sink is already at 1.00.
+- **deep** (20261207-171829):
+  - suspend 17:18:30.7 to 17:22:32.5, woken by the RTC alarm (pm_wakeup_irq 146 = pmic rtc);
+  - **no reports at all**, during the sleep or after it, and no AOP syslog lines;
+  - afterwards `runn` and p2 fires 2/2 (0.92, 1.16): detection works again on resume without re-arming.
+  - In the log: macaudio "Speaker volumes locked: System suspend", apple-mca registers saved, sleep controller
+    "boot object resumes 0 -> 1".
+- **s2idle** (20261207-172327):
+  - suspend 17:23:29 to 17:27:29, woken by the RTC alarm;
+  - **4 of 5 plays detected while suspended** (scores 1.03, 1.01, 1.25, 1.24). The detection gaps on the AOP's
+    clock (22.2, 22.2, 44.9 s) match the play gaps (22.5, 22.0, 22.5+22.4: p4 missed);
+  - the 8 reports (4 detections + 4 closing) reached Linux only at resume (+180.8 s after the first play):
+    queued, not lost, and no wake.
+- So:
+  - the device suspend does not stop the AOP's trigger (s2idle hears);
+  - deep's SoC sleep entry does stop it (or loses its input);
+  - a report is not a wake source.
+- Next:
+  - In aop.ko, make a voice-trigger report a wakeup event in s2idle (enable_irq_wake on the AOP mailbox IRQ,
+    pm_wakeup_event on report 0xc5). The s2idle-wake module notes the AOP mailbox already wakes the SoC a few times
+    a second in s2idle.
+  - Then find what deep does to the AOP (the PMGR/sleep-controller path, cf. DeepIdle).

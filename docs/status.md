@@ -28,11 +28,14 @@ scope). Detail: `aop-research.md`, `custom-wake-word.md`, `worklog.md`; live pag
     misses ("Hey Ora", "Hey Rory");
   - owner: "pretty good";
   - self-test through the speakers: 2/6, with 0/6 near misses.
-* Overall about 75%, a hand-set guess.
+* Overall about 78%, a hand-set guess.
 
 ## Next
-* **Sleep:** does the armed trigger survive s2idle and S2R, and does a detection wake the Mac? Then its power cost,
-  against Aurora-DeepIdle.
+* **Sleep (tested 2026-12-07):**
+  - s2idle: the AOP keeps listening (4 of 5 detected while suspended), but its reports only reach Linux at resume.
+    Next: make a report a wake source in `aop.ko`.
+  - deep (lid close): the AOP hears nothing. Next: find out why.
+  - Then the power cost, against Aurora-DeepIdle.
 * **Better recall for the owner:** more takes in the styles that miss (quick, casual): `aopww record hey-aurora`, then
   `aopww build hey-aurora --install`.
 * **Optional:** a second pass on the main CPU over the buffered audio, to cut the near-miss false alarms.

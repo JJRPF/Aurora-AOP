@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "updated": "2026-12-07T08:00:00-05:00",
-  "overall": 75,
+  "updated": "2026-12-07T17:35:00-05:00",
+  "overall": 78,
   "overall_note": "Rough guess set by hand. The AOP runs our own \"Hey Aurora\" model under Linux, armed at boot, and a tool (`aopww`) makes a model for any phrase. Left: sleep (does the armed trigger survive s2idle/S2R and wake the Mac), its power cost, and an optional second pass on the main CPU.",
   "machine": "14-inch MacBook Pro, M2 Pro (`T6020`, `apple,j414s`), Aurora Silicon Linux (not Asahi), kernel 7.3.0-port+",
   "goal": "A Siri-style wake-word listener on the M2 Pro's Always-On Processor, under Aurora Silicon Linux (not Asahi): the AOP listens while the main processor sleeps, and a detection is an event any assistant can hook into. Target: Omarchy's native voice mode.",
@@ -117,13 +117,18 @@
       "trail": "Power",
       "name": "Low power",
       "short": "Listening without the main processor",
-      "state": "todo",
-      "pct": 0,
-      "summary": "The point of the AOP path. Measure the cost of an armed `lpai` path awake and in s2idle, against the Aurora-DeepIdle numbers, and check it survives suspend.",
-      "done": [],
+      "state": "partial",
+      "pct": 30,
+      "summary": "Sleep test 2026-12-07 (the Pi plays \"Hey Aurora\" through headphones at the mic during a 4-minute sleep). s2idle: the AOP keeps listening and detected 4 of 5 plays, but its reports reach Linux only when the alarm wakes the Mac: a detection does not wake it yet. deep (what a lid close uses): the AOP heard nothing. Both resume with the trigger still armed.",
+      "done": [
+        "s2idle: 4/5 detected while suspended (scores 1.01-1.25), reports queued until resume",
+        "deep: 0/5, nothing queued; detection works again after resume without re-arming",
+        "Harness: harness/aop-sleep (Pi playback, RTC alarm, kmsg stream on the Pi)"
+      ],
       "next": [
-        "Does the armed trigger survive s2idle and S2R, and does a detection wake the Mac?",
-        "Measure awake and lid-closed drain with the trigger armed, against Aurora-DeepIdle"
+        "Make a voice-trigger report a wake source in s2idle (aop.ko: wake IRQ + wakeup event)",
+        "Find what deep's SoC sleep does to the AOP",
+        "Measure the power cost of the armed trigger"
       ],
       "gate": "The armed path costs little and works across suspend."
     }
@@ -167,9 +172,9 @@
     },
     {
       "name": "Suspend behaviour",
-      "state": "open",
-      "known": "Untested with the trigger armed.",
-      "next": "Phase 6"
+      "state": "partial",
+      "known": "s2idle: the AOP hears and queues reports, no wake yet. deep: the AOP hears nothing.",
+      "next": "Wake on report (s2idle); deep"
     }
   ],
   "images": [
@@ -223,7 +228,7 @@
     },
     {
       "step": "All of this while the Mac sleeps",
-      "linux": "Untested (phase 6)"
+      "linux": "Partly: in s2idle the AOP detects (4/5) but does not wake Linux yet; in deep it does not hear"
     }
   ],
   "awake": [
@@ -300,7 +305,7 @@
     "The repo is SHA-1; GitHub does not take SHA-256."
   ],
   "unknowns": [
-    "Whether the armed trigger keeps running in s2idle and S2R, and whether a detection wakes the Mac.",
+    "Why deep sleep stops the AOP from hearing, and how to wake Linux on a detection.",
     "The power cost of the armed trigger.",
     "Whether a second pass on the main CPU is worth its cost."
   ],

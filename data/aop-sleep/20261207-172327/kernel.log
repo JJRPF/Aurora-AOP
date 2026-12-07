@@ -1,0 +1,124 @@
+1796682208.629418 omarchy kernel: brcmfmac: brcmf_cfg80211_update_country: country US already set in firmware (US rev 0)
+1796682209.264437 omarchy kernel: apple_sep 396400000.sep: sbio: registering sensor at bring-up stage 2
+1796682209.264834 omarchy kernel: apple_sep 396400000.sep: sbio: identity count 1 before CLEAR_STATE for sensor re-registration
+1796682209.264971 omarchy kernel: apple_sep 396400000.sep: sbio: identity count 1 after CLEAR_STATE for sensor re-registration
+1796682209.271427 omarchy kernel: apple_sep 396400000.sep: sbio: identity count 1 after sensor serial registration
+1796682209.349559 omarchy kernel: PM: suspend entry (s2idle)
+1796682209.366447 omarchy kernel: Filesystems sync: 0.017 seconds
+1796682209.366522 omarchy kernel: snd-soc-macaudio sound: Speaker volumes locked: System suspend
+1796682209.372438 omarchy kernel: apple_sep 396400000.sep: Touch ID: ending the capture in progress before sleep
+1796682209.381605 omarchy kernel: apple_sep 396400000.sep: sensor: bring-up stopped before the sensor's completion: the system is going to sleep or the driver is going away
+1796682449.345679 omarchy kernel: Freezing user space processes
+1796682449.348130 omarchy kernel: Freezing user space processes completed (elapsed 0.004 seconds)
+1796682449.348995 omarchy kernel: OOM killer disabled.
+1796682449.349017 omarchy kernel: Freezing remaining freezable tasks
+1796682449.349033 omarchy kernel: Freezing remaining freezable tasks completed (elapsed 0.002 seconds)
+1796682449.349051 omarchy kernel: printk: Suspending console(s) (use no_console_suspend to debug)
+1796682449.349061 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: BrightnessLCD.cpp:803: [AFK]nitsToDBV: iDAC out of range
+1796682449.350110 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10490: set_run_mode_safe: deferring: 4 -> 1
+1796682449.351589 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10395: virtual IOMFBStatus IOMFB::UPPipeDCP_H13P::ready_for_run_mode_change(IOMFB::AppleRegisterStream *): initiating deferred run mod
+1796682449.352617 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:150: IOMFBStatus IOMFB::UPTSQManager::power_down_M3(IOMFB::AppleRegisterStream *, UPTSQManager::ModeChangeWaiter *): request mode ch
+1796682449.352971 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:162: IOMFBStatus IOMFB::UPTSQManager::power_down_M3(IOMFB::AppleRegisterStream *, UPTSQManager::ModeChangeWaiter *): disabling M3
+1796682449.353775 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 1 -> 0
+1796682449.353962 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ck_PCC2DBlm_v5.cpp:3300: Quiescing callback
+1796682449.354130 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:433: IOMFB: VideoInterfaceIOAV::did_power_off: m_power_ctrl->setPower( 0 )
+1796682449.354445 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:146: IOMFB: IOAVVideoInterface terminated
+1796682449.354640 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: oInterfaceIOAV.cpp:1094: void VideoInterfaceIOAV::unplug_gated(IOAVVideoInterface *): display HPD removed
+1796682449.354813 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1356: set_device_enabled_gated: current state: 1, requested state: 0
+1796682449.354964 omarchy kernel: apple-dcp 389c00000.dcp: dcp_poweroff() done
+1796682449.356216 omarchy kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: cmd.c:7963: NVMe shutdown start seg->lba: 0, seg->size: 0
+1796682449.356736 omarchy kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: cmd.c:7991: seg->lba 0 saveCtx 1 took 398 ms - clog 29074308
+1796682449.356952 omarchy kernel: apple_aop 2a6c00000.aop: aop-voicetrigger report subtype 0xc5 len 156: [06, 08, 70, e7, 07, 00, 00, 00, c0, 5e, 20, 20, 00, 00, 00, 00, 93, da, 15, 00, 00, 00, 00, 00, 14, 00, 00, 00, 53, 39, 36, 20, c0, 5e, 20, 20, c0, c7, 20, 20, 57, 2e, 2a, 3f, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00]
+1796682449.357170 omarchy kernel: apple_aop 2a6c00000.aop: aop-voicetrigger report subtype 0xc5 len 156: [38, ed, b2, ec, 07, 00, 00, 00, a0, eb, 35, 20, 00, 00, 00, 00, 71, 56, 00, 00, 00, 00, 00, 00, 14, 00, 00, 00, 11, 42, 36, 20, a0, eb, 35, 20, 60, 3a, 36, 20, 9c, 43, 84, 3f, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00]
+1796682449.357335 omarchy kernel: apple_aop 2a6c00000.aop: aop-voicetrigger report subtype 0xc5 len 156: [86, 1e, b3, ec, 07, 00, 00, 00, a0, eb, 35, 20, 00, 00, 00, 00, a7, af, 05, 00, 00, 00, 00, 00, 14, 00, 00, 00, 47, 9b, 3b, 20, a0, eb, 35, 20, e0, 4b, 36, 20, 20, 53, 61, 3f, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00]
+1796682449.357518 omarchy kernel: apple_aop 2a6c00000.aop: aop-voicetrigger report subtype 0xc5 len 156: [9e, b6, 05, ee, 07, 00, 00, 00, 80, 56, 3b, 20, 00, 00, 00, 00, 45, 56, 00, 00, 00, 00, 00, 00, 14, 00, 00, 00, c5, ac, 3b, 20, 80, 56, 3b, 20, 40, a5, 3b, 20, ed, cb, 81, 3f, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00]
+1796682449.357655 omarchy kernel: apple_aop 2a6c00000.aop: aop-voicetrigger report subtype 0xc5 len 156: [43, e8, 05, ee, 07, 00, 00, 00, 80, 56, 3b, 20, 00, 00, 00, 00, 3a, b8, 05, 00, 00, 00, 00, 00, 14, 00, 00, 00, ba, 0e, 41, 20, 80, 56, 3b, 20, a0, a9, 3b, 20, b8, 59, 54, 3f, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00]
+1796682449.359305 omarchy kernel: apple_aop 2a6c00000.aop: aop-voicetrigger report subtype 0xc5 len 156: [31, 80, 58, ef, 07, 00, 00, 00, 60, c1, 40, 20, 00, 00, 00, 00, d9, 59, 00, 00, 00, 00, 00, 00, 14, 00, 00, 00, 39, 1b, 41, 20, 60, c1, 40, 20, 80, 14, 41, 20, 5a, 75, 9f, 3f, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00]
+1796682449.359493 omarchy kernel: apple_aop 2a6c00000.aop: aop-voicetrigger report subtype 0xc5 len 156: [c7, e4, 58, ef, 07, 00, 00, 00, 60, c1, 40, 20, 00, 00, 00, 00, fd, 41, 0b, 00, 00, 00, 00, 00, 14, 00, 00, 00, 5d, 03, 4c, 20, 60, c1, 40, 20, 60, 2a, 41, 20, 09, d6, 28, 3f, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00]
+1796682449.359613 omarchy kernel: apple_aop 2a6c00000.aop: aop-voicetrigger report subtype 0xc5 len 156: [f2, 8e, 05, f2, 07, 00, 00, 00, c0, b5, 4b, 20, 00, 00, 00, 00, 1a, 5a, 00, 00, 00, 00, 00, 00, 14, 00, 00, 00, da, 0f, 4c, 20, c0, b5, 4b, 20, e0, 08, 4c, 20, 9d, 97, 9e, 3f, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00]
+1796682449.359731 omarchy kernel: nvme-apple 34bcc0000.nvme: RTKit: Initializing (protocol version 12)
+1796682449.359860 omarchy kernel: apple-dcp 389c00000.dcp: dcp_poweron() starting
+1796682449.359988 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:1356: set_device_enabled_gated: current state: 0, requested state: 1
+1796682449.360103 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 0 -> 1
+1796682449.360206 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ock_Tunables_v1.cpp:651: IOMFB: Writing tunables with target 1
+1796682449.360317 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ck_Config_H13P.cpp:1771: program_frame_size: pixel_clock 804560000, vid0 402280000, 00019247 000000a3
+1796682449.360420 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LED M3 IMem : size 0x7b74
+1796682449.360514 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LED M3 DMem : size 0x102e0
+1796682449.360609 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ock_PCC2DLTM_v4.cpp:324: IOMFBStatus IOMFB::UPBlock_PCC2DLTM_v4::set_mcpu_power(IOMFB::AppleRegisterStream *, bool) Loading M3 Hal
+1796682449.360701 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LTM M3 IMem : size 0x7308
+1796682449.360791 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load LTM M3 DMem : size 0xd190
+1796682449.360870 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ck_PCC2DBlm_v5.cpp:4938: [set_lts_buffer] buffer 0x10001cf8000 Add_lo = 0x1cf8000, Add_hi = 0x100, size 0x2500 stride 0x100
+1796682449.360947 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10468: set_run_mode_safe: no need to defer: 1 -> 2
+1796682449.361016 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:237: bool VideoInterfaceIOAV::open_ioav_gated(): IOAVVideoInterface open failed
+1796682449.361091 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:296: IOMFB: VideoInterfaceIOAV::power_on: m_power_ctrl->setPower( 1 )
+1796682449.361164 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: AppleDCPDPTX.cpp:355: [AFK]powering nub 0x854050
+1796682449.361237 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: AppleDCPDPTX.cpp:355: [AFK]powering nub 0x8541d0
+1796682449.361311 omarchy kernel: apple-dcp 389c00000.dcp: dcp_set_power_state_req returned, 9973 ms remaining
+1796682449.361382 omarchy kernel: apple-dcp 389c00000.dcp: set_digital_out_mode(color:1 timing:2) "3024x1964": 120 804560 3024 3032 3064 3104 1964 2066 2074 2160 0x48 0x5
+1796682449.361454 omarchy kernel: apple-dcp 389c00000.dcp: set_digital_out_mode() color mode depth:8 format:0 colorimetry:16 eotf:0 range:0 vrr:1
+1796682449.361524 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: FramebufferDCP.cpp:5931: IOMFBParameter_adaptive_sync Req minRR = 0x180000, mediaTargetRate = 0x0, Fractional Rate = 0
+1796682449.361595 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:7462: set_digital_out_mode: Modeset requested for colorID: 1, timingID: 2
+1796682449.361663 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:18011: Dual pipe disabled offset 0
+1796682449.361739 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: nifiedPipeline.cpp:7465: set_digital_out_mode returned 8000000a
+1796682449.361808 omarchy kernel: apple-dcp 389c00000.dcp: set_digital_out_mode finished:8499
+1796682449.361881 omarchy kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: apcie.c:1110: power up done[0]: PMU=Ocarina, PWR=1
+1796682449.362155 omarchy kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: apcie.c:1110: power up done[1]: PMU=Undefined, PWR=0
+1796682449.362235 omarchy kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: apcie.c:423: APCIe 1 is configured as unused.
+1796682449.362307 omarchy kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+1796682449.362396 omarchy kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+1796682449.362479 omarchy kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+1796682449.362568 omarchy kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: pre_nand_eng.c:6158: enabled 1p0v 1, enabled prog-no-exec 1
+1796682449.362653 omarchy kernel: nvme-apple 34bcc0000.nvme: RTKit: syslog message: cmd.c:6438:  boot mode normal
+1796682449.362752 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: ileCDIDPDisplay.cpp:119: [AFK]SAC enable: DP=1 CDI=1
+1796682449.362835 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: DCPDP13Service.cpp:60: [AFK]version: 14
+1796682449.362923 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: DCPDPService.cpp:76: [AFK]version: 14
+1796682449.362992 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:135: IOMFB: IOAVVideoInterface published
+1796682449.363063 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: eoInterfaceIOAV.cpp:714: IOMFBStatus VideoInterfaceIOAV::plug_gated(IOAVVideoInterface *, bool): display HPD asserted
+1796682449.363148 omarchy kernel: apple-dcp 389c00000.dcp: dcp_hotplug() connected:1 valid_mode:1 nr_modes:12
+1796682449.363224 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load BLM M3 IMem : size 0x764c
+1796682449.363305 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load BLM M3 DMem : size 0xaf6c
+1796682449.363385 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: FBPropertyManager.h:189: value_t<P> IOMFB::PropMgr::getVal(IOMFB::RuntimeProperty) [P = IOMFB::RuntimePropertyType::boolean]: WARNING - type mismatch on
+1796682449.363468 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10490: set_run_mode_safe: deferring: 2 -> 4
+1796682449.363549 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:10395: virtual IOMFBStatus IOMFB::UPPipeDCP_H13P::ready_for_run_mode_change(IOMFB::AppleRegisterStream *): initiating deferred run mod
+1796682449.363619 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load APT M3 IMem : size 0x7b40
+1796682449.363711 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: M3Hal_v1.cpp:197: IOMFB: load APT M3 DMem : size 0x6fd4
+1796682449.363793 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: CAHandler.cpp:188: IOMFB load_ca_data: Unrecognized data version 0 (expected 1 or 2)
+1796682449.363859 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:14085: IOMFB Int RTBandwidth: program_M3_rt_config: Using Dashboard 28e3d1208
+1796682449.363924 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:133: IOMFB: clearing M3 reset
+1796682449.363996 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQ_Hal_v1.cpp:349: IOMFB: timebase_offset = 4
+1796682449.364061 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: UPTSQManager.cpp:105: IOMFB: switch to normal mode succeeded
+1796682449.364128 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: MMailboxHandler.cpp:214: pcc firmware: MailBox Printf is enabled in BLM Pipe Line Init
+1796682449.364196 omarchy kernel: apple-dcp 389c00000.dcp: RTKit: syslog message: PPipeDCP_H13P.cpp:17179: handle_stage1_enable blm_en 1 ltm_en 0
+1796682449.364270 omarchy kernel: OOM killer enabled.
+1796682449.364285 omarchy kernel: Restarting tasks: Starting
+1796682449.364291 omarchy kernel: Restarting tasks: Done
+1796682449.364299 omarchy kernel: efivarfs: resyncing variable state
+1796682449.364305 omarchy kernel: efivarfs: finished resyncing variable state
+1796682449.364310 omarchy kernel: random: crng reseeded on system resumption
+1796682449.364322 omarchy kernel: PM: suspend exit
+1796682449.370442 omarchy kernel: apple-dcp 389c00000.dcp: using firmware-derived EDID metadata for connection 0
+1796682449.503790 omarchy kernel: snd-soc-macaudio sound: Speaker volumes unlocked
+1796682449.648433 omarchy kernel: apple_sep 396400000.sep: sbio: registering sensor at bring-up stage 2
+1796682449.648905 omarchy kernel: apple_sep 396400000.sep: sbio: identity count 1 before CLEAR_STATE for sensor re-registration
+1796682449.649136 omarchy kernel: apple_sep 396400000.sep: sbio: identity count 1 after CLEAR_STATE for sensor re-registration
+1796682449.649378 omarchy kernel: apple_sep 396400000.sep: sbio: identity count 1 after sensor serial registration
+1796682449.703445 omarchy kernel: apple_aop 2a6c00000.aop: aop-voicetrigger call subtype 0xa [00000000, 00000001] -> retcode 0x0 reply 4: [6e, 6e, 75, 72]
+1796682449.760480 omarchy kernel: apple_sep 396400000.sep: scrd: unlock preflight: policy device-owner-biometry, user 1000, request 0x55, parameters 1, status 0, satisfied false, requirement Some((3, 1, 1)), generation 3
+1796682449.761055 omarchy kernel: apple_sep 396400000.sep: scrd: unlock preflight: requirement carries acm-mechanism-bit0
+1796682449.761244 omarchy kernel: apple_sep 396400000.sep: verify: match operation opened (OPERATION_DEVICE_LIST, 1 device(s))
+1796682449.761409 omarchy kernel: apple_sep 396400000.sep: verify: match mode 0x88, user 1000, credential length 16, image init length 0xa7, match context generation 3
+1796682450.133434 omarchy kernel: brcmfmac: brcmf_cfg80211_update_country: country US already set in firmware (US rev 0)
+1796682451.948443 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:3a:47:87:d8:13:45:08:00 SRC=192.168.1.185 DST=192.168.1.64 LEN=563 TOS=0x00 PREC=0x00 TTL=64 ID=36429 DF PROTO=UDP SPT=44114 DPT=46091 LEN=543 
+1796682451.948588 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:3a:47:87:d8:13:45:08:00 SRC=192.168.1.185 DST=192.168.1.64 LEN=515 TOS=0x00 PREC=0x00 TTL=64 ID=36426 DF PROTO=UDP SPT=53757 DPT=46091 LEN=495 
+1796682451.951433 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:3a:47:87:d8:13:45:08:00 SRC=192.168.1.185 DST=192.168.1.64 LEN=524 TOS=0x00 PREC=0x00 TTL=64 ID=36427 DF PROTO=UDP SPT=53757 DPT=46091 LEN=504 
+1796682451.951466 omarchy kernel: [UFW BLOCK] IN=wlan0 OUT= MAC=6c:7e:67:bf:c7:03:3a:47:87:d8:13:45:08:00 SRC=192.168.1.185 DST=192.168.1.64 LEN=561 TOS=0x00 PREC=0x00 TTL=64 ID=36428 DF PROTO=UDP SPT=53757 DPT=46091 LEN=541 
+1796682452.377423 omarchy kernel: apple_aop 2a6c00000.aop: aop-voicetrigger call subtype 0xa [00000000, 00000001] -> retcode 0x0 reply 4: [6e, 6e, 75, 72]
+1796682453.849438 omarchy kernel: apple_sep 396400000.sep: verify: enclave matched identity 25 33 9c 71 92 70 49 7f 9e a5 ae c5 0f 7e e5 fe (host index present)
+1796682453.850423 omarchy kernel: apple_sep 396400000.sep: verify: match operation ended (MATCH_CANCEL)
+1796682453.850585 omarchy kernel: apple_sep 396400000.sep: scrd: unlock policy after the match: satisfied true, generation 3
+1796682453.850655 omarchy kernel: apple_sep 396400000.sep: verify: the match is reported before the post-result state is persisted
+1796682454.034616 omarchy kernel: apple_sep 396400000.sep: sbio: the enclave has a background operation result ready
+1796682454.059444 omarchy kernel: apple_sep 396400000.sep: verify: lockout record saved after the result (SAVE_LOCKOUT)
+1796682454.059894 omarchy kernel: apple_sep 396400000.sep: sbio: background result (after a match result): TemplatesUpdated
+1796682454.490449 omarchy kernel: apple_sep 396400000.sep: sbio: template update persisted (user, then master)
+1796682454.515455 omarchy kernel: apple_sep 396400000.sep: verify: post-result steps done 664 ms after the touch was finished
