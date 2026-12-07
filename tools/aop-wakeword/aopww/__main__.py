@@ -161,6 +161,11 @@ def cmd_build(a):
     if a.background:
         args = [x for x in sys.argv[1:] if x != "--background"]
         slug = common.slug(a.phrase)
+        running = subprocess.run(["systemctl", "--user", "list-units", "--plain", "--no-legend", "--state=active",
+                                  f"aopww-build-{slug}-*"], capture_output=True, text=True).stdout.split()
+        if running:
+            return {"started": False, "name": slug, "error": f"a build of {slug} is already running: {running[0]}",
+                    "poll": f"aopww status {slug} --json"}
         os.makedirs(common.HOME, exist_ok=True)
         logf = os.path.join(common.HOME, f"build-{slug}.log")
         cmd = ["systemd-run", "--user", "--unit", f"aopww-build-{slug}-{int(time.time())}", "--collect",

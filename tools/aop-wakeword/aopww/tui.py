@@ -577,14 +577,20 @@ class AopwwTui(App):
 
     def action_build(self):
         s = self._target()
-        if s:
-            self.start_build(s)
+        if not s:
+            return
+        def got(answer):
+            if answer and answer.lower().startswith("y"):
+                self.start_build(s)
+        self.push_screen(Ask(f"Build / retrain {s} in the background (about 35 min, all cores)? Type y and Enter",
+                             ""), got)
 
     @work(thread=True)
     def start_build(self, what):
         self.call_from_thread(self.log_line, f"build {what}...")
         res, _ = run_cli("build", what, "--background")
-        self.call_from_thread(self.log_line, f"build: {res}")
+        msg = "started, see the Builds tab" if res.get("started") else res.get("error", res)
+        self.call_from_thread(self.log_line, f"build {what}: {msg}")
 
     @work(thread=True)
     def action_install(self):
