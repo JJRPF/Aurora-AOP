@@ -165,3 +165,15 @@ Running log of what was run on the machine and what it showed. Times are local.
   (~0x48xx for a new detection), u32 0x14 @24, u32 x3 sample positions @28, f32 score-like @40. Each detection's
   closing report (same st, larger @16) is sent only when the next detection happens.
 - aop-vt-listen: fires on new detections only (@16 < 2 s, new st, 3 s quiet window). 3 plays -> 3 "Heard", ~1 s each.
+
+## 2026-12-06 18:25-19:05 Chunk 3 tooling; an OOM took the owner's desktop session
+- Owner OK'd tools (18:20). Arch Linux ARM has no Ghidra package: Ghidra 11.0.3 (official zip, sha256 2462a2d0...,
+  JDK 17) in ~/Work/tools with its decompiler built natively for aarch64 (`make ARCH_TYPE= decomp_opt sleigh_opt`).
+  Venv harness/custom-ww/.venv (torch 2.15 CPU, piper-tts). Piper voices in ~/Work/tools/piper-voices (8 models,
+  1000+ speakers). Owner confirmed RE is allowed: Aurora's policy permits decompiling public macOS releases; output
+  stays local, shipped code is clean-room.
+- Mistake: Ghidra analysis (8 GB heap) ran beside four Piper generators. At 18:38:57 the kernel OOM killer stopped
+  Ghidra and processes in the owner's Hyprland session, systemd-oomd killed grove-mobile-bridge; the session ended
+  (greeter only), aop-vt-listen stopped with it. 798 of 10000 clips were made (kept).
+- Rerun one job at a time in `systemd-run --user --scope -p MemoryMax=...` (Ghidra 6 GB heap, 9 GB cap).
+- Piper's voice models return no phoneme alignments; keyword states will come from VAD + uniform split, then realignment.
