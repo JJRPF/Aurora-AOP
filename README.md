@@ -11,11 +11,13 @@ The full write-up is [docs/aop-research.md](docs/aop-research.md) and
 
 ## Findings
 
-* **The AOP stack already runs on Aurora**, with a low-power mic capture (`lpai`, hw:0,1) that Linux can read today (T1).
-* **The firmware's voice trigger is an EPIC service of its own**, `aop-voicetrigger` on endpoint 0x28 (T2); Linux binds
-  nothing to it yet. Driving it (its messages, a model) is the open research.
-* **A stand-in listener works on the main CPU** (T3, `harness/aop-wake/`): openWakeWord `hey_jarvis` on `lpai`; a detection
-  shows a "Heard" notification and runs `omarchy-hook wake-word` (scripts in `~/.config/omarchy/hooks/wake-word.d/`).
+* **The AOP runs our own wake word under Linux.** "Hey Aurora" is armed at boot; a detection shows "Heard" and runs
+  `omarchy-hook wake-word` (scripts in `~/.config/omarchy/hooks/wake-word.d/`). The main CPU does nothing until then.
+* **Any phrase:** `aopww build "<phrase>" --install` ([tools/aop-wakeword](tools/aop-wakeword/README.md)) makes and
+  installs a model; `aopww record` adds the owner's voice.
+* **How:** the firmware's voice trigger is the EPIC service `aop-voicetrigger` (endpoint 0x28). Linux configures it
+  with a model, starts it, and powers the `'lai '` input, as macOS does ([protocol](docs/voicetrigger-protocol.md)).
+  The engine takes any CBLOB model ([format](docs/custom-wake-word.md)).
 * Live status: https://jjrpf.com/AOP/
 
 ## Layout
@@ -27,7 +29,7 @@ The full write-up is [docs/aop-research.md](docs/aop-research.md) and
 | `harness/<experiment>/` | Scripts that produced the data, same names as `data/` |
 | `patches/` | Kernel patches (`git format-patch` output) |
 | `dts/` | Device tree changes |
-| `tools/` | Helpers and agent prompts |
+| `tools/aop-wakeword/` | `aopww`, the wake-word tool, and the scripts and services it installs |
 
 ## Workflow
 

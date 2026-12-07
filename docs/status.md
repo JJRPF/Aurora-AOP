@@ -1,30 +1,44 @@
-# Where the work stands (2026-12-05)
+# Where the work stands (2026-12-07)
 
 Goal: a Siri-style wake-word listener on the M2 Pro's Always-On Processor (AOP) under Aurora Silicon Linux (not Asahi),
 whose detections any assistant can hook into (target: Omarchy's native voice mode; assistants themselves are out of
-scope). Detail: `aop-research.md`, `worklog.md`,
-live page https://jjrpf.com/AOP/ (data: `aop-status.json`).
+scope). Detail: `aop-research.md`, `custom-wake-word.md`, `worklog.md`; live page https://jjrpf.com/AOP/ (data:
+`aop-status.json`).
 
 ## The short version
-* **The AOP stack is already running on this machine.** `aop`, `snd_soc_aop` and the sensor drivers are loaded; ALSA card 0
-  has a high-quality (`hpai`) and a low-power (`lpai`) capture PCM.
-* **The firmware has a voice-trigger controller** (`AppleAOPVoiceTriggerController v240.2`, boot log). Linux does not talk to it.
-  The driver sends `lpai` a config with `voice_trigger_channel: 1`; what that does is unknown.
-* **The low-power mic works from Linux (T1, 2026-12-05).** `hw:0,1` opens beside PipeWire's `hpai`: S16_LE, 3 ch, 16 kHz only,
-  real audio at about -75 dBFS in a quiet room, the same input as `hpai`. Channel 1 has a +224 offset. Speech not yet tested.
-* **The firmware announces an `aop-voicetrigger` service** (T2, endpoint 0x28, channel 0x1000000e), plus `wakehint` (0x25),
-  `cma` (0x2c) and `SPUApp` (0x20). The live driver binds none of the four.
-* **A stand-in listener works on the main CPU (T3).** `aop-wake` (user service) reads `lpai`, runs openWakeWord
-  `hey_jarvis` (about 5% of one core); a detection shows "Heard" and runs `omarchy-hook wake-word` (any assistant hooks in
-  with a script in `~/.config/omarchy/hooks/wake-word.d/`). Spoken test pending.
-* Overall about 25%, a hand-set guess.
+* **The AOP runs our own wake word under Linux.** "Hey Aurora" (run 4, threshold 0.90) is armed at every boot by
+  `aop-vt-arm.service`. A detection shows "Heard" and runs `omarchy-hook wake-word <score> <phrase>`. The main CPU does
+  nothing until the AOP reports.
+* **How the trigger is driven** (patches 0003-0005 to `aop.ko`):
+  - configure: EPIC COMMAND 0x22, with the model in a 0xa000 DMA buffer;
+  - start: 0x23;
+  - `'lai '` to `runn` on the audio service;
+  - reset: 0x24, which swaps models live.
+  - Traced from macOS 13.5 (run 135-vt3); details in `voicetrigger-protocol.md`.
+* **The engine takes any model in its CBLOB format**, with no signature check. The format and what the engine computes
+  are decoded, and a clean-room offline copy matches the chip's scores (`custom-wake-word.md`).
+* **`aopww` (tools/aop-wakeword) makes a wake word from any phrase** and installs it:
+  - it finds the near misses by sound, synthesises takes, records the owner's voice, trains, and tests with the
+    offline decoder;
+  - it prints JSON for agents.
+* **Hey Aurora results:**
+  - run 4 (owner's voice in training): recall 0.81 on the test stream at 28 false alarms per hour, all of them near
+    misses ("Hey Ora", "Hey Rory");
+  - owner: "pretty good";
+  - self-test through the speakers: 2/6, with 0/6 near misses.
+* Overall about 75%, a hand-set guess.
 
 ## Next
-* Plan: `plan.md`. 1c: the AOP detected "Hey Siri" 12 times in the macOS trace (135-vt3). 2a (replay from Linux) crashed the AOP on the first request: the trace showed fragments of the messages, not whole ones; rolled back. Next: re-trace with whole raw ring entries, then retry 2a.
-* T1 again with speech (3 runs; needs the owner) for speech level and what channel 1 is.
-* Owner: say "Hey Jarvis" to test aop-wake (scores in `journalctl --user -u aop-wake`).
-* The default boot image keeps the T2 `aop.ko` (4 extra boot log lines); rollback in `harness/aop-services/README.md`.
+* **"Hey Omarchy" built end to end with `aopww`**, as the any-phrase test: results to come in `worklog.md`.
+* **Sleep:** does the armed trigger survive s2idle and S2R, and does a detection wake the Mac? Then its power cost,
+  against Aurora-DeepIdle.
+* **Better recall for the owner:** more takes in the styles that miss (quick, casual): `aopww record hey-aurora`, then
+  `aopww build hey-aurora --install`.
+* **Optional:** a second pass on the main CPU over the buffered audio, to cut the near-miss false alarms.
+* **Driver:** a proper interface in `aop.ko` instead of debugfs.
 
-**2026-12-06 17:45:** 2a v3 works: Linux arms the AOP's Hey Siri first pass (configure = EPIC COMMAND 0x22 with the en-US rtblob padded to 0xa000, start 0x23, state `runn`), armed at boot by aop-vt-arm.service; lpai held running (aop-vt-mic); triggers -> aop-vt-listen -> "Heard" + `omarchy-hook wake-word`. Waiting on the owner's voice test.
-**2026-12-06 17:40:** proof boot OK: armed automatically at boot (runn). Ready for the owner's voice test.
-**2026-12-06 18:16:** v4 works: the AOP detects "Hey Siri" under Linux ('lai ' set to runn after arming); aop-vt-listen -> "Heard" once per phrase. Ready for the owner's voice test.
+## Where things are
+* The tool and the scripts on the machine: `tools/aop-wakeword/` (README there).
+* Research scripts and the runs behind them: `harness/custom-ww/` (engine, packer, trainer, decompilation script).
+* Apple's model and the decompiler output stay local (`~/Work`) and are never committed. Neither are the owner's
+  recordings.

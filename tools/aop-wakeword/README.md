@@ -1,0 +1,100 @@
+# aopww: any wake word on the AOP
+
+Makes a wake word for the Always-On Processor of the 14" MacBook Pro M2 Pro (J414s) under Aurora Linux, and runs it
+there the way macOS runs "Hey Siri". The AOP listens, a detection shows **Heard** and runs `omarchy-hook wake-word`,
+and the main processor does nothing until then.
+
+You give it a phrase. It then:
+1. finds the near misses the phrase must ignore, by sound;
+2. synthesises thousands of takes in many voices;
+3. records your own voice if you like;
+4. trains a model in the format the AOP's engine takes;
+5. tests that model with a clean-room copy of the AOP's decoder;
+6. installs it on the AOP, live and as the boot default.
+
+How the engine and its model format work is in [docs/custom-wake-word.md](../../docs/custom-wake-word.md).
+
+## Quick start
+
+```bash
+tools/aop-wakeword/setup.sh --system     # Python env + Piper voices (~500 MB), AOP scripts and services (sudo)
+aopww build "Hey Aurora" --install       # about 1.5 h on the M2 Pro: synth 15 min, train 1 h+
+aopww record hey-aurora                  # optional, recommended: you say it ~20 times (3-4 minutes)
+aopww build hey-aurora --install         # train again with your takes, put the new model on the AOP
+```
+
+Then say the phrase after a short pause. Detection works best with a beat of quiet before it, as with "Hey Siri".
+
+## Commands
+
+Every command prints its result on stdout and exits non-zero on failure. With `--json` the result is JSON; progress
+goes to stderr.
+
+| Command | What it does |
+|---|---|
+| `setup [--system] [--voices-from DIR]` | Python environment (uv) and the eight Piper voices; `--system` installs `aop-vt-arm` (boot, root), `aop-vt-listen` and `aop-wake-action` (your session) |
+| `new "PHRASE" [--confusable "..."]` | Starts a wake word. The near misses are found automatically: every word of the system word list is turned into phonemes, and the closest ones stand in for the phrase's own words ("Hey Laura", "Hey Nora", "Hey Flora" for "Hey Aurora") |
+| `synth NAME [--pos 6000 --neg 6000]` | Generates synthetic speech: the phrase in eight voices (hundreds of speakers) at several speeds. Negatives are 45% near misses, 15% other assistants' wake words, 20% random words and 20% ordinary sentences |
+| `record NAME [--takes 30]` | A prompted session in a terminal. It records 6 s of your room, then about two thirds wake word (said normally, quietly, quickly, slowly, turned away, from 2 m, casually) and one third near misses. Each take is checked, and bad ones (silent, clipped, cut off) are asked again at the end. Run from an agent, it opens a terminal on the desktop and waits for the session to finish |
+| `train NAME [--steps 40000]` | Trains on everything (your takes count 30x), tests on held-out audio, and picks the threshold |
+| `build "PHRASE"\|NAME [--install] [--background]` | `new` + `synth` (to 6000/6000) + `train` (+ `install`). `--background` runs it detached under a memory cap; poll `status NAME` |
+| `install NAME [--live-only]` / `install --siri` | Puts the model on the AOP now and makes it the boot default. `--live-only` keeps the boot default; `--siri` goes back to Apple's model |
+| `use NAME [--run N] [--threshold T] [--model FILE]` | Chooses a run, changes the threshold without retraining, or imports a model file |
+| `status [NAME]` | Without a name: the armed wake word, the AOP's state, the services, recent detections. With a name: where its build stands |
+| `report NAME [--full]` | A run's test results: recall and false alarms around the chosen threshold, and your held-out takes |
+| `listen [--seconds 20]` | Waits, then lists the AOP's detections |
+| `selftest [NAME] [-n 8]` | Plays unseen synthetic takes and near misses through the speakers (out loud; the volume is raised only for the test) and counts detections. A rough check: the laptop's speakers into its own mic is harder than a person |
+| `list` | The wake words made so far |
+
+## Reading the results
+
+`train` tests on held-out takes placed among held-out near misses and speech, in one continuous recording. It decodes
+that recording exactly as the AOP does, then picks the lowest threshold with at most `--max-fa-per-hour` (default 30)
+false alarms.
+
+That test is deliberately hard: most of its "other speech" is near misses. False alarms in ordinary use are far
+rarer. "Hey Aurora" (run 4) at threshold 0.90 has these results:
+- **Test stream:** recall 0.81 and 28 false alarms per hour, all from near misses ("Hey Ora", "Hey Rory", "Hey
+  Laurel").
+- **In use:** the owner reports "pretty good". During the voice session none of the 10 other phrases fired.
+
+`verdict` in the result sums it up:
+- **good:** recall 0.75 or more;
+- **usable:** 0.5 or more;
+- **weak:** add clips, your voice, or steps.
+
+Your own held-out takes (every 4th) are scored separately: `owner_recall`.
+
+## For agents
+
+- **Follow progress.** Drive it with `--json` and read stdout. `build --background` returns at once; poll
+  `aopww status NAME --json` for `state.phase` and `state.progress` (0..1). A crashed build shows as
+  `stopped while ...`.
+- **Recording.** `record` needs the owner at the machine. From an agent it opens a terminal on their desktop
+  (Hyprland) and blocks until they finish, up to `--timeout`. It then returns the usable takes, the problems, and how
+  the armed model did on each take if it was this phrase's. If no desktop is reachable, it returns
+  `ask_the_owner_to_run` with the command instead.
+- **Root.** `install` needs root. It uses `sudo -n`; when that would ask for a password, it returns
+  `ask_the_owner_to_run`.
+- **Two scratch areas.** Each wake word lives in `$AOPWW_HOME/projects/<name>/` (default `~/.local/share/aopww`).
+  Set `AOPWW_HOME` to a scratch directory for experiments; the voices stay shared through `AOPWW_VOICES`.
+- **Resources.** Training uses all cores but one, and about 3 GB of memory per 12k clips. Don't run it beside other
+  heavy jobs; `build --background` caps memory at 16G and runs at lower priority.
+
+## On the machine
+
+| Path | What |
+|---|---|
+| `/var/lib/aurora-aop/active.bin`, `active.json` | The wake word the AOP runs, armed at boot by `aop-vt-arm.service` |
+| `/var/lib/aurora-aop/wakewords/<name>.bin` | Every installed wake word |
+| `/var/lib/aurora-aop/vt-model.bin` | Apple's "Hey Siri", used when there is no `active.bin` (local only, never committed) |
+| `/usr/local/bin/aop-vt-arm` | Arms the trigger: configure (the model, in a 0xa000 DMA buffer), start, `'lai '` on. `--reload` swaps models live; `--state` prints the state |
+| `~/.local/bin/aop-vt-listen` | Reads the AOP's reports from the kernel log and calls `aop-wake-action` once per phrase |
+| `~/.local/bin/aop-wake-action` | Shows "Heard", then runs `omarchy-hook wake-word <score> <phrase>` (hooks in `~/.config/omarchy/hooks/wake-word.d/`) |
+
+The armed trigger needs the Aurora-AOP `aop.ko` (patches 0001, 0003, 0004 and 0005 in `patches/`).
+
+## Privacy
+
+Your recordings stay in `$AOPWW_HOME/projects/<name>/voice/`: never commit them. The models hold no audio, only
+network weights.

@@ -1,0 +1,24 @@
+#!/bin/bash
+# aop-vt-listen: wake-word detections on the AOP -> aop-wake-action ("Heard" + omarchy-hook wake-word).
+# The driver logs each report on the voice-trigger channel ("aop-voicetrigger report subtype 0xc5 len 156: [..]").
+# A report carries the detection's start sample (u64 at byte 8), the samples from trigger to report (u64 at byte 16:
+# about 18-25k for a new detection, more for the report that closes an earlier one) and the score (f32 at byte 40).
+# A repeated start sample is ignored, and one phrase occasionally detected twice is folded by a GAP-second window.
+ACTION=${AOP_VT_ACTION:-$HOME/.local/bin/aop-wake-action}
+ACTIVE=/var/lib/aurora-aop/active.json
+last_st=""; last_t=0; GAP=${AOP_VT_GAP:-3}
+journalctl -k -f -n 0 -o cat | grep --line-buffered "aop-voicetrigger report" | while IFS= read -r line; do
+  b=$(sed -E 's/.*\[(.*)\].*/\1/; s/, /,/g' <<<"$line")
+  IFS=, read -r -a x <<<"$b"
+  st=$(( 0x${x[11]}${x[10]}${x[9]}${x[8]} ))
+  lag=$(( 0x${x[19]}${x[18]}${x[17]}${x[16]} ))
+  (( lag > 32000 )) && continue
+  [ "$st" = "$last_st" ] && continue
+  last_st=$st
+  now=$(date +%s); (( now - last_t < GAP )) && continue; last_t=$now
+  score=$(python3 -c "import struct,sys; print(round(struct.unpack('<f', bytes.fromhex(sys.argv[1]))[0], 2))" \
+          "${x[40]}${x[41]}${x[42]}${x[43]}" 2>/dev/null)
+  name=$(python3 -c "import json; print(json.load(open('$ACTIVE'))['phrase'])" 2>/dev/null || echo "Hey Siri")
+  echo "$(date '+%F %T') $name (score $score, start sample $st)"
+  "$ACTION" "$score" "$name" &
+done

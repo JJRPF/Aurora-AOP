@@ -1,5 +1,13 @@
 # Plan: the wake word on the AOP, exactly like Siri (agreed 2026-12-05)
 
+Status 2026-12-07:
+- 1 is done (trace 135-vt3).
+- 2a and 2b are done: armed at boot, detections reach the hook. 2b works through debugfs, not yet a proper driver
+  interface.
+- 2c (a second pass) is not done.
+- 2d (sleep) is next.
+- 3 is done for "Hey Aurora". A model of our own replaces Apple's at boot, and `tools/aop-wakeword` makes any phrase.
+
 Owner's three chunks; the steps between them are filled in. Linux runs AOP firmware v240.2 (built Jun 30 2023), the
 macOS 13.5 firmware, so **MacOS135** is the guest whose traces match Linux; **MacOSTest** (14.8.x) is the comparison.
 

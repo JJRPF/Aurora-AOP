@@ -220,3 +220,24 @@ Running log of what was run on the machine and what it showed. Times are local.
   6, Hey Rory 5, Hey Laurel 3...), none from sentences. Owner held-out: pos 1.12 / 1.02 / 0.87 / 0.87 / 1.13 (run 3:
   0.87 / 0.94 / 0.56 / 1.00 / 1.09), Hey Nora 0.69, "Hey, are you there?" -0.58.
 - Live: run 4 at thr 0.90 (`/var/lib/aurora-aop/hey-aurora-test.bin`, --reload OK). Boot still arms Apple's model.
+
+## 2026-12-07 07:00-08:00 aopww: the wake-word tool; Hey Aurora is the boot default
+- `tools/aop-wakeword` (`aopww`) turns the chunk 3 scripts into one tool for any phrase:
+  - new: near misses found by phoneme edit distance over the cracklib word list (8 s; for "Hey Aurora" it finds
+    Laura, Nora, Dora, Flora, Aura, Torah by itself);
+  - synth: 4 Piper workers;
+  - record: checked takes plus a room bed; from an agent it opens a terminal on the desktop;
+  - train: the run 4 recipe; the threshold comes from a false-alarm budget per hour;
+  - install and status, listen, selftest, build --background.
+  - All commands print JSON for agents.
+- Smoke test of the whole pipeline in a scratch home (400/500 clips, 600 steps): 2 min, runs end to end (too few
+  steps to learn: recall 0, as expected).
+- Runtime scripts moved from harness/aop-vt to tools/aop-wakeword/system and generalised:
+  - `aop-vt-arm` arms `/var/lib/aurora-aop/active.bin`, else Apple's vt-model.bin, and gains `--state`;
+  - `aop-vt-listen` passes the score and the phrase from active.json.
+  - Installed with `setup.sh --system`.
+- Hey Aurora imported (research TTS dirs, owner takes, the run 4 model at 0.90) and installed with
+  `aopww install hey-aurora`: reset, configure, start, `runn`; now the boot default.
+- `aopww selftest hey-aurora -n 6`, out loud through the speakers:
+  - first try 0/6, because the speakers were at 15%;
+  - with the speakers raised to 0.6 for the test only, then restored: wake word 2/6, near misses 0/6.

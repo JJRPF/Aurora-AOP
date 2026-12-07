@@ -1,12 +1,15 @@
 #!/bin/bash
-# aop-vt-arm: arm the AOP's "Hey Siri" first pass, as macOS 13.5 does (trace 135-vt3):
+# aop-vt-arm: arm the AOP's voice-trigger first pass, as macOS 13.5 does (trace 135-vt3):
 #   configure (EPIC COMMAND 0x22, the model in a DMA buffer) -> state 'cnfg' -> start (0x23) -> state 'runn'.
-# Needs the Aurora-AOP aop.ko (patches 0001+0003+0004) and the model (local only, never committed).
+# Needs the Aurora-AOP aop.ko (patches 0001+0003+0004). The model: $AOP_VT_MODEL, else the wake word aopww installed
+# (/var/lib/aurora-aop/active.bin), else Apple's "Hey Siri" (vt-model.bin, local only, never committed).
 # Root. Logs to the journal (aop-vt-arm.service).
 # --reload: swap in the model at $MODEL while running: reset (0x24: runn -> cnfg), configure, start, as macOS does.
+# --state: print the trigger's state (redy, cnfg, runn) and exit.
 set -u
 D=/sys/kernel/debug/aop-voicetrigger
-MODEL=${AOP_VT_MODEL:-/var/lib/aurora-aop/vt-model.bin}
+L=/var/lib/aurora-aop
+MODEL=${AOP_VT_MODEL:-$( [ -r $L/active.bin ] && echo $L/active.bin || echo $L/vt-model.bin )}
 log() { echo "aop-vt-arm: $*"; }
 state() {  # GetProperty(IS_READY); prints the FourCC as text (redy, cnfg, runn)
   echo "a 8 0 1" > $D/call 2>/dev/null || { echo "?"; return; }
@@ -29,10 +32,11 @@ lai_on() {
     log "'lai ' runn call failed"
   log "'lai ' power state: $(lai_state)"
 }
+if [ "${1:-}" = --state ]; then [ -e $D/call ] && echo "state $(state)" || echo "state none"; exit 0; fi
 for i in $(seq 120); do [ -e $D/configure ] && [ -e $D/call ] && break; sleep 1; done
 [ -e $D/configure ] || { log "no $D/configure (driver without patch 0004?)"; exit 1; }
 [ -r "$MODEL" ] || { log "no model at $MODEL"; exit 1; }
-s=$(state); log "state $s"
+s=$(state); log "state $s; model $MODEL"
 RELOAD=0; [ "${1:-}" = --reload ] && RELOAD=1
 if [ $RELOAD = 1 ] && [ "$s" = runn ]; then
   echo "24 256 0" > $D/call || log "reset call failed"

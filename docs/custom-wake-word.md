@@ -54,11 +54,17 @@ relative to the background (entering the keyword costs 0). The score of the path
 divided by its length in steps, is compared with 0.977; above it (and outside 0.5 s after the last one) it fires,
 reporting the start, length and the score.
 
-## Plan
-1. Reproduce Apple's first pass offline, exactly: front end (from the blob parameters and the AOP firmware's code:
-   no symbols, found from the `nde_process` / `DNNLb` string references), DNNLb layer math (quantisation,
-   activations), HMM scoring. Check: it must fire on the audio where the AOP fires (TTS through the speakers, lpai
-   captures) and not elsewhere.
-2. Train "Hey Aurora": same topology (247 -> 32 -> 4 x 32 -> 8), own HMM. Data: Piper TTS, many voices and speeds,
-   mixed with real lpai room noise; negatives from other speech. Owner recordings later would help.
-3. Pack our own CBLOB (ours, can be committed), arm live (reset/configure/start), test with TTS, then the owner.
+## Status (2026-12-07)
+Done, in the order planned:
+1. **Offline engine.** `harness/custom-ww/vtengine.py` runs Apple's first pass offline and matches the AOP's scores on
+   the same audio.
+2. **"Hey Aurora" trained** (`harness/custom-ww/train.py`, runs 1-4). Run 4 adds the owner's 30 takes.
+3. **Packed, armed and tested.** Packed with our own CBLOB (`cblob.py`), armed live, and tested with TTS through the
+   speakers, then by the owner.
+
+The same pipeline is now a tool for any phrase: `tools/aop-wakeword` (`aopww`, see its README). Compared with the
+research scripts, it:
+- finds the near misses automatically, by phoneme edit distance over a word list;
+- records the owner with checked takes and a room-noise bed;
+- picks the threshold from a false-alarm budget per hour;
+- installs to `/var/lib/aurora-aop/active.bin`, which `aop-vt-arm` arms at boot.

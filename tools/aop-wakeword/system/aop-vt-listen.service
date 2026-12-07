@@ -1,5 +1,5 @@
 [Unit]
-Description=Hey Siri on the AOP (first pass on the AOP; this only forwards its reports) -> wake-word hook (Aurora-AOP)
+Description=AOP wake-word detections -> "Heard" and the wake-word hook (Aurora-AOP)
 After=graphical-session.target
 PartOf=graphical-session.target
 
