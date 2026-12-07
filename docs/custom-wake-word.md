@@ -10,19 +10,49 @@ Owner, 2026-12-06: "Hey Aurora" for now (no reply yet from DHH on Omarchy's offi
   weights zeroed arms and detects 0/3 TTS "Hey Siri", the original 4/3 (2026-12-06 18:30). The model can be swapped
   live: reset 0x24 (`runn` -> `cnfg`), configure, start 0x23 -> `runn`. No reboot needed.
 
-## rtblob layout (CBLOBv1, partly decoded)
-- 0x00 `CBLOBv1\n`, then u32 words: 2, 0x30, 0x60, 0xb0, 0xb0, 0x3df0, 0x3ea0, 0x84, 0x3f30, 0x60d0, 0x3e80, 0, 1, 0xe10
-  (section offsets/sizes; 0x60d0 likely the engine's working memory, so the 0xa000 buffer).
-- 0x30..0xb0: front-end and decoder parameters (floats seen: 0.97 pre-emphasis, 13 coefficients, 8000.0 Hz,
-  100000.0, 250000.0, 1.0, 0.5, ...). To decode.
-- 0xb0: `# DNNLb v1.00` network. Header: 1, size 0x3d00, 0x3b08, in 247 (= 13 x 19 frames), out 8, 11 layers, 19, 13,
-  12. Layer table (type, dim, data offset, data size), data from 0x1a0:
-  `3 247 0 0x7b8` (per-input scale/offset: normalisation) · `0xb 247` · `0xc 32 0x7c0 0x2084` (247->32, int8 + scales)
-  · `3 32 0x2850 0x100` · `0xd 32` (activation) · 4 x `8 32 0x484` (32->32, int8 + scales) · `9 8 0x3b90 0x124` (32->8)
-  · `3 8 0x3cc0 0x40`.
-- 0x3ea0: keyword HMM (binary): 14 states, (output unit, float) pairs; units 1..7 used (0 = background?).
-  The AP-side assets carry a bigger DNNLb (20 outputs) and a text HMM `hs 28 ...`, `gsm`, `sil30` of the same kind.
-- AP-side configs (config_rt.txt etc.) are obfuscated ("Novauris sfile 2").
+## The model format and what the AOP computes (decoded 2026-12-06)
+Worked out from the AOP firmware (Ghidra, local only) and checked offline: `harness/custom-ww/vtengine.py` is a
+clean-room model written from this description, not from the decompiled code. With Apple's model it fires on 30/30
+Piper "Hey Siri" clips (median score 2.51, threshold 0.977) and 1/30 "Hey Aurora" clips (median -0.09).
+
+**Header** (u32 words after `CBLOBv1\n`): 2, then section offsets: decoder block (0x30), front-end block (0x60),
+optional cepstral-mean block (0xb0, empty here: start == next start), network offset 0xb0 and size, HMM offset and
+size, work-area offset and size (the engine zeroes it and allocates from it: so the blob is padded to 0xa000),
+then 0x3e80 and 0 (unused for a header this short; a longer one carries an `Aldr` tag and a CRC).
+
+**Decoder block** (12 u32/f32): sample rate 16000 · keyword model index 0 · filler model index 1 · background time
+constant 3600 s · 0 · **step skip 6** · early state 12 · **threshold 0.977** · early threshold 1.096 ·
+refractory 0.5 s · flags (0 = score is length-normalised).
+
+**Front end** (0x44 bytes): hop 100000 and window 250000 in 100 ns units (160 and 400 samples) · pre-emphasis 0.97 ·
+flag bytes (remove frame mean, Hamming, DCT on, power spectrum) · 13 mel filters · 0 to 8000 Hz · 1.0 · 0 ·
+12 cepstra + c0 · lifter 22 · 0 · 0 · 1.0 (floor = 0 x 1.0) · 0 · 2 · 2. Per frame:
+y[i] = s[i+1] - 0.97 s[i] over 401 samples; subtract the mean; Hamming; 512-point FFT; |X|^2 + 1; 13 triangular
+mel filters (edges at f / 8000 x 257 bins, rounded to the nearest bin); natural log; orthonormal DCT-II
+(c0 weight 1.00015, others lifted 1 + 11 sin(pi i / 22)); c0 moved last: 13 values, 100 frames/s.
+
+**Context**: 19 frames centred on the frame (9 each side; the first frame repeated at the start), oldest first.
+
+**Network** `# DNNLb v1.00\n\n\n`: 1, data size, 0x3b08 (feature flags, must not hit 0x1180e1), inputs 247,
+outputs 8, 11 layers, 19, 13, name length + name, then a 16-byte table per layer (type, output size, data offset,
+data size; offsets 16-aligned), then the data. Layer types:
+- 3: per-unit (x + a) x b, (a, b) float pairs. 0xb: clamp to [0, 1]. 0xd: logistic.
+- 0xc: affine. Input quantised to u8 = round-half-even(255 x); int8 weights, one row per output padded to a
+  multiple of 16; int32 biases; one float s: y = (s / 255) x (sum q w + bias).
+- 8: the same affine, then logistic. 9: the same affine, then log-softmax.
+Apple's stack: 3 (min-max to [0,1], e.g. c1: (x + 33) / 50) · 0xb · 0xc 247->32 · 3 · 0xd · 4 x 8 (32->32) · 9 (32->8)
+· 3 (unit 0 x 0, others + 2.818 (silence) or + 3.804: log p - log prior, priors flat).
+
+**Units**: 0 = reference, always 0. 1 = silence (2.8 in a pause). 2..7 = the six parts of "Hey Siri" in order (3.8 at
+their peak).
+
+**HMM** (u32 count, then per model: u32 n, n x (u32 unit, f32 mean duration d)): keyword = 8 x (unit 1, d 1.001)
+(a pause, about 8 steps) then units 2..7 with d 9.7..13.4; filler = (unit 0). Each state stays with probability
+1 - 1/d. A background state 0 (filler unit, stays with 1 - 1/(100 x 3600)) feeds state 1.
+**Every 7th frame** (skip 6) the network runs on the context and one Viterbi step runs; all scores are then made
+relative to the background (entering the keyword costs 0). The score of the path that has left the last state,
+divided by its length in steps, is compared with 0.977; above it (and outside 0.5 s after the last one) it fires,
+reporting the start, length and the score.
 
 ## Plan
 1. Reproduce Apple's first pass offline, exactly: front end (from the blob parameters and the AOP firmware's code:

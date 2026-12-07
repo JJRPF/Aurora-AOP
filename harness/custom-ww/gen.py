@@ -1,13 +1,13 @@
 """Synthetic speech for the "Hey Aurora" model: positives, near-miss negatives, plain sentences.
 Writes 16 kHz mono int16 .npy clips plus a JSONL index with the phonemes and their sample spans (Piper alignments).
-Usage: gen.py OUTDIR N_POS N_NEG [--seed S]"""
+Usage: gen.py OUTDIR N_POS N_NEG [--seed S] [--text PHRASE]  (--text: N_POS clips of PHRASE only, kind 'probe')"""
 import argparse, json, os, random, glob
 import numpy as np
 from scipy.signal import resample_poly
 from piper_tts import PiperVoice, SynthesisConfig
 
 ap = argparse.ArgumentParser(); ap.add_argument('out'); ap.add_argument('npos', type=int); ap.add_argument('nneg', type=int)
-ap.add_argument('--seed', type=int, default=1); ap.add_argument('--voices', default=os.path.expanduser('~/Work/tools/piper-voices'))
+ap.add_argument('--seed', type=int, default=1); ap.add_argument('--text'); ap.add_argument('--voices', default=os.path.expanduser('~/Work/tools/piper-voices'))
 a = ap.parse_args(); rnd = random.Random(a.seed); os.makedirs(a.out, exist_ok=True)
 
 POS = ["Hey Aurora", "Hey, Aurora", "Hey Aurora!", "Hey Aurora.", "hey aurora", "Hey Aurora?"]
@@ -44,7 +44,8 @@ def synth(text):
     return name, cfg.speaker_id, cfg.length_scale, y.astype(np.int16), phones
 
 idx = open(os.path.join(a.out, 'index.jsonl'), 'a')
-jobs = [('pos', rnd.choice(POS)) for _ in range(a.npos)] + \
+jobs = [('probe', a.text) for _ in range(a.npos)] if a.text else \
+       [('pos', rnd.choice(POS)) for _ in range(a.npos)] + \
        [('neg', rnd.choice(NEAR) if rnd.random() < 0.6 else rnd.choice(SENT)) for _ in range(a.nneg)]
 for i, (kind, text) in enumerate(jobs):
     name, spk, ls, y, phones = synth(text)
