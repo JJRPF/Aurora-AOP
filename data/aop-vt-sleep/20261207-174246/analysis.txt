@@ -1,0 +1,7 @@
+8 reports, 4 new detections; plays: 3
+detection: AOP time +  0.00 s from the first, score 1.189, delivered +1.9 s after the first play
+detection: AOP time + 22.54 s from the first, score 1.153, delivered +24.4 s after the first play
+detection: AOP time + 45.01 s from the first, score 0.984, delivered +46.8 s after the first play
+detection: AOP time +295.26 s from the first, score 1.185, delivered +297.4 s after the first play
+gaps between detections (AOP clock): [22.54, 22.47, 250.25]
+gaps between plays (Pi clock):        [22.47, 22.48]  (p2 p2 p2)

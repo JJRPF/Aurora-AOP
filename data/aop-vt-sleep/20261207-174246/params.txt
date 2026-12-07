@@ -1,0 +1,1 @@
+20261207-174246 mode=s2idle sleep=240s plays='p2 p2 p2' first=60s gap=20s vt_sleep=1

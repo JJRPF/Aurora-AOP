@@ -1,0 +1,1 @@
+not a sleep: 'Call to Suspend failed: Operation denied due to active block inhibitor' (Omarchy Headless Mode, block on sleep:idle:handle-lid-switch)

@@ -331,3 +331,13 @@ Running log of what was run on the machine and what it showed. Times are local.
 - Patch 0006: debugfs `aop-voicetrigger/sleep` bits (1 wakeup event on a detection, 2 keep the endpoint running,
   4 SLP_DDR in deep, 8 no AP idle notice), default 0. Module 103f958c, 155 symbols resolved, UKI fa9f3a67 installed
   (previous 346fd080). Plan and risks: `harness/aop-vt-sleep/README.md`. Next: reboot, four runs.
+
+## 2026-12-07 17:42: aop-vt-sleep after the reboot; run 1 did not sleep
+- Boot: module 103f958c loaded, `aop-voicetrigger/sleep` reads 0, Hey Aurora armed (runn). Calibration with the Mac
+  awake: p2 2 of 2 (scores 1.11, 0.90).
+- Run 1 (s2idle, bits 1, `data/aop-vt-sleep/20261207-174246`): no sleep. `systemctl suspend` was refused by a block
+  inhibitor, Omarchy Headless Mode (keeps the Mac awake for agents with the display off). The 3 plays were detected
+  awake (1.19, 1.15, 0.98). A 4th detection came 250 s after the last play (score 1.19), with nothing played: a
+  false alarm or a voice in the room, unknown.
+- Overriding the inhibitor from the harness was refused by this session's permissions; the runs wait for the owner
+  (turn Headless Mode off, or allow the override). Bits reset to 0 after the run; boot resume hook disarmed.

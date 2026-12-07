@@ -1,0 +1,10 @@
+WHO                   UID  USER PID  COMM            WHAT                         WHY                                                                  MODE
+NetworkManager        0    root 1114 NetworkManager  sleep                        NetworkManager needs to turn off networks                            delay
+Realtime Kit          0    root 1512 rtkit-daemon    sleep                        Demote realtime scheduling and stop canary.                          delay
+UPower                0    root 1867 upowerd         sleep                        Pause device polling                                                 delay
+1password             1000 jjr  1917 1password       sleep                        Application cleanup before suspend                                   delay
+Herdr                 1000 jjr  4052 herdr           shutdown                     Save terminal workspace layout                                       delay
+Omarchy               1000 jjr  1910 systemd-inhibit sleep                        Lock screen before suspend                                           delay
+Omarchy Headless Mode 1000 jjr  9903 systemd-inhibit sleep:idle:handle-lid-switch Keep system awake for agents while display and keyboard LEDs are off block
+
+7 inhibitors listed.
