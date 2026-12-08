@@ -14,6 +14,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from . import blob as cblob
+from . import common
 from . import engine as V
 from .audio import COEFFS, FRAMES, HOP, N_UNITS, PARTS, lead_in, load_noise, mix, speech_span
 
@@ -268,13 +269,17 @@ def run(project, steps=40000, seed=7, owner_copies=30, kw_frac=0.1, max_fa_per_h
     # test: held-out positives among held-out negatives in one continuous recording, decoded as the AOP decodes it
     state(phase="testing")
     trng = np.random.default_rng(seed + 1000)
-    pieces = [("pos", p) for _, p in test_pos] + [("neg", p) for _, p in test_neg]
-    stream, spans, at = [], [], 0
+    pieces = [("pos", p, r["text"]) for r, p in test_pos] + [("neg", p, "") for _, p in test_neg]
+    phrases = project.phrases
+    pkeys = [[k for k in common.key_words(ph)] for ph in phrases]
+    stream, spans, span_phrase, at = [], [], [], 0
     for i in trng.permutation(len(pieces)):
-        kind, p = pieces[i]
+        kind, p, text = pieces[i]
         pcm, _, (s0, s1) = mix(np.load(p), kind, beds, trng)
         if kind == "pos":
             spans.append((at + s0, at + s1))
+            t = text.lower()
+            span_phrase.append(next((ph for ph, ks in zip(phrases, pkeys) if any(k in t for k in ks)), phrases[0]))
         stream.append(pcm)
         at += len(pcm)
     stream = np.concatenate(stream)
@@ -288,6 +293,13 @@ def run(project, steps=40000, seed=7, owner_copies=30, kw_frac=0.1, max_fa_per_h
     thr = ok[0][0] if ok else sweep[-1][0]
     zero = next((s for s in sweep if s[2] == 0), sweep[-1])
     chosen = next(s for s in sweep if s[0] == thr)
+    by_phrase = {}
+    if len(phrases) > 1:                                  # a combined wake word: each phrase's own recall
+        for ph in phrases:
+            sp = [sp for sp, x in zip(spans, span_phrase) if x == ph]
+            if sp:
+                by_phrase[ph] = {"test_clips": len(sp), "recall": round(evaluate(scores, sp, thr)[0] / len(sp), 3)}
+                log(f"{ph}: recall {by_phrase[ph]['recall']:.3f} on {len(sp)} held-out clips")
     log(f"threshold {thr:.2f}: recall {chosen[1]:.3f}, {chosen[3]:.1f} false alarms per hour of near misses and "
         f"speech; no false alarms from {zero[0]:.2f} (recall {zero[1]:.3f})")
 
@@ -311,6 +323,7 @@ def run(project, steps=40000, seed=7, owner_copies=30, kw_frac=0.1, max_fa_per_h
         "frames_per_part": [round(x, 1) for x in part_frames],
         "test_hours": round(hours, 3), "threshold": thr, "recall": chosen[1], "false_alarms_per_hour": chosen[3],
         "zero_fa": {"threshold": zero[0], "recall": zero[1]},
+        "phrases": phrases, "recall_by_phrase": by_phrase,
         "owner_held_out": owner_scores,
         "owner_recall": round(float(np.mean([s > thr for s in op])), 3) if op else None,
         "owner_neg_fires": int(np.sum([s > thr for s in on])) if on else None,
@@ -333,7 +346,7 @@ def choose(project, run_dir, threshold=None):
         report = dict(report, threshold=threshold, recall=row[1], false_alarms_per_hour=row[3])
     open(project.path("model.bin.tmp"), "wb").write(blob)
     os.replace(project.path("model.bin.tmp"), project.path("model.bin"))
-    meta = {"phrase": project.phrase, "slug": project.slug, "run": report["run"], "threshold": report["threshold"],
+    meta = {"phrase": project.phrase, "phrases": project.phrases, "slug": project.slug, "run": report["run"], "threshold": report["threshold"],
             "recall": report["recall"], "false_alarms_per_hour": report["false_alarms_per_hour"]}
     json.dump(meta, open(project.path("model.json"), "w"), indent=1)
     return meta

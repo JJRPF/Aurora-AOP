@@ -77,7 +77,19 @@ class Project:
         own = os.path.join(self.dir, kind)
         dirs = sorted(os.path.join(own, d) for d in os.listdir(own)) if os.path.isdir(own) else []
         dirs += self.cfg.get("linked", {}).get(kind, [])
+        # A combined wake word trains on its members' clips, read live so new takes count.
+        for m in self.members:
+            dirs += [d for d in Project(m).data_dirs(kind) if d not in dirs]
         return [d for d in dirs if os.path.exists(os.path.join(d, "index.jsonl"))]
+
+    @property
+    def members(self):
+        """For a combined wake word: the member wake words' names. Empty for an ordinary one."""
+        return self.cfg.get("members", [])
+
+    @property
+    def phrases(self):
+        return self.cfg.get("phrases") or [self.phrase]
 
     def runs(self):
         r = self.path("runs")
@@ -94,6 +106,29 @@ def create_project(phrase, confusables=None):
            "confusables": confusables or [], "linked": {"tts": [], "voice": []}}
     json.dump(cfg, open(os.path.join(d, "project.json"), "w"), indent=1)
     return Project(phrase), True
+
+
+def create_combined(names, name=None):
+    """One model for several phrases: their clips together, each phrase's six parts on the same six units, so the
+    AOP's single keyword path fires on any of them. It does not say which one was said."""
+    members = [Project(n) for n in dict.fromkeys(names)]
+    if len(members) < 2:
+        raise SystemExit("a combined wake word needs two or more wake words")
+    for m in members:
+        if m.members:
+            raise SystemExit(f"{m.slug} is itself combined: name its members instead")
+    phrases = [m.phrase for m in members]
+    s = slug(name or " ".join(m.slug for m in members))
+    d = os.path.join(HOME, "projects", s)
+    os.makedirs(d, exist_ok=True)
+    keys = list(dict.fromkeys(k for m in members for k in m.cfg["keys"]))
+    conf = list(dict.fromkeys(c for m in members for c in m.cfg.get("confusables", [])))
+    prev = json.load(open(os.path.join(d, "project.json"))) if os.path.exists(os.path.join(d, "project.json")) else {}
+    cfg = {"phrase": " / ".join(phrases), "slug": s, "created": prev.get("created", now()), "keys": keys,
+           "confusables": conf, "linked": {"tts": [], "voice": []}, "members": [m.slug for m in members],
+           "phrases": phrases}
+    json.dump(cfg, open(os.path.join(d, "project.json"), "w"), indent=1)
+    return Project(s), not prev
 
 
 def list_projects():

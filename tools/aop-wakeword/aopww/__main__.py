@@ -34,9 +34,24 @@ def cmd_new(a):
             "confusables": p.cfg["confusables"]}
 
 
+def _not_combined(p, what):
+    if p.members:
+        raise SystemExit(f"{p.slug} is a combined wake word ({', '.join(p.members)}): {what} one of its members")
+
+
+def cmd_combine(a):
+    """One AOP model that fires on several wake words (the AOP runs one model at a time)."""
+    p, made = common.create_combined(a.names, a.name)
+    have = _count(p)
+    return {"name": p.slug, "phrase": p.phrase, "members": p.members, "created": made, "clips": have,
+            "next": f"aopww build {p.slug} --install --background",
+            "note": "the AOP reports a detection without saying which phrase it was"}
+
+
 def cmd_synth(a):
     from . import synth
     p = Project(a.name)
+    _not_combined(p, "synthesise for")
     log = Log(p.path("synth.log"))
     p.set_state(step="synth", phase="generating", error=None)
     r = synth.generate(p, a.pos, a.neg, workers=a.workers, seed=a.seed, log=log)
@@ -69,6 +84,7 @@ def cmd_link(a):
 def cmd_record(a):
     from . import record
     p = Project(a.name)
+    _not_combined(p, "record")
     if a.here:
         return record.session_here(p, a.takes, a.source, out=a.out)
     return record.session(p, a.takes, a.source, wait=not a.no_wait, timeout=a.timeout)
@@ -186,7 +202,12 @@ def cmd_build(a):
     log = Log(p.path("build.log"))
     p.set_state(step="build", phase="started", error=None)
     have = _count(p)
-    if have["pos"] < a.pos or have["neg"] < a.neg:
+    if p.members and (have["pos"] < a.pos or have["neg"] < a.neg):
+        short = [m for m in p.members if min(_count(Project(m)).values()) < 1000]
+        if short:
+            p.set_state(step="build", phase="failed", error=f"members without clips: {', '.join(short)}")
+            raise SystemExit(f"build these first: {', '.join(short)}")
+    elif have["pos"] < a.pos or have["neg"] < a.neg:
         p.set_state(step="synth", phase="generating")
         S.generate(p, max(0, a.pos - have["pos"]), max(0, a.neg - have["neg"]), workers=a.workers, log=log)
     res = cmd_train(argparse.Namespace(name=p.slug, steps=a.steps, seed=a.seed, owner_copies=30,
@@ -261,6 +282,10 @@ def main(argv=None):
     s.add_argument("--neg", type=int, default=6000)
     s.add_argument("--workers", type=int, default=4)
     s.add_argument("--seed", type=int)
+
+    s = add("combine", cmd_combine, "one model for several wake words: the AOP then fires on any of them")
+    s.add_argument("names", nargs="+", help="two or more wake words (phrases or names) that have clips")
+    s.add_argument("--name", help="its name (default: the members' names joined)")
 
     s = add("link", cmd_link, "use clips made elsewhere (directories with index.jsonl + .npy)")
     s.add_argument("name")

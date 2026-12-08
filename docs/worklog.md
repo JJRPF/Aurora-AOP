@@ -366,3 +366,14 @@ Running log of what was run on the machine and what it showed. Times are local.
 - Conclusion: s2idle is solved by not stopping the trigger's endpoint and not sending the AP idle notice. Deep needs
   the sleep sequence itself to leave the voice trigger's power and clocks (and maybe DRAM) up: DeepIdle work, a
   kernel rebuild. Details: `harness/aop-vt-sleep/README.md`.
+
+## 2026-12-07 21:45: several wake words at once (aopww combine), queued for training
+- Owner: monitor a "Hey Neon" build (TUI), then an end-to-end test by hand; can several wake words be on at once?
+- The AOP takes one model, and its decoder has one keyword path (pause, then units 2..7 in order; the decoder block
+  names one keyword model). Whether the firmware takes more than one model is not known. What works within one model:
+  train one network on several phrases, each phrase's six parts on the same units, so the path fires on any of them.
+  The detection does not say which phrase it was.
+- `aopww combine` makes such a wake word from existing ones (their clips, read live), with per-phrase recall in the
+  report. `hey-aurora-hey-neon` made. Hey Aurora has only 1398 positives (the 2026-12-06 research clips, cut short by
+  that OOM) against Neon's 6000, so a queued unit (`aopww-combo-queue`, 16G cap, after the Neon build) tops Hey Aurora
+  up to 6000 positives and then trains the combined model. Not installed: for the owner to test.

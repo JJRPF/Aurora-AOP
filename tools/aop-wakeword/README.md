@@ -45,6 +45,27 @@ goes to stderr.
 | `listen [--seconds 20]` | Waits, then lists the AOP's detections |
 | `selftest [NAME] [-n 8]` | Plays unseen synthetic takes and near misses through the speakers (out loud; the volume is raised only for the test) and counts detections. A rough check: the laptop's speakers into its own mic is harder than a person |
 | `list` | The wake words made so far |
+| `combine NAME NAME... [--name N]` | One model for several wake words (below). Then `build N --install` |
+
+## Several wake words at once
+
+The AOP runs one model at a time, and its decoder has one keyword path: a pause, then six parts in order. A
+**combined** wake word trains one network on all its members' clips, each phrase's six parts on the same six units.
+The path then fires on any of the phrases.
+
+```bash
+aopww combine "Hey Aurora" "Hey Neon"          # makes hey-aurora-hey-neon from the two wake words' clips
+aopww build hey-aurora-hey-neon --install      # trains (about 15 min) and installs; no new speech needed
+```
+
+- **Clips come from the members, live.** A new voice session for a member (`aopww record hey-neon`) counts at the
+  next `build` of the combined one. `synth` and `record` refuse a combined wake word: give them a member.
+- **Balance matters:** each member should have about as many positives as the others (`aopww status NAME`).
+- **The report gives each phrase's own recall** (`recall_by_phrase`).
+- **Which phrase was said is not reported.** The AOP sends one detection with a score. The hook gets every member's
+  phrase: `omarchy-hook wake-word <score> "Hey Aurora / Hey Neon"`.
+- Untested on the AOP so far (2026-12-07). The network is the same size as a single wake word's (247-32-...-8), so
+  expect a little less recall per phrase than each phrase alone.
 
 ## The TUI
 
