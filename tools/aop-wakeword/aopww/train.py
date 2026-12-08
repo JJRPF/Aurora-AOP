@@ -231,7 +231,8 @@ def run(project, steps=40000, seed=7, owner_copies=30, kw_frac=0.1, max_fa_per_h
     n = 1 + max([int(r) for r in project.runs()] or [0])
     out = project.path("runs", str(n))
     os.makedirs(out)
-    state(step="train", run=n, phase="building features")
+    state(step="train", run=n, phase="building features", progress=None, loss=None, loss_history=[],
+          seconds_left=None, train_started=common.now())
     beds = load_noise(voice_dirs)
     fe = V.FrontEnd(cblob.frontend_params())
     t0 = time.time()
@@ -249,9 +250,16 @@ def run(project, steps=40000, seed=7, owner_copies=30, kw_frac=0.1, max_fa_per_h
               ("pass 2", steps // 2, 1e-3, kw_frac, False, steps),
               ("quantised", steps // 4, 3e-4, kw_frac, True, steps + steps // 2)]
     log_prior = None
+    t_fit = time.time()
+    hist = []
     for name, n_steps, lr, kf, quant, base in phases:
         def prog(s, loss, base=base, name=name):
-            state(phase=f"training ({name})", progress=round((base + s) / total, 3), loss=round(loss, 3))
+            done = base + s
+            hist.append(round(loss, 3))
+            left = (time.time() - t_fit) / done * (total - done) if done else None
+            state(phase=f"training ({name})", progress=round(done / total, 3), loss=round(loss, 3),
+                  loss_history=hist[-80:], step_now=done, steps_total=total,
+                  seconds_left=round(left + 60) if left is not None else None)   # + about a minute of testing
         log_prior = fit(net, u, n_steps, rng, lr, kf, quant=quant, log=log, progress=prog)
         if not quant:
             log("realigned frames", realign(net, u))
@@ -267,7 +275,7 @@ def run(project, steps=40000, seed=7, owner_copies=30, kw_frac=0.1, max_fa_per_h
     probe = cblob.pack(net_bytes, hmm_bytes, threshold=0.0)
 
     # test: held-out positives among held-out negatives in one continuous recording, decoded as the AOP decodes it
-    state(phase="testing")
+    state(phase="testing", progress=1.0, seconds_left=60)
     trng = np.random.default_rng(seed + 1000)
     pieces = [("pos", p, r["text"]) for r, p in test_pos] + [("neg", p, "") for _, p in test_neg]
     phrases = project.phrases

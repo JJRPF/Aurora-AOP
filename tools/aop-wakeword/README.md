@@ -40,7 +40,7 @@ goes to stderr.
 | `build "PHRASE"\|NAME [--install] [--background]` | `new` + `synth` (to 6000/6000) + `train` (+ `install`). `--background` runs it detached under a memory cap; poll `status NAME` |
 | `install NAME [--live-only]` / `install --siri` | Puts the model on the AOP now and makes it the boot default. `--live-only` keeps the boot default; `--siri` goes back to Apple's model |
 | `use NAME [--run N] [--threshold T] [--model FILE]` | Chooses a run, changes the threshold without retraining, or imports a model file |
-| `status [NAME]` | Without a name: the armed wake word, the AOP's state, the services, recent detections. With a name: where its build stands |
+| `status [NAME]` | Without a name: the armed wake word, the AOP's state, the services, recent detections. With a name: where its build stands; while it generates speech, `synth` has the clips made, the rate, the time left and the last clip |
 | `report NAME [--full]` | A run's test results: recall and false alarms around the chosen threshold, and your held-out takes |
 | `listen [--seconds 20]` | Waits, then lists the AOP's detections |
 | `selftest [NAME] [-n 8]` | Plays unseen synthetic takes and near misses through the speakers (out loud; the volume is raised only for the test) and counts detections. A rough check: the laptop's speakers into its own mic is harder than a person |
@@ -83,7 +83,13 @@ aopww build hey-aurora-hey-neon --install      # trains (about 15 min) and insta
 - each wake word with its threshold, recall, false alarms per hour, owner takes and clips, plus build state;
 - the details pane: near misses, and recall against false alarms around the threshold.
 
-**Builds:** running background builds with progress and loss, and their log.
+**Builds:** each running background build, with its log:
+- memory against its 16 GB cap, and CPU cores busy;
+- speech generation: clips made of the total (positives, negatives), clips per second, and the clip written last
+  (text, voice, speed);
+- training: the pass, the step, the loss with its recent history, then testing;
+- time left and when it should be done. During generation that is generation plus an estimate of the training
+  (about 55 s per 1000 clips).
 
 **Log:** what the TUI ran, and the result.
 
@@ -98,7 +104,7 @@ aopww build hey-aurora-hey-neon --install      # trains (about 15 min) and insta
 | `b` | Build or retrain the selected (or armed) wake word in the background |
 | `i` | Install the selected wake word: live and at boot |
 | `r` | Voice session for the selected wake word: opens a terminal |
-| `t` | Self-test of the armed wake word through the speakers (out loud) |
+| `t` | Self-test of the armed wake word through the speakers (out loud); `t` again stops it, and puts the volume and the listener back |
 | `q` | Quit |
 
 The PipeWire mic is the main microphone after PipeWire's processing. The AOP hears the same sounds through its own

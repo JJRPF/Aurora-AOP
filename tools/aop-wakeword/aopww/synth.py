@@ -13,6 +13,7 @@ import time
 
 import numpy as np
 
+from . import common
 from .common import HOME, VOICES, key_words
 
 OTHER_WAKE = ["Hey Siri", "Hey Google", "Okay Google", "Alexa", "Hey Alexa", "Hey Jarvis", "Hey Cortana",
@@ -205,6 +206,13 @@ def generate(project, n_pos, n_neg, workers=4, seed=None, log=print):
     t0 = time.time()
     log(f"generating {n_pos} positives and {n_neg} negatives with {workers} workers (batch {batch})")
     with mp.get_context("spawn").Pool(workers, initializer=_init) as pool:
-        done = sum(pool.map(_work, chunks))
+        res = pool.map_async(_work, chunks)
+        while not res.ready():
+            res.wait(10)
+            sp = common.synth_progress(project)
+            if sp:
+                project.set_state(progress=sp["progress"], clips_done=sp["done"], clips_total=sp["total"],
+                                  seconds_left=sp["seconds_left"])
+        done = sum(res.get())
     log(f"generated {done} clips in {time.time() - t0:.0f} s")
     return {"batch": batch, "clips": done, "seconds": round(time.time() - t0)}

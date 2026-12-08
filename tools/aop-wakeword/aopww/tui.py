@@ -169,6 +169,16 @@ class Ask(ModalScreen):
         self.dismiss(e.value.strip() or None)
 
 
+def _count_all(p):
+    """The clips the training will read: all there now, plus what the running generation has still to make."""
+    n = 0
+    for d in p.data_dirs("tts"):
+        with open(os.path.join(d, "index.jsonl")) as fh:
+            n += sum(1 for _ in fh)
+    sp = common.synth_progress(p)
+    return (n + (sp["total"] - sp["done"] if sp else 0),)
+
+
 # ---------------------------------------------------------------- the app
 class AopwwTui(App):
     TITLE = "aopww"
@@ -184,7 +194,7 @@ class AopwwTui(App):
     #dets { height: 1fr; min-height: 6; }
     #ww-table { height: auto; max-height: 14; }
     #ww-detail { height: 1fr; }
-    #builds { height: auto; max-height: 14; }
+    #builds { height: auto; max-height: 20; }
     #buildlog { height: 1fr; }
     """
     BINDINGS = [
@@ -199,7 +209,7 @@ class AopwwTui(App):
         Binding("b", "build", "Build/train"),
         Binding("i", "install", "Install"),
         Binding("r", "record", "Record voice"),
-        Binding("t", "selftest", "Selftest"),
+        Binding("t", "selftest", "Selftest (t again: stop)"),
         Binding("left_square_bracket", "vol(-0.05)", "Vol -", show=False),
         Binding("right_square_bracket", "vol(0.05)", "Vol +", show=False),
     ]
@@ -223,6 +233,8 @@ class AopwwTui(App):
         self.today = 0
         self.best_recent = -99.0
         self.selected = None
+        self._cpu_seen, self._prog_seen, self._loss_seen = {}, {}, {}
+        self.selftest_proc = None
 
     # ---- layout
     def compose(self) -> ComposeResult:
@@ -480,6 +492,35 @@ class AopwwTui(App):
         self.query_one("#ww-detail", Static).update(t)
 
     # ---- builds
+    def _unit_usage(self, unit):
+        """Memory now and its cap, and CPU (cores busy) since the last look, of a build's systemd unit."""
+        out = subprocess.run(["systemctl", "--user", "show", unit, "-p", "MemoryCurrent", "-p", "MemoryMax",
+                              "-p", "CPUUsageNSec"], capture_output=True, text=True).stdout
+        v = dict(l.split("=", 1) for l in out.splitlines() if "=" in l)
+        num = lambda k: int(v[k]) if v.get(k, "").isdigit() else None
+        mem, cap, cpu = num("MemoryCurrent"), num("MemoryMax"), num("CPUUsageNSec")
+        cores = None
+        prev = self._cpu_seen.get(unit)
+        if cpu is not None:
+            if prev:
+                cores = (cpu - prev[1]) / 1e9 / max(0.1, time.time() - prev[0])
+            self._cpu_seen[unit] = (time.time(), cpu)
+        return mem, cap, cores
+
+    @staticmethod
+    def _dur(sec):
+        sec = int(max(0, sec))
+        return f"{sec // 3600}h {sec % 3600 // 60:02d}m" if sec >= 3600 else f"{sec // 60}m {sec % 60:02d}s"
+
+    @staticmethod
+    def _spark(vals, width=40):
+        if not vals:
+            return ""
+        vals = vals[-width:]
+        lo, hi = min(vals), max(vals)
+        bars = "▁▂▃▄▅▆▇█"
+        return "".join(bars[int((v - lo) / (hi - lo + 1e-9) * 7)] for v in vals)
+
     def refresh_builds(self):
         units = subprocess.run(["systemctl", "--user", "list-units", "--plain", "--no-legend", "--state=active",
                                 "aopww-build-*"], capture_output=True, text=True).stdout.split("\n")
@@ -489,23 +530,75 @@ class AopwwTui(App):
         logf = None
         if not units:
             t.append("No build running. Wake words tab: n new wake word, b build or retrain the selected one.", "dim")
+        now = time.time()
         for u in units:
             slug = u[len("aopww-build-"):].rsplit("-", 1)[0]
             try:
-                st = Project(slug).state()
+                p = Project(slug)
+                st = p.state()
             except SystemExit:
-                st = {}
-            pr = st.get("progress")
+                p, st = None, {}
+            step, phase = st.get("step", "?"), st.get("phase", "?")
             t.append(f"{slug}", "bold")
-            t.append(f"  {st.get('step', '?')}: {st.get('phase', '?')}", "")
-            if pr is not None:
-                t.append(f"  {100 * pr:.0f}%  loss {st.get('loss', '-')}", "#6cc1a5")
-                prog = pr
-            t.append(f"   ({u})\n", "dim")
-            logf = Project(slug).path("synth.log" if st.get("step") == "synth" else "train.log") \
-                if slug in list_projects() else None
-            if st.get("step") in ("build",):
-                logf = Project(slug).path("build.log")
+            t.append(f"  ({u})\n", "dim")
+            mem, cap, cores = self._unit_usage(u)
+            if mem is not None:
+                t.append(f"  resources: memory {mem / 2**30:.1f} GB" + (f" of {cap / 2**30:.0f} GB cap" if cap else ""), "")
+                t.append(f", CPU {cores:.1f} cores busy\n" if cores is not None else "\n", "")
+            left = None
+            if step == "synth" and p:
+                sp = common.synth_progress(p)
+                if sp:
+                    prog = sp["progress"]
+                    t.append("  1/2 generating speech: ", "bold")
+                    t.append(f"{sp['done']}/{sp['total']} clips ({100 * prog:.1f}%)", "#6cc1a5")
+                    t.append(f"  positives {sp['pos'][0]}/{sp['pos'][1]}, negatives {sp['neg'][0]}/{sp['neg'][1]}, "
+                             f"{sp['clips_per_s']:.1f} clips/s, {sp['workers']} workers\n")
+                    lc = sp.get("last_clip")
+                    if lc:
+                        t.append("  last clip: ", "dim")
+                        t.append(f"{lc['kind']} \"{lc['text']}\"", "")
+                        t.append(f"  voice {lc['voice']}" + (f" #{lc['speaker']}" if lc.get('speaker') is not None
+                                 else "") + f", speed {lc['speed']}\n", "dim")
+                    # training after it takes about 55 s per 1000 clips of the wake word in all (measured: 11 min
+                    # for 12000); rough
+                    train_est = 55 * sum(_count_all(p)) / 1000
+                    left = sp["seconds_left"] + train_est
+                    t.append(f"  generation left {self._dur(sp['seconds_left'])}, then training about "
+                             f"{self._dur(train_est)} (estimate)\n", "")
+            elif step == "train" or phase.startswith("training") or phase in ("building features", "testing"):
+                pr = st.get("progress")
+                t.append("  2/2 training: ", "bold")
+                t.append(f"{phase}", "#6cc1a5")
+                if pr is not None and (phase.startswith("training") or phase == "testing"):
+                    prog = pr
+                    sn, stt = st.get("step_now"), st.get("steps_total")
+                    t.append(f"  {100 * pr:.1f}%" + (f", step {sn}/{stt}" if sn else ""), "")
+                    left = st.get("seconds_left")
+                    if left is None:                  # an older build: from what this TUI has seen of it
+                        o = self._prog_seen.setdefault(u, (now, pr))
+                        if pr > o[1] and now > o[0]:
+                            left = (1 - pr) * (now - o[0]) / (pr - o[1]) + 60
+                t.append("\n")
+                hist = st.get("loss_history")
+                if st.get("loss") is not None:
+                    if not hist:
+                        h = self._loss_seen.setdefault(u, [])
+                        if not h or h[-1] != st["loss"]:
+                            h.append(st["loss"])
+                        hist = h
+                    t.append(f"  loss {st['loss']:.3f}  ", "")
+                    t.append(self._spark(hist) + "\n", "#e0b050")
+                if st.get("run"):
+                    t.append(f"  run {st['run']}\n", "dim")
+            else:
+                t.append(f"  {step}: {phase}\n", "")
+            if left is not None:
+                end = datetime.datetime.now() + datetime.timedelta(seconds=left)
+                t.append(f"  time left about {self._dur(left)}, done around {end:%H:%M}\n", "bold #f6ad1b")
+            if p:
+                logf = p.path("build.log") if os.path.exists(p.path("build.log")) else \
+                    p.path("synth.log" if step == "synth" else "train.log")
         self.query_one("#builds", Static).update(t)
         self.query_one("#build-progress", ProgressBar).update(progress=100 * (prog or 0))
         if logf and os.path.exists(logf):
@@ -573,7 +666,13 @@ class AopwwTui(App):
         def got(phrase):
             if phrase:
                 self.start_build(phrase)
-        self.push_screen(Ask("New wake word: the phrase (it is built in the background, about 35 min)"), got)
+        self.push_screen(Ask(
+            "New wake word: type the phrase and press Enter (Esc cancels).\n\n"
+            "Building it takes a long time, about 35 to 40 minutes, and works the machine hard the whole time:\n"
+            " - speech generation, then training, use every CPU core but one;\n"
+            " - memory use grows to several GB (capped at 16 GB for the build);\n"
+            " - expect the Mac to run warm, its fans on, and other work to be slower.\n"
+            "Start one build at a time. Progress and time left: the Builds tab."), got)
 
     def action_build(self):
         s = self._target()
@@ -582,8 +681,10 @@ class AopwwTui(App):
         def got(answer):
             if answer and answer.lower().startswith("y"):
                 self.start_build(s)
-        self.push_screen(Ask(f"Build / retrain {s} in the background (about 35 min, all cores)? Type y and Enter",
-                             ""), got)
+        self.push_screen(Ask(f"Build / retrain {s} in the background?\n\n"
+                             "It takes about 35 to 40 minutes (less if its speech is already made) and uses every "
+                             "CPU core but one and several GB of memory (capped at 16 GB): the Mac will be slower "
+                             "meanwhile. Type y and Enter to start, Esc to cancel.", ""), got)
 
     @work(thread=True)
     def start_build(self, what):
@@ -610,18 +711,40 @@ class AopwwTui(App):
         res, _ = run_cli("record", s, "--no-wait")
         self.call_from_thread(self.log_line, f"record: {res}")
 
-    @work(thread=True)
     def action_selftest(self):
+        """t starts a self-test; t again while one runs stops it (the speaker volume and the listener are put back)."""
+        p = self.selftest_proc
+        if p and p.poll() is None:
+            import signal
+            try:
+                os.killpg(p.pid, signal.SIGINT)        # pw-play stops; aopww's finally restores volume and listener
+            except ProcessLookupError:
+                pass
+            self.log_line("selftest: stopping...")
+            return
+        self.run_selftest()
+
+    @work(thread=True)
+    def run_selftest(self):
         s = (device.active() or {}).get("slug")
         if not s:
             self.call_from_thread(self.log_line, "[red]selftest needs an aopww wake word armed[/red]")
             return
         self.call_from_thread(self.log_line, f"selftest {s}: playing takes through the speakers...")
         p = subprocess.Popen([AOPWW, "selftest", s, "-n", "4", "--json"], stdout=subprocess.PIPE,
-                             stderr=subprocess.PIPE, text=True, stdin=subprocess.DEVNULL)
+                             stderr=subprocess.PIPE, text=True, stdin=subprocess.DEVNULL, start_new_session=True)
+        self.selftest_proc = p
+        self.call_from_thread(self.log_line, "selftest running: press t again to stop it")
+        tb = False
         for line in p.stderr:
-            self.call_from_thread(self.log_line, line.rstrip())
+            tb = tb or line.startswith("Traceback")     # the stop's KeyboardInterrupt: not worth showing
+            if not tb:
+                self.call_from_thread(self.log_line, line.rstrip())
         out = p.stdout.read()
+        p.wait()
+        if p.returncode and p.returncode < 0 or "KeyboardInterrupt" in out:
+            self.call_from_thread(self.log_line, "selftest stopped")
+            return
         try:
             r = json.loads(out)
             self.call_from_thread(self.log_line, f"selftest: wake word {r['wake_word_fired']}, near misses "
@@ -631,6 +754,12 @@ class AopwwTui(App):
 
     def on_unmount(self):
         self.stop.set()
+        if self.selftest_proc and self.selftest_proc.poll() is None:
+            import signal
+            try:
+                os.killpg(self.selftest_proc.pid, signal.SIGINT)
+            except ProcessLookupError:
+                pass
         if self.mic:
             self.mic.close()
 

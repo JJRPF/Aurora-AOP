@@ -137,6 +137,8 @@ def cmd_status(a):
         units = subprocess.run(["systemctl", "--user", "list-units", "--plain", "--no-legend", "--state=active",
                                 f"aopww-build-{p.slug}-*"], capture_output=True, text=True).stdout.split()
         out["background_build"] = units[0] if units else None
+        if out["state"].get("step") == "synth":
+            out["synth"] = common.synth_progress(p)
         ph = out["state"].get("phase")
         if not units and ph not in (None, "done", "failed") and out["state"].get("step") in ("build", "synth", "train"):
             out["state"]["phase"] = f"stopped while {ph} (see {common.HOME}/build-{p.slug}.log)"
