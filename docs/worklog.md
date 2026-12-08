@@ -377,3 +377,11 @@ Running log of what was run on the machine and what it showed. Times are local.
   report. `hey-aurora-hey-neon` made. Hey Aurora has only 1398 positives (the 2026-12-06 research clips, cut short by
   that OOM) against Neon's 6000, so a queued unit (`aopww-combo-queue`, 16G cap, after the Neon build) tops Hey Aurora
   up to 6000 positives and then trains the combined model. Not installed: for the owner to test.
+
+## 2026-12-07 22:11-22:33: Hey Neon and the combined "Hey Aurora / Hey Neon" built
+- Hey Neon (TUI build, 6000/6000 clips, generation 22 min at 9 clips/s, training 12 min): threshold 1.10, recall
+  0.468 at 27.4 FA/h on the test stream, weak (no owner takes yet).
+- Hey Aurora topped up to 6000 positives (4602 new), then `hey-aurora-hey-neon` trained on both: threshold 1.15,
+  recall 0.464 at 24.5 FA/h; by phrase Hey Aurora 0.570 (570 clips), Hey Neon 0.368 (630). Weak; not installed.
+  Lower than each alone (Aurora run 4: 0.81 with the owner's takes), as expected for one 32-unit network on two
+  phrases. Next: the owner's takes for Hey Neon, then a rebuild; a test on the AOP (`aopww install hey-aurora-hey-neon`).
