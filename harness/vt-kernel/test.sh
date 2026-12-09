@@ -106,6 +106,8 @@ systemctl --user reload aop-wakeword; sleep 3
 
 # 7. sleep: a detection ends an s2idle sleep (the Pi plays; the alarm ends it otherwise)
 if [ "${1:-}" = sleep ]; then
+	T=$(date +%s.%N); play 2; sleep 2; N=$(dets_since $T)
+	[ "$N" -ge 1 ] && res PASS before-sleep "$N/2" || res FAIL before-sleep "$N/2"
 	T0=$(date +%s.%N)
 	timeout 30 $PI "~/deepidle/mac-guard.sh hold 900 >/dev/null 2>&1; nohup bash -c 'sleep 45; for c in p2 p2 p2; do echo \"\$(date +%s.%N) \$c\" >> ~/aop-voice/vtk-$STAMP.log; pw-play --target $SINK ~/aop-voice/clips/\$c.wav; sleep 15; done' >/dev/null 2>&1 &" 2>/dev/null \
 		|| res INFO sleep "Pi not reachable"
@@ -130,10 +132,10 @@ if [ "${1:-}" = sleep ]; then
 	grep -iE "aop_voicetrigger|keeps running as a wake source|Endpoint 0x28" $OUT/sleep-kernel.log > $OUT/sleep-aop.log
 	journalctl --user -u aop-wakeword --since "@${T0%.*}" -o short-unix > $OUT/sleep-listener.log
 	N=$(grep -c ' detection ' $OUT/sleep-listener.log); res INFO sleep-detections "$N while asleep or right after"
-	# after the resume, without a re-arm: the voice trigger still reports (this morning it went stale)
+	# after the resume, with no re-arm from userspace: the driver sets the engine up again itself
 	T=$(date +%s.%N); play 3; sleep 2; N=$(dets_since $T)
-	[ "$N" -ge 2 ] && res PASS after-resume "$N/3 detections, no re-arm" || res FAIL after-resume "$N/3 detections, no re-arm"
-	journalctl -k --since "@${T%.*}" -o cat | grep -o "VoiceTrig.*" > $OUT/after-resume-fw.log
+	[ "$N" -ge 2 ] && res PASS after-resume "$N/3 detections, no userspace re-arm" || res FAIL after-resume "$N/3 detections, no userspace re-arm"
+	journalctl -k --since "@${T0%.*}" -o cat | grep -E "VoiceTrig|aop_voicetrigger" > $OUT/after-resume-fw.log
 fi
 
 # 7b. the second check, live: the listener from this checkout (numpy from the research venv), recording lpai

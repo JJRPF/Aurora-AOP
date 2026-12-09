@@ -524,3 +524,20 @@ privacy indicator with the low-power microphone's color.
   `--pipe`; uki.sh refuses an Image older than any file the branch changes. Build #7 (14:59) is in the UKI.
 - The resume hook found the restored pane but send-text failed (pane_not_found, herdr still restoring it): it now
   retries for 30 s.
+
+## 2026-12-09 15:02-15:22: test boot 3b (build #7), after-resume failure found and fixed in the driver
+
+- `test.sh sleep` at head 772e2634b1a2: PASS kernel, module, devnode (660 root, uaccess rw), wakeup, listening,
+  second-open EBUSY, detect 3/3, swap, stop, **poll-idle, bad-model EINVAL, poll-ready**, detect-after-restart 1/2,
+  lpai, **second-check 2/2 confirmed on the CPU**, failed-units 0; check-mode on J414s: "second check off: hw:0,1 has
+  no kernel indicator (none)"; the one new kernel-error kind is the bad-model test's "model refused". The listener
+  sat at 21 ms CPU (poll works). **FAIL after-resume 0/3** (110 s s2idle, the Pi playing during it; woken by the RTC).
+- Isolated by hand: 40 s silent s2idle: 3/3 before, 3/3 after. 110 s silent s2idle: 0/3 after, still 0/2 minutes
+  later, 2/3 after a reload (re-arm). The firmware's one report after that resume was the last detection from
+  before the sleep (start 821120, trigger ts 613.3 s, sent at 747.9 s): it was held through the sleep and the driver
+  dropped it as old. A reload also restores detections after an lpai capture (3/3).
+- Fixed in the driver: dev_pm_ops resume queues a work item (the AOP's calls block) that resets, configures and
+  starts the engine again with the buffer it holds, if it was listening; on failure nothing listens. Head
+  0a5a8af37b04; clippy clean. The ABI doc and commit message say so.
+- uki.sh's guard now compares modpost's Module.symvers (deleted on a failed build, .DELETE_ON_ERROR) with the
+  sources, since a module-only change relinks no Image. test.sh checks detections just before the sleep.

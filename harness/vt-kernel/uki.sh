@@ -40,10 +40,11 @@ case "${1:-}" in
 build)
 	krel; D=$B/build; rm -rf $D; mkdir -p $D
 	[ -s $OBJ/arch/arm64/boot/Image ] || die "no Image: build the kernel first"
-	# a failed build leaves the last Image: it must be newer than every file this branch changes
+	# a failed build leaves the last outputs: modpost's Module.symvers, written as a build of Image and modules
+	# ends (a module-only change relinks no Image), must be newer than every file this branch changes
 	NEWEST=$( (git -C $SRC diff --name-only as/main; git -C $SRC ls-files -m) | sort -u | sed "s|^|$SRC/|" \
 		| xargs -r stat -c %Y 2>/dev/null | sort -n | tail -1)
-	[ $(stat -c %Y $OBJ/arch/arm64/boot/Image) -ge ${NEWEST:-0} ] || die "Image is older than the source: rebuild"
+	[ $(stat -c %Y $OBJ/Module.symvers) -ge ${NEWEST:-0} ] || die "the build is older than the source: rebuild"
 	strings $OBJ/arch/arm64/boot/Image | grep -m1 "Linux version $KREL" > $D/kver || die "Image is not $KREL"
 	make -C $SRC O=$OBJ LLVM=1 -j6 modules_install INSTALL_MOD_STRIP=1 > $D/modules_install.log 2>&1 || die "modules_install failed"
 	depmod "$KREL"
