@@ -385,3 +385,12 @@ Running log of what was run on the machine and what it showed. Times are local.
   recall 0.464 at 24.5 FA/h; by phrase Hey Aurora 0.570 (570 clips), Hey Neon 0.368 (630). Weak; not installed.
   Lower than each alone (Aurora run 4: 0.81 with the owner's takes), as expected for one 32-unit network on two
   phrases. Next: the owner's takes for Hey Neon, then a rebuild; a test on the AOP (`aopww install hey-aurora-hey-neon`).
+
+## 2026-12-08 20:35-21:09: combined "Hey Aurora / Hey Neon", run 2
+- The owner, on the AOP with run 1 installed: Hey Aurora fires (17:50, 17:51), Hey Neon does not.
+- Cause, likely: the 22 owner takes in training are all "Hey Aurora" (x30 copies), and Hey Neon is TTS only.
+- Run 2: `aopww train hey-aurora-hey-neon --steps 80000 --owner-copies 10` (34 min, 16 GB cap). Threshold 1.10,
+  recall 0.557 at 26.9 FA/h (run 1: 0.464 at 24.5); Hey Aurora 0.654 (was 0.570), Hey Neon 0.468 (was 0.368, same as
+  Hey Neon's own model). Owner held-out "Hey Aurora": 0.333 of 7 takes in both runs, 0 near misses fired.
+- Installed (run 2, threshold 1.10); back to run 1 with `aopww use hey-aurora-hey-neon --run 1`, then install.
+  Not yet tested by voice. Next for Hey Neon: the owner's takes (`aopww record hey-neon`).
