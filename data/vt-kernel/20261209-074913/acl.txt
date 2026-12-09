@@ -1,0 +1,9 @@
+# file: /dev/aop-voicetrigger
+# owner: root
+# group: root
+user::rw-
+user:jjr:rw-
+group::---
+mask::rw-
+other::---
+

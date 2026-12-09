@@ -1,0 +1,18 @@
+PASS kernel: 7.3.0-aopvt+
+PASS module: loaded
+PASS devnode: 660 root
+PASS uaccess: jjr has rw
+PASS wakeup: enabled
+PASS listening: listening for 'Hey Aurora' (40960 byte model)
+PASS second-open: EBUSY
+PASS detect: 3/3 plays
+PASS swap: reloaded
+PASS detect-after-swap: 1/2
+PASS stop: no warning
+INFO stopped: kernel log lines while stopped: 1
+PASS detect-after-restart: 1/2
+PASS lpai: 192044 bytes
+INFO after-lpai: 2/2 detections after an lpai capture (0 = the input stayed off)
+INFO sleep: entry 1796820661.413598 exit 1796820771.485898 first-play 1796820695.736962500 (slept 110.1s; alarm at 120 s)
+PASS failed-units: 0
+PASS kernel-errors: 0 new

@@ -1,0 +1,3 @@
+Nov 10 09:39:46.737406 archlinux kernel: apple_aop 2a6c00000.aop: RTKit: syslog message: iggerController.cpp:129: VoiceTrig ready!! <AppleAOPVoiceTriggerController v240.2 built: Jun 30 202317:4
+Dec 09 07:48:41.734261 omarchy kernel: aop_voicetrigger aop_voicetrigger.6.auto: engine state 0x72656479
+Dec 09 07:48:44.347136 omarchy kernel: aop_voicetrigger aop_voicetrigger.6.auto: listening (40960 byte model)

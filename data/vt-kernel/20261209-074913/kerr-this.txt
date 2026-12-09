@@ -1,0 +1,2 @@
+Nov N N:N:N archlinux kernel: platform X.input: still using legacy "apple,dma-range" property
+Nov N N:N:N archlinux kernel: platform X.mtp: still using legacy "apple,dma-range" property

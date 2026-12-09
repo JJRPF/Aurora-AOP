@@ -1,0 +1,3 @@
+Dec 09 07:49:17.759166 omarchy aop-wakeword-listen[2014]: detection score=0.917 start=398880 aop_us=48513784
+Dec 09 07:49:24.259100 omarchy aop-wakeword-listen[2014]: detection score=0.985 start=503040 aop_us=55023782
+Dec 09 07:49:30.699065 omarchy aop-wakeword-listen[2014]: detection score=1.020 start=607200 aop_us=61533782

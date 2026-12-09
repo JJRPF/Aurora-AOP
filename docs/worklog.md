@@ -430,3 +430,9 @@ Running log of what was run on the machine and what it showed. Times are local.
   | 0x80 (the EPIC convention: 0x04/0x84, 0x0a/0x8a, 0x20/0xa0 are already in the table), folded into the core
   commit. The lpai check failed only because as/main names the card `AppleJ414Mic`; the sleep (110 s) was ended
   by the alarm, as expected with nothing listening. Boot 2 armed.
+- **Test boot 2** (07:48, kernel at f4866e17c0c6 = the PR head, default cmdline, `data/vt-kernel/20261209-074913`):
+  all checks pass. Listening at boot from the session service; 3/3 detections through the speakers (0.917, 0.985,
+  1.020); swap 1/2; stop then restart 1/2; lpai capture 2 s fine and 2/2 detections after it (the research
+  kernel's lpai/'lai ' clash does not show on as/main); 0 failed units, 0 new kernel error kinds. s2idle: the core
+  kept endpoint 0x28 running with no AP idle notice, but the Pi's clips did not reach the mic (0/2 with the Mac awake
+  too), so wake-by-detection is not yet shown with this driver. PR text: `harness/vt-kernel/pr-kernel.md`.
