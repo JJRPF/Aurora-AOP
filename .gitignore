@@ -3,3 +3,5 @@ __pycache__/
 docs/resources/local/
 data/lpai-capture/**/*.wav
 harness/custom-ww/.venv/
+data/vt-preroll/**/*.wav
+data/vt-kernel/**/*.wav

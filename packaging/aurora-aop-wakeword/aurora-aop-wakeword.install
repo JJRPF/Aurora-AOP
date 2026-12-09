@@ -1,0 +1,14 @@
+# Apply the shipped preset, as for aurora-kbd-light. A unit a user enabled or disabled stays as it is.
+post_install() {
+  systemctl --global --preset-mode=enable-only preset aop-wakeword.service >/dev/null 2>&1 || :
+  udevadm trigger --action=change --subsystem-match=misc --sysname-match=aop-voicetrigger >/dev/null 2>&1 || :
+  echo "aop-wakeword: make a wake word with 'aopww setup' then 'aopww build \"Hey Aurora\" --install'."
+}
+
+post_upgrade() {
+  :
+}
+
+pre_remove() {
+  systemctl --global disable aop-wakeword.service >/dev/null 2>&1 || :
+}

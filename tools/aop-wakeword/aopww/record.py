@@ -68,21 +68,9 @@ def _record(path, seconds, source):
 
 
 def _aop_reports(since, until):
-    """New-detection reports the AOP logged between two times (unix seconds)."""
-    try:
-        out = subprocess.run(["journalctl", "-k", "-o", "short-unix", "--since", f"@{since:.3f}", "--until",
-                              f"@{until:.3f}"], capture_output=True, text=True, timeout=10).stdout
-    except (OSError, subprocess.SubprocessError):
-        return []
-    hits = []
-    for line in out.splitlines():
-        if "aop-voicetrigger report" not in line or "[" not in line:
-            continue
-        x = bytes(int(v, 16) for v in line.split("[", 1)[1].rstrip("]").split(", "))
-        lag = int.from_bytes(x[16:24], "little")
-        if lag < 32000:
-            hits.append(round(float(np.frombuffer(x[40:44], "<f4")[0]), 3))
-    return hits
+    """Scores of the new detections the AOP made between two times (unix seconds)."""
+    from . import device
+    return [d["score"] for d in device.detections(since=f"@{since:.3f}", until=f"@{until:.3f}")]
 
 
 def session_here(project, n, source=None, seed=None, out=None):
@@ -109,7 +97,9 @@ def session_here(project, n, source=None, seed=None, out=None):
         input("  Press Enter to start... ")
     except EOFError:
         pass
-    subprocess.run(["systemctl", "--user", "stop", "aop-vt-listen"], stderr=subprocess.DEVNULL)
+    from . import device
+    hold = device.hold_action()
+    hold.__enter__()
     results = []
     try:
         w("\n  Quiet please...\n")
@@ -149,7 +139,7 @@ def session_here(project, n, source=None, seed=None, out=None):
     except KeyboardInterrupt:
         w("\n  Stopped.\n")
     finally:
-        subprocess.run(["systemctl", "--user", "start", "aop-vt-listen"], stderr=subprocess.DEVNULL)
+        hold.__exit__(None, None, None)
     results.sort(key=lambda r: r["take"])
     with open(os.path.join(out, "index.jsonl"), "w") as f:
         for r in results:

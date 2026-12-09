@@ -2,6 +2,8 @@
 Description=AOP wake-word detections -> "Heard" and the wake-word hook (Aurora-AOP)
 After=graphical-session.target
 PartOf=graphical-session.target
+# The research kernel only: a kernel with /dev/aop-voicetrigger runs aop-wakeword.service instead.
+ConditionKernelVersion=!*-aopvt*
 
 [Service]
 ExecStart=%h/.local/bin/aop-vt-listen

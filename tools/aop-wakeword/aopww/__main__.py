@@ -158,6 +158,14 @@ def cmd_report(a):
     return r
 
 
+def cmd_sleep_wake(a):
+    from . import device
+    if not device.kernel_interface():
+        raise SystemExit("sleep-wake needs the kernel's /dev/aop-voicetrigger (aop_voicetrigger driver)")
+    r = device.sleep_wake(None if a.state is None else a.state == "on")
+    return r if isinstance(r, dict) else {"wakes_from_sleep": r}
+
+
 def cmd_listen(a):
     from . import device
     return device.listen(a.seconds)
@@ -320,13 +328,16 @@ def main(argv=None):
     s.add_argument("--model", help="import this CBLOB model file instead")
     s.add_argument("--note")
 
-    s = add("install", cmd_install, "put the model on the AOP now and make it the boot default (sudo)")
+    s = add("install", cmd_install, "put the model on the AOP now and make it the default")
     s.add_argument("name", nargs="?")
-    s.add_argument("--live-only", action="store_true", help="arm it now but keep the boot default")
+    s.add_argument("--live-only", action="store_true", help="arm it now, until logout or reboot; keep the default")
     s.add_argument("--siri", action="store_true", help="go back to Apple's Hey Siri model")
 
     s = add("status", cmd_status, "what the AOP is running, or where a wake word's build stands")
     s.add_argument("name", nargs="?")
+
+    s = add("sleep-wake", cmd_sleep_wake, "whether the wake word wakes the Mac from sleep (default on)")
+    s.add_argument("state", nargs="?", choices=["on", "off"])
 
     s = add("report", cmd_report, "a run's test results")
     s.add_argument("name")

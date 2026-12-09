@@ -1,0 +1,29 @@
+pkgname=aurora-aop-wakeword
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Wake word on the Always-on Processor of Apple silicon MacBooks (the "Hey Siri" engine, any phrase)'
+arch=('aarch64')
+groups=('aurora-platform-apple-silicon')
+url='https://github.com/JJRPF/Aurora-AOP/tree/main/tools/aop-wakeword'
+license=('LicenseRef-undecided')   # the repo has no LICENSE yet: the owner chooses one
+_commit=COMMIT
+depends=('python' 'systemd')
+optdepends=('libnotify: the "Heard" notification'
+            'uv: aopww setup, to make wake words (Python environment, Piper voices)'
+            'pipewire: aopww record and selftest'
+            'alsa-utils: aopww tui on the low-power microphone')
+install=aurora-aop-wakeword.install
+source=("Aurora-AOP-$_commit.tar.gz::https://codeload.github.com/JJRPF/Aurora-AOP/tar.gz/$_commit")
+sha256sums=('SKIP')
+
+check() {
+  make -C "Aurora-AOP-$_commit/tools/aop-wakeword" check
+}
+
+package() {
+  make -C "Aurora-AOP-$_commit/tools/aop-wakeword" install DESTDIR="$pkgdir" PREFIX=/usr
+  # On for every user: it holds the voice trigger, which listens only once the user installs a wake word.
+  install -Dm644 /dev/stdin "$pkgdir/usr/lib/systemd/user-preset/80-aurora-aop-wakeword.preset" <<'PRESET'
+enable aop-wakeword.service
+PRESET
+}

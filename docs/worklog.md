@@ -394,3 +394,31 @@ Running log of what was run on the machine and what it showed. Times are local.
   Hey Neon's own model). Owner held-out "Hey Aurora": 0.333 of 7 takes in both runs, 0 near misses fired.
 - Installed (run 2, threshold 1.10); back to run 1 with `aopww use hey-aurora-hey-neon --run 1`, then install.
   Not yet tested by voice. Next for Hey Neon: the owner's takes (`aopww record hey-neon`).
+
+## 2026-12-09 06:40-07:45: the voice trigger as a kernel interface, packaging, and the second check
+- Owner: options 2 (a driver interface replacing the debugfs patches), 3 (a second check on the CPU) and 4
+  (packaging), until it is ready for PRs to Aurora Silicon; reboots and audio allowed.
+- **Driver** (`~/Work/src/aop-vt`, branch `feat/aop-voice-trigger` from aurora-silicon/linux main 53264f63c34e):
+  a child driver `aop_voicetrigger`, bound by name to the `aop-voicetrigger` service device the AOP core registers
+  (a DEVICES table entry; no DT node, so every Mac whose firmware offers the service gets it). `/dev/aop-voicetrigger`
+  (misc, 0600, one opener): write() = the model (zero-padded to the 0xa000 buffer, reset/configure/start, `'lai '`
+  on), read() = 32-byte events (boottime, AOP time, start sample, score), close = reset + `'lai '` idle. A detection is
+  a wakeup event (`pm_wakeup_dev_event`); while it listens and `power/wakeup` is enabled (default), the core keeps the
+  voice trigger's endpoint running through a sleep and skips the AP idle notice (patch 0006 bits 1+2+8, the
+  combination that woke in s2idle on 12-07). Core: EPIC commands (category 0x30, reply subtype | 0x80),
+  `shared_buffer`, `service(name)`, `set_sleep_wake` on the AOP trait (default bodies keep the KUnit fake unchanged).
+  ABI: `Documentation/ABI/testing/dev-aop-voicetrigger`. Builds clean with LLVM=1 (release 7.3.0-aopvt).
+- **Userspace**: `system/aop-wakeword-listen` (stdlib Python) + user unit `aop-wakeword` + udev `uaccess` rule;
+  the model lives in `~/.local/share/aopww/` (no root). `aopww` uses `/dev/aop-voicetrigger` when it exists, else
+  the debugfs path; `aopww sleep-wake on|off`. selftest/record hold the action (a `quiet` flag) instead of stopping
+  the listener, which would stop the wake word. `make install`/`install-runtime`/`check` (6 tests);
+  `packaging/aurora-aop-wakeword/PKGBUILD` (license left open: the repo has none yet). The old units skip
+  `*-aopvt*` kernels, so this machine boots either kernel.
+- **Second check (3): blocked by design.** `harness/vt-preroll`: an `lpai` capture started at a detection (07:20:33)
+  holds only what follows the phrase (-80 dB for 3 s): `aop_lpai` drops audio from before a start, by design (the
+  capture indicator must light before any sample). A CPU re-score of the phrase needs its audio, so either a
+  continuous CPU capture (defeats the low-power point) or the firmware's history (pre-roll from before the
+  indicator: against the capture-privacy rule as it stands). A decision for the owner / Aurora, not code.
+- Found on the way: closing an `lpai` capture powers the shared `'lai '` input off, and the voice trigger is deaf
+  until re-armed (0/3 TTS selftest and 0/3 Pi plays after the 07:20 capture; 2/2 through the speakers after
+  `aop-vt-arm --reload`). The Pi's headphones were not over the Mac this morning (0/3 from the Pi after re-arming).

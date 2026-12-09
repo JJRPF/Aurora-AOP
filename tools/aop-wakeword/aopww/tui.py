@@ -295,9 +295,9 @@ class AopwwTui(App):
         self.seen = 0
 
     def ensure_scorer(self):
-        path = os.path.join(common.DEVICE_DIR, "active.bin")
-        if not os.path.exists(path):
-            path = os.path.join(common.DEVICE_DIR, "vt-model.bin")
+        path = device.active_model()
+        if path is None:
+            return
         try:
             key = (path, os.path.getmtime(path))
         except OSError:
@@ -379,8 +379,10 @@ class AopwwTui(App):
     @work(thread=True, exclusive=True, group="status")
     def refresh_status(self):
         act = device.active()
-        lst = subprocess.run(["systemctl", "--user", "is-active", "aop-vt-listen"], capture_output=True,
+        lst = subprocess.run(["systemctl", "--user", "is-active", device.listener_unit()], capture_output=True,
                              text=True).stdout.strip()
+        if lst == "active" and device.kernel_interface() and device.is_quiet():
+            lst = "held"
         vol = device._sink_volume()
         if not hasattr(self, "_state_t") or time.time() - self._state_t > 60:
             self._state_t = time.time()
@@ -401,7 +403,7 @@ class AopwwTui(App):
         if self.view_thr is not None and thr is not None and abs(self.view_thr - thr) > 1e-6:
             t.append(f"  (viewing {self.view_thr:.2f}: a applies)", "#f6ad1b")
         t.append("\nAOP: ", "dim")
-        t.append(self.aop_state, "bold green" if self.aop_state == "runn" else "bold red")
+        t.append(self.aop_state, "bold green" if self.aop_state in ("runn", "listening") else "bold red")
         t.append("   hook listener: ", "dim")
         t.append(lst, "green" if lst == "active" else "#f6ad1b")
         self.query_one("#status", Static).update(t)
@@ -673,9 +675,15 @@ class AopwwTui(App):
 
     def action_hook(self):
         on_now = self.listener == "active"
-        subprocess.run(["systemctl", "--user", "stop" if on_now else "start", "aop-vt-listen"])
-        self.log_line("hook listener stopped: detections still show here, no 'Heard' and no hook" if on_now
-                      else "hook listener started")
+        if device.kernel_interface():
+            # The listener holds the AOP's model: stopping it would stop the wake word, so the action is held.
+            device.quiet(on_now)
+            self.log_line("hook held: detections still show here, no 'Heard' and no hook" if on_now
+                          else "hook on again")
+        else:
+            subprocess.run(["systemctl", "--user", "stop" if on_now else "start", "aop-vt-listen"])
+            self.log_line("hook listener stopped: detections still show here, no 'Heard' and no hook" if on_now
+                          else "hook listener started")
         self.refresh_status()
 
     def action_thr(self, d):

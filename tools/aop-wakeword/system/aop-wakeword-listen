@@ -1,0 +1,106 @@
+#!/usr/bin/python3
+"""aop-wakeword-listen: the wake word on the AOP, for the logged-in user.
+
+Opens /dev/aop-voicetrigger, gives the AOP the active model and waits. Each detection prints one line
+("detection score=0.94 start=123456 aop_us=789") and runs the action: by default aop-wake-action, which shows
+"Heard" and runs `omarchy-hook wake-word <score> <phrase>`, where any assistant hooks in.
+
+The model is $XDG_RUNTIME_DIR/aopww/active.bin when there is one (aopww install --live-only: until logout), else
+$XDG_DATA_HOME/aopww/active.bin (aopww install), each described by the active.json beside it. Without a model
+nothing listens until one comes. SIGHUP loads the model again (aopww install sends it). While
+$XDG_RUNTIME_DIR/aopww/quiet exists detections are printed but the action is not run (aopww selftest and record).
+Closing the device stops the AOP listening, so stopping this service stops the wake word.
+
+Needs only Python's standard library.
+"""
+import errno
+import json
+import os
+import signal
+import struct
+import subprocess
+import sys
+
+DEV = os.environ.get("AOP_WAKEWORD_DEVICE") or "/dev/aop-voicetrigger"
+DATA = os.path.join(os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share"), "aopww")
+RUN = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}", "aopww")
+QUIET = os.path.join(RUN, "quiet")
+ACTION = os.environ.get("AOP_WAKEWORD_ACTION") or "aop-wake-action"
+# A phrase is sometimes detected twice in a row; detections closer than this are one.
+GAP = float(os.environ.get("AOP_WAKEWORD_GAP", "2"))
+# struct Event (Documentation/ABI/testing/dev-aop-voicetrigger): boottime ns, AOP time us, start sample, score bits
+EVENT = struct.Struct("<QQQfI")
+
+
+def events(buf):
+    """The detections in what one read() returned: (boottime s, AOP time us, start sample, score)."""
+    for off in range(0, len(buf) - EVENT.size + 1, EVENT.size):
+        boot_ns, aop_us, start, score, _ = EVENT.unpack_from(buf, off)
+        yield boot_ns / 1e9, aop_us, start, score
+
+
+def log(msg):
+    print(msg, flush=True)
+
+
+def model_path():
+    if os.environ.get("AOP_WAKEWORD_MODEL"):
+        return os.environ["AOP_WAKEWORD_MODEL"]
+    live = os.path.join(RUN, "active.bin")
+    return live if os.path.exists(live) else os.path.join(DATA, "active.bin")
+
+
+def phrase():
+    try:
+        with open(os.path.splitext(model_path())[0] + ".json") as f:
+            return json.load(f).get("phrase") or "Wake word"
+    except (OSError, ValueError):
+        return "Wake word"
+
+
+def load(fd):
+    """Gives the AOP the active model; returns whether it listens."""
+    path = model_path()
+    try:
+        with open(path, "rb") as f:
+            model = f.read()
+    except OSError:
+        log(f"no model at {path}: not listening (aopww install NAME)")
+        return False
+    try:
+        os.write(fd, model)
+    except OSError as e:
+        log(f"model {path} ({len(model)} bytes) not taken: {e.strerror}")
+        return False
+    log(f"listening for {phrase()!r} ({len(model)} byte model)")
+    return True
+
+
+def main():
+    try:
+        fd = os.open(DEV, os.O_RDWR | os.O_CLOEXEC)
+    except OSError as e:
+        # A kernel without the voice trigger: nothing to do (the unit is skipped then anyway).
+        log(f"{DEV}: {e.strerror}")
+        sys.exit(0 if e.errno == errno.ENOENT else 1)
+    # Without a model the read below just waits; aopww install's SIGHUP loads one. The handler must interrupt the
+    # blocked read so that it runs at once.
+    signal.signal(signal.SIGHUP, lambda *_: load(fd))
+    signal.siginterrupt(signal.SIGHUP, True)
+    load(fd)
+    last = 0.0
+    while True:
+        buf = os.read(fd, EVENT.size * 16)
+        for t, aop_us, start, score in events(buf):
+            log(f"detection score={score:.3f} start={start} aop_us={aop_us}")
+            if t - last < GAP or os.path.exists(QUIET):
+                continue
+            last = t
+            subprocess.Popen([ACTION, f"{score:.2f}", phrase()])
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        sys.exit(0)

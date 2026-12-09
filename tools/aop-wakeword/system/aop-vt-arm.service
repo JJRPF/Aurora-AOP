@@ -3,6 +3,8 @@ Description=Arm the AOP voice trigger with the installed wake word (Aurora-AOP)
 After=systemd-modules-load.service sys-kernel-debug.mount
 ConditionPathExists=|/var/lib/aurora-aop/active.bin
 ConditionPathExists=|/var/lib/aurora-aop/vt-model.bin
+# The research kernel only: a kernel with /dev/aop-voicetrigger runs aop-wakeword.service instead.
+ConditionKernelVersion=!*-aopvt*
 
 [Service]
 Type=oneshot

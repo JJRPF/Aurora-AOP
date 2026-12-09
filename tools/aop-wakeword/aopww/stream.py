@@ -157,19 +157,6 @@ def level_db(x):
 
 
 def follow_detections(callback, stop):
-    """Calls callback({time, score, start_sample}) for each new-detection report the AOP sends (from the kernel log)."""
-    p = subprocess.Popen(["journalctl", "-k", "-f", "-n", "0", "-o", "short-unix"], stdout=subprocess.PIPE,
-                         stderr=subprocess.DEVNULL, text=True)
-    try:
-        for line in p.stdout:
-            if stop.is_set():
-                break
-            if "aop-voicetrigger report" not in line or "[" not in line:
-                continue
-            x = bytes(int(v, 16) for v in line.split("[", 1)[1].strip().rstrip("]").split(", "))
-            score = float(np.frombuffer(x[40:44], "<f4")[0])
-            if int.from_bytes(x[16:24], "little") < 32000 and score > 0:
-                callback({"time": float(line.split()[0]), "score": round(score, 3),
-                          "start": int.from_bytes(x[8:16], "little")})
-    finally:
-        p.terminate()
+    """Calls callback({time, score, start}) for each new detection the AOP makes (see device.follow)."""
+    from . import device
+    device.follow(callback, stop)

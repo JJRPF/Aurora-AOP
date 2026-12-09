@@ -1,0 +1,12 @@
+Boot resume for the aop_voicetrigger test boot (2026-12-09; owner allowed reboots and audio). This boot should be the
+test kernel (/OmarchyAopVT, uname -r *-aopvt*); aopvt-restore-default.service has already put limine's default back to
+/OmarchyAurora, so the next boot is the normal one.
+1. rm ~/.local/state/aurora-aop/resume
+2. uname -r; cat /var/lib/aurora-aop/vt-kernel/restore.log; journalctl -k -b | grep -iE "aop_voicetrigger|voicetrigger|panic|BUG|Oops" | head -40
+3. If it is the test kernel: run harness/vt-kernel/test.sh sleep (audible: clips through the speakers; the Pi plays during an
+   s2idle sleep that a 120 s alarm ends) and read data/vt-kernel/<stamp>/summary.txt. If it is NOT the test kernel, the
+   test boot failed: read journalctl -k -b -1 and the restore log, and fix before trying again.
+4. Fix what failed in ~/Work/src/aop-vt (rebuild, uki.sh build/arm, reboot again with harness/reboot/reboot.sh) or go on:
+   log the run in docs/worklog.md, then the commits (Signed-off-by only, no AI attribution in the kernel tree), the
+   evidence and the PR text, then reboot to /OmarchyAurora and run `sudo bash harness/vt-kernel/uki.sh remove` only
+   after the PRs are ready. The owner wanted everything ready to open PRs to Aurora Silicon; ask before opening them.

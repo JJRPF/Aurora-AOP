@@ -25,7 +25,20 @@ for v in en_US/amy/medium en_US/joe/medium en_US/lessac/medium en_US/ryan/medium
   done
 done
 
-if [ "${1:-}" = --system ]; then
+if [ "${1:-}" = --system ] && { [ -e /dev/aop-voicetrigger ] || modinfo aop_voicetrigger >/dev/null 2>&1; }; then
+  # The kernel's /dev/aop-voicetrigger: the session service holds the model, no root at run time.
+  if [ -f "$T/Makefile" ]; then              # a checkout; a package has installed these already
+    sudo make -s -C "$T" install-runtime
+    sudo udevadm control --reload
+    sudo udevadm trigger --action=change --subsystem-match=misc --sysname-match=aop-voicetrigger
+  fi
+  sudo systemctl disable --now aop-vt-arm.service 2>/dev/null || true
+  systemctl --user disable --now aop-vt-listen.service 2>/dev/null || true
+  systemctl --user daemon-reload
+  systemctl --user enable --now aop-wakeword.service
+  echo "system: aop-wakeword (session) installed; aopww install NAME gives it a model"
+elif [ "${1:-}" = --system ]; then
+  # The research kernel's debugfs (patches/): root arms the model at boot.
   S=$T/system
   sudo install -m755 "$S/aop-vt-arm" "$S/aop-vt-call" /usr/local/bin/
   sudo install -m644 "$S/aop-vt-arm.service" /etc/systemd/system/

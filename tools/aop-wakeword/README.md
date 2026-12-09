@@ -32,13 +32,14 @@ goes to stderr.
 
 | Command | What it does |
 |---|---|
-| `setup [--system] [--voices-from DIR]` | Python environment (uv) and the eight Piper voices; `--system` installs `aop-vt-arm` (boot, root), `aop-vt-listen` and `aop-wake-action` (your session) |
+| `setup [--system] [--voices-from DIR]` | Python environment (uv) and the eight Piper voices; `--system` installs the session service `aop-wakeword` on a kernel with `/dev/aop-voicetrigger`, else (the research kernel) `aop-vt-arm` (boot, root) and `aop-vt-listen` |
 | `new "PHRASE" [--confusable "..."]` | Starts a wake word. The near misses are found automatically: every word of the system word list is turned into phonemes, and the closest ones stand in for the phrase's own words ("Hey Laura", "Hey Nora", "Hey Flora" for "Hey Aurora") |
 | `synth NAME [--pos 6000 --neg 6000]` | Generates synthetic speech: the phrase in eight voices (hundreds of speakers) at several speeds. Negatives are 45% near misses, 15% other assistants' wake words, 20% random words and 20% ordinary sentences |
 | `record NAME [--takes 30]` | A prompted session in a terminal. It records 6 s of your room, then about two thirds wake word (said normally, quietly, quickly, slowly, turned away, from 2 m, casually) and one third near misses. Each take is checked, and bad ones (silent, clipped, cut off) are asked again at the end. Run from an agent, it opens a terminal on the desktop and waits for the session to finish |
 | `train NAME [--steps 40000]` | About 11 min. Trains on everything (your takes count 30x), tests on held-out audio, and picks the threshold |
 | `build "PHRASE"\|NAME [--install] [--background]` | `new` + `synth` (to 6000/6000) + `train` (+ `install`). `--background` runs it detached under a memory cap; poll `status NAME` |
-| `install NAME [--live-only]` / `install --siri` | Puts the model on the AOP now and makes it the boot default. `--live-only` keeps the boot default; `--siri` goes back to Apple's model |
+| `install NAME [--live-only]` / `install --siri` | Puts the model on the AOP now and makes it the default. `--live-only` lasts until logout or reboot; `--siri` goes back to Apple's model (where its file is on the machine) |
+| `sleep-wake [on\|off]` | Whether a detection wakes the Mac from sleep (the kernel interface only; default on) |
 | `use NAME [--run N] [--threshold T] [--model FILE]` | Chooses a run, changes the threshold without retraining, or imports a model file |
 | `status [NAME]` | Without a name: the armed wake word, the AOP's state, the services, recent detections. With a name: where its build stands; while it generates speech, `synth` has the clips made, the rate, the time left and the last clip |
 | `report NAME [--full]` | A run's test results: recall and false alarms around the chosen threshold, and your held-out takes |
@@ -148,6 +149,26 @@ Your own held-out takes (every 4th) are scored separately: `owner_recall`.
 
 ## On the machine
 
+There are two ways to run a wake word, and `aopww` uses whichever the kernel offers.
+
+**The kernel's voice trigger** (`aop_voicetrigger`, `/dev/aop-voicetrigger`; see the kernel's
+`Documentation/ABI/testing/dev-aop-voicetrigger`). No root at run time:
+
+| Path | What |
+|---|---|
+| `~/.local/share/aopww/active.bin`, `active.json` | Your wake word (`aopww install`) |
+| `$XDG_RUNTIME_DIR/aopww/active.bin` | A live-only one (`install --live-only`), used first, gone at logout |
+| `aop-wakeword-listen`, `aop-wakeword.service` (user) | Holds the device open with the model; logs `detection score=... start=...` per detection and runs `aop-wake-action` once per phrase. Stopping it stops the wake word. `reload` (SIGHUP) loads the model again |
+| `aop-wake-action` | Shows "Heard", then runs `omarchy-hook wake-word <score> <phrase>` (hooks in `~/.config/omarchy/hooks/wake-word.d/`) |
+| `70-aop-voicetrigger.rules` | The device belongs to the user at the seat (`uaccess`), like the microphones |
+| `/sys/bus/platform/devices/aop_voicetrigger*/power/wakeup` | `enabled` (default): a detection wakes the Mac from suspend-to-idle |
+
+Install it with `make install` (or `make install-runtime` for the listener alone; packages: `DESTDIR`, `PREFIX=/usr`),
+or `aopww setup --system`. `packaging/aurora-aop-wakeword/PKGBUILD` packages it for Aurora's Arch images.
+`make check` runs the listener's tests (standard library only).
+
+**The research kernel's debugfs** (patches 0001, 0003, 0004 and 0005 in `patches/`), root at boot:
+
 | Path | What |
 |---|---|
 | `/var/lib/aurora-aop/active.bin`, `active.json` | The wake word the AOP runs, armed at boot by `aop-vt-arm.service` |
@@ -155,9 +176,12 @@ Your own held-out takes (every 4th) are scored separately: `owner_recall`.
 | `/var/lib/aurora-aop/vt-model.bin` | Apple's "Hey Siri", used when there is no `active.bin` (local only, never committed) |
 | `/usr/local/bin/aop-vt-arm` | Arms the trigger: configure (the model, in a 0xa000 DMA buffer), start, `'lai '` on. `--reload` swaps models live; `--state` prints the state |
 | `~/.local/bin/aop-vt-listen` | Reads the AOP's reports from the kernel log and calls `aop-wake-action` once per phrase |
-| `~/.local/bin/aop-wake-action` | Shows "Heard", then runs `omarchy-hook wake-word <score> <phrase>` (hooks in `~/.config/omarchy/hooks/wake-word.d/`) |
 
-The armed trigger needs the Aurora-AOP `aop.ko` (patches 0001, 0003, 0004 and 0005 in `patches/`).
+Both units skip kernels named `*-aopvt*` (the voice-trigger test kernel), and `aop-wakeword.service` skips a kernel
+without the device, so one machine can boot either.
+
+Capturing from the low-power microphone (`lpai`) switches the shared `'lai '` input off when the capture ends, and the
+voice trigger stops hearing until its model is loaded again (`systemctl --user reload aop-wakeword`).
 
 ## Privacy
 

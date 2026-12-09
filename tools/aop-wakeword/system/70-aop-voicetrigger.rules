@@ -1,0 +1,3 @@
+# The AOP's wake-word detector belongs to the user at the seat, like the microphones: their session's
+# aop-wakeword service gives it the model and hears the detections.
+KERNEL=="aop-voicetrigger", SUBSYSTEM=="misc", TAG+="uaccess"
