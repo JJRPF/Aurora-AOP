@@ -1,0 +1,2 @@
+Dec 09 07:42:11.066329 omarchy kernel: apple_aop 2a6c00000.aop: EPIC call 0x24 on channel 268435470 timed out after 5000 ms
+Dec 09 07:42:11.066766 omarchy kernel: aop_voicetrigger aop_voicetrigger.6.auto: engine not stopped (ETIMEDOUT): its model buffer is kept

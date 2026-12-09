@@ -1,0 +1,19 @@
+PASS kernel: 7.3.0-aopvt+
+PASS module: loaded
+PASS devnode: 660 root
+PASS uaccess: jjr has rw
+PASS wakeup: enabled
+FAIL listening: Started Wake word on the Apple AOP: "Heard" and the wake-word hook. model /home/jjr/.local/share/aopww/active.bin (40960 bytes) not taken: Connection timed out 
+PASS second-open: EBUSY
+FAIL detect: 0/3 plays
+FAIL swap: no listening line
+FAIL detect-after-swap: 0/2
+PASS stop: no warning
+INFO stopped: kernel log lines while stopped: 6
+FAIL detect-after-restart: 0/2
+FAIL lpai: ALSA lib confmisc.c:165:(snd_config_get_card) [error.core] Cannot get card index for AppleJ414HPAI
+arecord: main:850: audio open error: No such device
+INFO after-lpai: 0/2 detections after an lpai capture (0 = the input stayed off)
+INFO sleep: entry 1796820195.180728 exit 1796820305.481938 first-play 1796820229.465447365 (slept 110.3s; alarm at 120 s)
+PASS failed-units: 0
+INFO kernel-errors: 2 kinds not in the previous boot (see kerr-new.txt)

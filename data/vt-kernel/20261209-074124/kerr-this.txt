@@ -1,0 +1,4 @@
+Dec N N:N:N omarchy kernel: aop_voicetrigger aop_voicetrigger.N.auto: engine not stopped (ETIMEDOUT): its model buffer is kept
+Dec N N:N:N omarchy kernel: apple_aop X.aop: EPIC call NxN on channel X timed out after N ms
+Nov N N:N:N archlinux kernel: platform X.input: still using legacy "apple,dma-range" property
+Nov N N:N:N archlinux kernel: platform X.mtp: still using legacy "apple,dma-range" property

@@ -73,7 +73,8 @@ T=$(date +%s.%N); play 2; sleep 2
 N=$(dets_since $T); [ "$N" -ge 1 ] && res PASS detect-after-restart "$N/2" || res FAIL detect-after-restart "$N/2"
 
 # 6. the low-power microphone after the voice trigger's input was powered down and up
-arecord -q -D hw:AppleJ414HPAI,1 -f S16_LE -r 16000 -c 3 -d 2 $OUT/lpai.wav 2> $OUT/lpai.err
+LPAI=$(arecord -l | awk '/\[lpai|lpai \[/ {sub(":","",$2); print "hw:"$2","substr($8,1,1); exit}')
+arecord -q -D "${LPAI:-hw:0,1}" -f S16_LE -r 16000 -c 3 -d 2 $OUT/lpai.wav 2> $OUT/lpai.err
 [ "$(stat -c %s $OUT/lpai.wav 2>/dev/null || echo 0)" -gt 100000 ] && res PASS lpai "$(stat -c %s $OUT/lpai.wav) bytes" || res FAIL lpai "$(cat $OUT/lpai.err)"
 # closing lpai powers the shared 'lai ' input down (aop_lpai); reload gives it back to the voice trigger
 T=$(date +%s.%N); play 2; sleep 2; N=$(dets_since $T)

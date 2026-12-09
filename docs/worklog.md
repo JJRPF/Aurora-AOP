@@ -422,3 +422,11 @@ Running log of what was run on the machine and what it showed. Times are local.
 - Found on the way: closing an `lpai` capture powers the shared `'lai '` input off, and the voice trigger is deaf
   until re-armed (0/3 TTS selftest and 0/3 Pi plays after the 07:20 capture; 2/2 through the speakers after
   `aop-vt-arm --reload`). The Pi's headphones were not over the Mac this morning (0/3 from the Pi after re-arming).
+- **Test boot 1** (07:40, kernel at the first version of the commits, default cmdline, `data/vt-kernel/20261209-074124`):
+  probe fine (engine `redy`), `/dev/aop-voicetrigger` 0660 with the user's uaccess ACL, power/wakeup enabled,
+  second open EBUSY, 0 failed units. The model was taken (configure's 0xa2 reply matched), but start (0x23) and
+  reset (0x24) timed out: the firmware answers them as 0xa3/0xa4, which the core dropped (patch 0004 had accepted
+  any bit-7 reply on the voice-trigger channel). Fix: every call on a non-v4 endpoint also expects its own subtype
+  | 0x80 (the EPIC convention: 0x04/0x84, 0x0a/0x8a, 0x20/0xa0 are already in the table), folded into the core
+  commit. The lpai check failed only because as/main names the card `AppleJ414Mic`; the sleep (110 s) was ended
+  by the alarm, as expected with nothing listening. Boot 2 armed.

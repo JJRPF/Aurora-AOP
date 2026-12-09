@@ -1,0 +1,2 @@
+ALSA lib confmisc.c:165:(snd_config_get_card) [error.core] Cannot get card index for AppleJ414HPAI
+arecord: main:850: audio open error: No such device
