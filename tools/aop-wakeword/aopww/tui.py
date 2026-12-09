@@ -35,6 +35,9 @@ SPEC_COLORS = ["#0b0d17", "#1b1f4a", "#2c2f7a", "#47308f", "#6a2c8f", "#8f2b7d",
                "#f6ad1b", "#f9dc5c", "#fdfbd4"]
 
 
+LOSS_AVG_N = 10      # loss readings in the TUI's running average
+
+
 def run_cli(*args, timeout=None):
     r = subprocess.run([AOPWW, *args, "--json"], capture_output=True, text=True, timeout=timeout,
                        stdin=subprocess.DEVNULL)
@@ -194,7 +197,7 @@ class AopwwTui(App):
     #dets { height: 1fr; min-height: 6; }
     #ww-table { height: auto; max-height: 14; }
     #ww-detail { height: 1fr; }
-    #builds { height: auto; max-height: 20; }
+    #builds { height: auto; max-height: 32; }
     #buildlog { height: 1fr; }
     """
     BINDINGS = [
@@ -521,6 +524,52 @@ class AopwwTui(App):
         bars = "▁▂▃▄▅▆▇█"
         return "".join(bars[int((v - lo) / (hi - lo + 1e-9) * 7)] for v in vals)
 
+    @staticmethod
+    def _running_avg(vals, n=None):
+        n = n or LOSS_AVG_N
+        return [sum(vals[max(0, i - n + 1):i + 1]) / (i + 1 - max(0, i - n + 1)) for i in range(len(vals))]
+
+    @staticmethod
+    def _loss_chart(vals, avg, width=72, height=8):
+        """The loss as dim bars (one per logged step, every 1000 steps), with its running average drawn over them as
+        a bright line; y axis from the lowest to the highest value shown."""
+        t = Text()
+        vals, avg = vals[-width:], avg[-width:]
+        if not vals:
+            return t
+        # the first readings (step 0: about 1.8) would squash the rest into one row: scale to the readings after
+        # the warm-up and clip the early spike at the top (marked ▲)
+        # (the average carries that spike for LOSS_AVG_N readings, so skip those too once there are enough)
+        skip = LOSS_AVG_N if len(vals) > 2 * LOSS_AVG_N else 3 if len(vals) > 8 else 0
+        body = vals[skip:] + avg[skip:]
+        lo, hi = min(body), max(body)
+        pad = (hi - lo) * 0.05 or 1e-3
+        lo, hi = lo - pad, hi + pad
+        span = hi - lo
+        clipped = [v > hi for v in vals]
+        eighths = " ▁▂▃▄▅▆▇█"
+        line = "⎽⎼─⎻⎺"                                  # five heights within one cell, low to high
+        bar_h = [max(0.0, (v - lo) / span * height) for v in vals]   # in cells, 0..height
+        avg_h = [max(0.0, min((a - lo) / span * height, height - 1e-6)) for a in avg]
+        for row in range(height - 1, -1, -1):
+            label = f"{hi:6.3f} " if row == height - 1 else f"{lo:6.3f} " if row == 0 else " " * 7
+            t.append("  " + label + "│", "dim")
+            for b, a, c in zip(bar_h, avg_h, clipped):
+                fill = max(0.0, min(1.0, b - row))
+                ch = eighths[int(round(fill * 8))]
+                if c and row == height - 1 and int(a) != row:
+                    t.append("▲", "#a08840")
+                elif int(a) == row:
+                    glyph = line[min(4, int((a - row) * 5))]
+                    t.append(glyph, "bold #ffb020 on #4a3c18" if fill >= 0.5 else "bold #ffb020")
+                else:
+                    t.append(ch, "#6b5a2e")
+            t.append("\n")
+        t.append("  " + " " * 7 + "└" + "─" * len(vals) + "\n", "dim")
+        t.append("  " + " " * 8 + f"last {len(vals)} readings, one per 1000 steps (bars: batch loss; line: running "
+                 f"average)\n", "dim")
+        return t
+
     def refresh_builds(self):
         units = subprocess.run(["systemctl", "--user", "list-units", "--plain", "--no-legend", "--state=active",
                                 "aopww-build-*"], capture_output=True, text=True).stdout.split("\n")
@@ -587,8 +636,10 @@ class AopwwTui(App):
                         if not h or h[-1] != st["loss"]:
                             h.append(st["loss"])
                         hist = h
-                    t.append(f"  loss {st['loss']:.3f}  ", "")
-                    t.append(self._spark(hist) + "\n", "#e0b050")
+                    avg = self._running_avg(hist)
+                    t.append(f"  loss {st['loss']:.3f}", "")
+                    t.append(f"   running average (last {LOSS_AVG_N}) {avg[-1]:.3f}\n", "bold #ffb020")
+                    t.append(self._loss_chart(hist, avg))
                 if st.get("run"):
                     t.append(f"  run {st['run']}\n", "dim")
             else:

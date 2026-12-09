@@ -87,7 +87,8 @@ aopww build hey-aurora-hey-neon --install      # trains (about 15 min) and insta
 - memory against its 16 GB cap, and CPU cores busy;
 - speech generation: clips made of the total (positives, negatives), clips per second, and the clip written last
   (text, voice, speed);
-- training: the pass, the step, the loss with its recent history, then testing;
+- training: the pass, the step, the loss as an 8-row chart (each reading a bar, one per 1000 steps) with its
+  running average over the last 10 readings drawn on top, then testing;
 - time left and when it should be done. During generation that is generation plus an estimate of the training
   (about 55 s per 1000 clips).
 
