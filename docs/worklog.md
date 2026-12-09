@@ -512,3 +512,15 @@ privacy indicator with the low-power microphone's color.
   J414s auto mode records nothing (indicator "none").
 - Next: test boot 3 at this head (test.sh sleep: plus poll-idle, bad-model, poll-ready, check-mode, after-resume,
   second-check), then a second look by both reviewers at the fixes.
+
+## 2026-12-09 13:42-15:01: test boot 3 ran the old kernel; fixed, boot 3b
+
+- The 13:42 boot ran build #5 (13:18), not the reviewed head: the background build had failed at modpost
+  (`aop_voicetrigger.ko: __udivti3 undefined`, a u128 division in the new timestamp), and `systemd-run` without
+  `--pipe` had sent make's output to the journal, so its log was empty and the failure went unseen; uki.sh packed the
+  old Image. The new listener (select on the device) then spun at 100% CPU for 70 min on that kernel without
+  poll(). Stopped; no tests run on it.
+- Fixed: the timestamp in u64 as aop_lpai does (folded into the driver commit, head 772e2634b1a2); builds now use
+  `--pipe`; uki.sh refuses an Image older than any file the branch changes. Build #7 (14:59) is in the UKI.
+- The resume hook found the restored pane but send-text failed (pane_not_found, herdr still restoring it): it now
+  retries for 30 s.

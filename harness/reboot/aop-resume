@@ -55,7 +55,11 @@ print(f(json.load(sys.stdin)) or "")' 2>/dev/null)
     log "no restored pane: started claude --resume $SID in new workspace ($np)"
     exit 0
 fi
-r=$($H pane send-text "$pane" "$MSG" 2>&1); case "$r" in *error*) log "send-text to $pane failed: $r"; exit 1 ;; esac
+# a restored pane is listed a moment before it takes input: try for up to 30 s
+for _ in $(seq 1 15); do
+    r=$($H pane send-text "$pane" "$MSG" 2>&1); case "$r" in *error*) sleep 2 ;; *) r=""; break ;; esac
+done
+[ -z "$r" ] || { log "send-text to $pane failed: $r"; exit 1; }
 for k in $(seq 1 10); do
     sleep 2; $H pane send-keys "$pane" enter >/dev/null 2>&1; sleep 3
     [ "$(status_of "$pane")" != idle ] && { log "resume prompt sent to $pane"; exit 0; }

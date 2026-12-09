@@ -1,4 +1,4 @@
-Boot resume for aop_voicetrigger test boot 3 (2026-12-09; owner allowed reboots and audio). Kernel head 46f200c03276
+Boot resume for aop_voicetrigger test boot 3b (2026-12-09; owner allowed reboots and audio). Kernel head 772e2634b1a2 (build #7)
 (4 commits on as/main a7ca1aff19bb: miscdevice poll, per-slot reply matching, core API, driver) after both reviews'
 fixes; the session listener in /usr/local is the production repo's b4f8274. This boot should be the test kernel
 (/OmarchyAopVT, uname -r *-aopvt*); aopvt-restore-default.service has already put limine's default back to
