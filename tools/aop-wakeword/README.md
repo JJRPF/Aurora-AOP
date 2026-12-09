@@ -39,7 +39,7 @@ goes to stderr.
 | `train NAME [--steps 40000]` | About 11 min. Trains on everything (your takes count 30x), tests on held-out audio, and picks the threshold |
 | `build "PHRASE"\|NAME [--install] [--background]` | `new` + `synth` (to 6000/6000) + `train` (+ `install`). `--background` runs it detached under a memory cap; poll `status NAME` |
 | `install NAME [--live-only]` / `install --siri` | Puts the model on the AOP now and makes it the default. `--live-only` lasts until logout or reboot; `--siri` goes back to Apple's model (where its file is on the machine) |
-| `sleep-wake [on\|off]` | Whether a detection wakes the Mac from sleep (the kernel interface only; default on) |
+| `sleep-wake [on\|off]` | Whether the AOP keeps listening through suspend-to-idle, as a wake source (the kernel interface only; default on) |
 | `use NAME [--run N] [--threshold T] [--model FILE]` | Chooses a run, changes the threshold without retraining, or imports a model file |
 | `status [NAME]` | Without a name: the armed wake word, the AOP's state, the services, recent detections. With a name: where its build stands; while it generates speech, `synth` has the clips made, the rate, the time left and the last clip |
 | `report NAME [--full]` | A run's test results: recall and false alarms around the chosen threshold, and your held-out takes |
@@ -161,7 +161,7 @@ There are two ways to run a wake word, and `aopww` uses whichever the kernel off
 | `aop-wakeword-listen`, `aop-wakeword.service` (user) | Holds the device open with the model; logs `detection score=... start=...` per detection and runs `aop-wake-action` once per phrase. Stopping it stops the wake word. `reload` (SIGHUP) loads the model again |
 | `aop-wake-action` | Shows "Heard", then runs `omarchy-hook wake-word <score> <phrase>` (hooks in `~/.config/omarchy/hooks/wake-word.d/`) |
 | `70-aop-voicetrigger.rules` | The device belongs to the user at the seat (`uaccess`), like the microphones |
-| `/sys/bus/platform/devices/aop_voicetrigger*/power/wakeup` | `enabled` (default): a detection wakes the Mac from suspend-to-idle |
+| `/sys/bus/platform/devices/aop_voicetrigger*/power/wakeup` | `enabled` (default): the AOP keeps listening through suspend-to-idle, and a detection is a wakeup event |
 
 Install it with `make install` (or `make install-runtime` for the listener alone; packages: `DESTDIR`, `PREFIX=/usr`),
 or `aopww setup --system`. `packaging/aurora-aop-wakeword/PKGBUILD` packages it for Aurora's Arch images.
@@ -201,6 +201,10 @@ with `systemctl --user edit aop-wakeword`) is one of:
   is when `/sys/class/sound/pcmC<card>D<dev>c/capture_privacy_indicator` reads `kernel`;
 - `on`: records anyway, for a desktop that shows its own indicator from that PCM's `capture_active`;
 - `off`: never.
+
+When the indicator goes away during a recording, or `arecord` fails, recording pauses for a minute, then longer each
+time, up to 15 minutes: closing the microphone sets its indicator back, so trying again at once would open and close it
+over and over.
 
 The audio stays in the listener's memory and is never written anywhere.
 

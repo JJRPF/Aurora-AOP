@@ -555,3 +555,22 @@ privacy indicator with the low-power microphone's color.
   from b4f8274 (sha SKIP for the local archive).
 - Review bundle round 2 in `~/Work/review-20261209` (round 1 moved to `round1/`): an independent Opus session and
   Gemini Neon review the fixes.
+
+## 2026-12-09 — second reviews (Opus, Gemini Neon): CHANGES NEEDED; fixes, test boot 3d armed
+
+Both second reviews found the resume work item unsafe: it ran on the non-freezable, deprecated `system_wq` (the
+evidence of boot 3c has the "enqueued on deprecated workqueue" warning, which test.sh missed because it counted only
+errors), nothing drained it at unbind (module-unload use-after-free), and a sleep beginning during the re-arm made it
+leak the model buffer and stop listening for good, silently. Fixed in the driver (head 4e56f4c6f51e): an owned ordered
+workqueue drained in a `suspend` callback and destroyed before `vt` drops; EAGAIN keeps listening and leaves the
+re-arm to the next resume; other failures stop listening and are reported once (read() EIO, poll() POLLERR); buffers
+are forgotten only when the configure may have reached the firmware (not EAGAIN/ENODEV/ENOMEM); a failed write()
+stops the model in use, as the ABI says; read() puts back records it could not copy. ABI doc: EFAULT, EIO/POLLERR,
+the score field marked informative (the first report after each model write reads negative on J414s: seen 5 times in
+this boot's journal, always the first), the v4 list (T8140, T8142, T8152, T6050), s2idle only.
+Listener (production 1ba6961, 24 tests): recording pauses with a 1-15 min back-off instead of re-opening lpai every
+2 s; non-blocking reads; S32_LE fallback; indicator fd closed; a detection with no fresh audio is not checked;
+removing the model and reloading closes the device; EIO reloads the model; ENODEV exits for systemd; SIGHUP handler
+before open. README: no claim that a detection wakes the Mac. test.sh: records the tested commit (head.txt) and fails
+on any warning from the driver except the refusal it provokes. Kept: MAINTAINERS lists the driver beside aop.rs (the
+section the core is in); the s2idle power cost is not measured (said in the PR).

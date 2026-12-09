@@ -24,6 +24,7 @@ play() {        # $1 = times; through the Mac's speakers at 0.6, then the old vo
 klog() { journalctl -k --since "@${1%.*}" -o short-precise | grep -iE "aop_voicetrigger|voicetrigger|apple_aop" ; }
 
 uname -r > $OUT/uname.txt
+{ git -C ~/Work/src/aop-vt log -1 --format='%H %s'; modinfo -F srcversion aop_voicetrigger; } > $OUT/head.txt 2>&1
 case $(uname -r) in *-aopvt*) res PASS kernel "$(uname -r)";; *) res FAIL kernel "$(uname -r) is not the test kernel"; exit 1;; esac
 T=$(date +%s.%N)
 journalctl -k -b -o short-precise | grep -iE "aop_voicetrigger|voicetrigger" > $OUT/probe.log
@@ -161,5 +162,10 @@ journalctl -k -b -1 -p err -o short | norm > $OUT/kerr-prev.txt
 comm -23 $OUT/kerr-this.txt $OUT/kerr-prev.txt > $OUT/kerr-new.txt
 NE=$(grep -c . $OUT/kerr-new.txt)
 [ "$NE" = 0 ] && res PASS kernel-errors "0 new" || res INFO kernel-errors "$NE kinds not in the previous boot (see kerr-new.txt)"
+# the drivers' own warnings: any but the refusal step 5b provokes fails
+journalctl -k -b 0 -p warning -o cat | grep -E "aop_voicetrigger|\[aop_voicetrigger\]" \
+	| grep -v "model refused" > $OUT/kwarn-driver.txt
+NW=$(grep -c . $OUT/kwarn-driver.txt)
+[ "$NW" = 0 ] && res PASS driver-warnings 0 || res FAIL driver-warnings "$NW (see kwarn-driver.txt)"
 $AOPWW --json status > $OUT/status.json 2>&1
 echo "$OUT"
