@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """aopww tui: watch the wake word work, test it, and build new ones.
 
 Tabs:
@@ -12,7 +13,6 @@ import datetime
 import json
 import os
 import subprocess
-import sys
 import threading
 import time
 

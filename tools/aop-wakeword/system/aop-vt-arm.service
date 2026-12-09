@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 [Unit]
 Description=Arm the AOP voice trigger with the installed wake word (Aurora-AOP)
 After=systemd-modules-load.service sys-kernel-debug.mount

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Live audio for the TUI: a microphone reader and a streaming copy of the AOP's decoder.
 
 The scorer is the offline engine fed frame by frame: the same front end, 19-frame context, network and HMM as the AOP,
@@ -5,15 +6,28 @@ so the score it shows is what the AOP would compute on this audio (on the AOP's 
 it hears the low-power path, before PipeWire's processing).
 """
 import collections
+import os
 import subprocess
 import threading
-import time
 
 import numpy as np
 
 from . import engine as V
 
 SR = 16000
+
+
+def lpai_device(asound="/proc/asound"):
+    """The ALSA device of the AOP's low-power microphone: the capture PCM whose id is "lpai" (hw:CARD,DEV)."""
+    import glob
+    for info in sorted(glob.glob(os.path.join(asound, "card*", "pcm*c", "info"))):
+        try:
+            fields = dict(l.split(": ", 1) for l in open(info).read().splitlines() if ": " in l)
+        except OSError:
+            continue
+        if fields.get("id") == "lpai":
+            return f"hw:{fields.get('card', '0')},{fields.get('device', '1')}"
+    return "hw:0,1"
 
 
 class Mic:
@@ -34,7 +48,7 @@ class Mic:
         if self.source == "lpai":
             # 3 channels is the only format lpai offers; channel 0 is kept. Very quiet (about -75 dBFS in a quiet
             # room), so the TUI shows it with gain.
-            return ["arecord", "-q", "-D", "hw:CARD=AppleJ414HPAI,DEV=1", "-f", "S16_LE", "-r", "16000", "-c", "3",
+            return ["arecord", "-q", "-D", lpai_device(), "-f", "S16_LE", "-r", "16000", "-c", "3",
                     "-t", "raw", "-"], 3
         return ["pw-record", "--raw", "--rate", "16000", "--channels", "1", "--format", "s16", "-"], 1
 

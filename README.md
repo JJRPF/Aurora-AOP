@@ -35,3 +35,15 @@ The full write-up is [docs/aop-research.md](docs/aop-research.md) and
 
 Push straight to `main`. No branches or PRs; there is no fixed divide between tasks.
 See [AGENTS.md](AGENTS.md).
+
+## License
+
+As [Aurora-DeepIdle](https://github.com/JJRPF/Aurora-DeepIdle):
+
+- **Kernel changes** (`patches/`, and the driver on the kernel branch) are under the kernel's license, GPL-2.0.
+- **DTS files** (`dts/`), when there are any, are `GPL-2.0+ OR MIT`, as their SPDX lines will say.
+- **Tools and harness scripts** (`tools/`, `harness/`, `packaging/`) are MIT ([LICENSE](LICENSE)); the files in
+  `tools/aop-wakeword` carry `SPDX-License-Identifier: MIT`.
+
+Recordings, captures, Apple's models and firmware, and decompiler output are not part of the repository and are
+under none of these licenses.

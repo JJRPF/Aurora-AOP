@@ -436,3 +436,48 @@ Running log of what was run on the machine and what it showed. Times are local.
   kernel's lpai/'lai ' clash does not show on as/main); 0 failed units, 0 new kernel error kinds. s2idle: the core
   kept endpoint 0x28 running with no AP idle notice, but the Pi's clips did not reach the mic (0/2 with the Mac awake
   too), so wake-by-detection is not yet shown with this driver. PR text: `harness/vt-kernel/pr-kernel.md`.
+
+## 2026-12-09 afternoon: owner's answers acted on; second check built
+
+Owner's answers: sleep test with the headphones back on the grille; no push or PR until all tests pass and both an
+independent Opus session and a Gemini review have read the drafts; license as Aurora-DeepIdle; userspace into an
+existing Aurora repo if it fits, else a new aurora-silicon repo built locally and held; second check: use the existing
+privacy indicator with the low-power microphone's color.
+
+- **Sleep test: still no sound path.** With the headphones placed, the Pi's clip reaches the Mac's default mic at
+  -73 dB peak at 150% volume (Mac speakers at 0.3: -60 dB), and fires nothing awake. Not rerun: it would only repeat
+  the miss. Needs the headphones closer or a person.
+- **Kernel branch rebased** on as/main a7ca1aff19bb (83 commits on): no conflicts, builds, KUnit and rustfmt as
+  before (rustfmt diff counts equal as/main's). Clippy flagged two of ours, fixed in their commits: `epic_command`
+  takes 8 arguments (`#[allow(clippy::too_many_arguments)]`, as `epic_send` has) and `|_|` -> `|()|`. Head
+  3bf8f19d6aef.
+- **The firmware gives no history.** macOS 13.5 trace (`~/Work/macos-re-work/traces/135-vt3`, local): after each
+  "Hey Siri" detection macOS starts lpai (property 202 `runn` on `lpai`), and the first 0xee report is timestamped at
+  that start, 1.5-3.3 s after the trigger; every inner packet is kind 1 (live samples), none a history record. So the
+  phrase is not in what the firmware sends after a detection.
+- **The kernel indicator.** as/main draws a capture indicator on the built-in panel (`APPLE_DCP_CAPTURE_LP_MIC`,
+  orange #D98847 for the low-power mic, red the array, green the camera; GNOME Shell and aurora-diag use the same
+  palette). It is wired by `apple,lpai-indicator` on T6050 and T8140 only: on this J414s
+  `pcmC0D1c/capture_privacy_indicator` reads `none`. `capture_active` is there for desktop indicators.
+- **Second check (3): built.** The listener records lpai into 10 s of memory while awake and, at each detection,
+  scores the 6 s around it with the same model on the CPU (`aopww/check.py`): each channel at every frame phase
+  (step skip 6 makes the window start matter: 0.84-1.10 for one phrase without, 1.06-1.08 with), standing when two
+  channels reach the threshold. Measured on lpai captures of the speaker clip: channels 0 and 2 score 1.01-1.12,
+  channel 1 0.81-0.93, a window without the phrase -0.5; 0.3 s per check. Recording only where shown:
+  `AOP_WAKEWORD_CHECK=auto` (default) needs `capture_privacy_indicator` = `kernel`; `on` for a desktop that follows
+  `capture_active`; `off`. Live on this Mac with `on`: 3 detections of 4 plays, 3 passes (1.059/0.914/1.040,
+  1.007/0.871/0.968, 1.069/0.909/1.056); with margin 0.3 both detections rejected and the action not run. A
+  concurrent lpai capture does not deafen the voice trigger (2/3 during, 2/2 after).
+- **State found stale:** from this morning's s2idle sleep test until a re-arm at 13:05 nothing was reported (the
+  firmware's first report after it, at 13:01, carried a trigger time of 08:58). To check on the next test boot:
+  detections after an s2idle resume.
+- **A late duplicate is normal:** after a re-arm the firmware repeats a detection with the same start sample when the
+  next one comes (`event #2 st` = `#1 st`, 13 s later); the driver drops it (age >= 2 s). Misses are the model's:
+  scores 0.92-0.99 against 0.90 through the speakers.
+- **License:** as DeepIdle (README): patches GPL-2.0, DTS GPL-2.0+ OR MIT, tools and harness MIT (`LICENSE`, SPDX
+  lines in `tools/aop-wakeword`).
+- **Userspace home:** Aurora packages small daemons from their own repos (kbd-light, camera-denoise), so it needs a
+  new repo. Built locally as it would be: `~/Work/aurora-prod/aop-wakeword` (aurora-silicon/aop-wakeword: kernel
+  interface only, MIT, AGENTS.md/CLAUDE.md as kbd-light, docs/model-format.md clean-room, no research or Apple
+  paths), and an alarm-aurora branch `feat/aurora-aop-wakeword` (`~/Work/aurora-ref/alarm-aurora`: PKGBUILD,
+  sources.json, tracking.json; 910 tests pass; the package builds from a local archive). Both held.

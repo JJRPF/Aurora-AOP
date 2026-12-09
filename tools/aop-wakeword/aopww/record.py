@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """The owner's voice: a short prompted session in a terminal, checked take by take.
 
 Each session is project/voice/<time>/: room.npy (a few seconds of the room, used as a noise bed), take-NN.npy and

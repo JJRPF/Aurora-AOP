@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: MIT
 # aop-vt-call "<subtype> <retlen> <words...>": one EPIC call on aop-voicetrigger via debugfs; prints the driver's log line.
 echo "$*" | sudo -n tee /sys/kernel/debug/aop-voicetrigger/call >/dev/null; rc=$?
 sleep 0.3

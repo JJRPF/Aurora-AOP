@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 [Unit]
 Description=AOP wake-word detections -> "Heard" and the wake-word hook (Aurora-AOP)
 After=graphical-session.target

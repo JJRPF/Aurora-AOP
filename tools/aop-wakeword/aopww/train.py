@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Train a wake word's first-pass model in the shape the AOP runs, test it with the AOP's own decoder, pack it.
 
 Units: 0 = other speech (the reference), 1 = silence, 2..7 = six parts of the phrase (equal-time at first, then

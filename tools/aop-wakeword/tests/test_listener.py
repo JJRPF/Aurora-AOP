@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """The session listener (system/aop-wakeword-listen): event decoding and model choice. Standard library only."""
 import importlib.machinery
 import importlib.util
@@ -80,6 +81,53 @@ class Listener(unittest.TestCase):
         finally:
             os.close(r)
             os.close(w)
+
+    def _sound(self, root, cards):
+        """A fake /proc/asound and /sys/class/sound: cards = {card: {pcm dir: (id, indicator or None)}}."""
+        asound, sysfs = os.path.join(root, "asound"), os.path.join(root, "sound")
+        for card, pcms in cards.items():
+            for pcm, (pid, ind) in pcms.items():
+                d = os.path.join(asound, f"card{card}", pcm)
+                os.makedirs(d)
+                open(os.path.join(d, "info"), "w").write(f"card: {card}\nid: {pid}\nname: x\n")
+                if ind is not None:
+                    s = os.path.join(sysfs, f"pcmC{card}D{pcm[3:-1]}c")
+                    os.makedirs(s)
+                    open(os.path.join(s, "capture_privacy_indicator"), "w").write(ind + "\n")
+        return asound, sysfs
+
+    def test_the_lpai_pcm_is_found_by_its_id_with_its_indicator(self):
+        a, s = self._sound(self.tmp.name, {0: {"pcm0c": ("hpai", "none"), "pcm1c": ("lpai", "kernel"),
+                                               "pcm0p": ("x", None)}, 1: {"pcm0c": ("other", None)}})
+        self.assertEqual(self.m.lpai_pcm(a, s), (0, 1, "kernel"))
+
+    def test_no_lpai_pcm_is_none_and_a_missing_attribute_is_absent(self):
+        a, s = self._sound(self.tmp.name, {2: {"pcm0c": ("hpai", None)}})
+        self.assertIsNone(self.m.lpai_pcm(a, s))
+        a, s = self._sound(os.path.join(self.tmp.name, "b"), {0: {"pcm1c": ("lpai", None)}})
+        self.assertEqual(self.m.lpai_pcm(a, s), (0, 1, "absent"))
+
+    def test_the_ring_gives_a_window_only_when_its_run_reaches_back_that_far(self):
+        r = self.m.Ring(frame_bytes=2, rate=10, keep=100)          # 10 frames a second, one byte pair a frame
+        for i in range(1, 31):                                      # 30 blocks of 0.1 s: t = 0.1 .. 3.0
+            r.add(bytes([i, 0]), i / 10)
+        self.assertEqual(r.window(3.0, 1.0), b"".join(bytes([i, 0]) for i in range(21, 31)))
+        self.assertIsNone(r.window(3.0, 3.5))                       # the run began at t = 0
+        self.assertEqual(r.window(2.0, 0.5), b"".join(bytes([i, 0]) for i in range(16, 21)))
+        r.reset()
+        r.add(b"\x01\x00", 3.1)
+        self.assertIsNone(r.window(3.1, 1.0))                       # a restart breaks the run
+
+    def test_the_ring_forgets_what_is_older_than_it_keeps(self):
+        r = self.m.Ring(frame_bytes=2, rate=10, keep=1.0)
+        for i in range(1, 31):
+            r.add(bytes([i, 0]), i / 10)
+        self.assertLessEqual(len(r.blocks), 11)
+
+    def test_the_second_check_can_be_switched_off(self):
+        c = self.m.Checker("off")
+        self.assertIsNone(c.preroll)
+        self.assertIsNone(c(1.0, b""))
 
 
 if __name__ == "__main__":

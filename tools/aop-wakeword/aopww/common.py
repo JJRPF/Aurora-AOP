@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Paths, projects and progress shared by the aopww commands.
 
 A project is one wake word: $AOPWW_HOME/projects/<slug>/ holding project.json (the phrase and its settings),

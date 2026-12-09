@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Training audio: room noise beds, augmentation, and frame labels for one utterance."""
 import glob
 import os

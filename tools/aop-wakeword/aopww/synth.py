@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Synthetic speech for a wake word with Piper: the phrase in many voices, near misses, other speech.
 
 Near misses are found by sound, not by hand: every word of a word list is turned into phonemes (espeak, through

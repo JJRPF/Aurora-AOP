@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Write a CBLOB v1 voice-trigger model for the AOP from our own parameters (layout: docs/custom-wake-word.md).
 
 Everything written here is ours: the front-end settings are the standard ones the format describes, and the

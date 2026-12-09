@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
 """Offline model of the AOP voice-trigger first pass (clean-room, from docs/custom-wake-word.md).
 
 Reads a CBLOB v1 model (the format aop-voicetrigger configure accepts) and runs the same steps

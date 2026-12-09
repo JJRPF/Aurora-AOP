@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: MIT
 # aop-vt-arm: arm the AOP's voice-trigger first pass, as macOS 13.5 does (trace 135-vt3):
 #   configure (EPIC COMMAND 0x22, the model in a DMA buffer) -> state 'cnfg' -> start (0x23) -> state 'runn'.
 # Needs the Aurora-AOP aop.ko (patches 0001+0003+0004). The model: $AOP_VT_MODEL, else the wake word aopww installed

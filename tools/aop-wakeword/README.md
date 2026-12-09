@@ -180,8 +180,30 @@ or `aopww setup --system`. `packaging/aurora-aop-wakeword/PKGBUILD` packages it 
 Both units skip kernels named `*-aopvt*` (the voice-trigger test kernel), and `aop-wakeword.service` skips a kernel
 without the device, so one machine can boot either.
 
-Capturing from the low-power microphone (`lpai`) switches the shared `'lai '` input off when the capture ends, and the
-voice trigger stops hearing until its model is loaded again (`systemctl --user reload aop-wakeword`).
+On the research kernel, capturing from the low-power microphone (`lpai`) switches the shared `'lai '` input off when
+the capture ends, and the voice trigger stops hearing until its model is loaded again (`systemctl --user reload
+aop-wakeword`). With the kernel driver it keeps hearing, during a capture and after it (2026-12-09).
+
+### The second check
+
+The AOP's first pass is small and decides alone. With the second check, the listener also records the low-power
+microphone (the `lpai` capture PCM) into 10 seconds of memory while the Mac is awake. At each detection it scores the
+6 seconds around it again on the CPU, with the same model in full precision and on each of the microphone's channels.
+The detection stands when at least two channels reach the model's threshold (plus `AOP_WAKEWORD_CHECK_MARGIN`,
+default 0); otherwise the listener logs `second-check reject` and runs no action. The check takes about 0.3 s.
+
+A detection that woke the Mac from sleep has no audio from before it: it stands unchecked
+(`second-check skipped`).
+
+Recording the microphone is a capture like any other, so it runs only where it is shown. `AOP_WAKEWORD_CHECK` (set it
+with `systemctl --user edit aop-wakeword`) is one of:
+- `auto` (default): records only when the kernel draws its low-power microphone indicator (orange) for that PCM, that
+  is when `/sys/class/sound/pcmC<card>D<dev>c/capture_privacy_indicator` reads `kernel`;
+- `on`: records anyway, for a desktop that shows its own indicator from that PCM's `capture_active`;
+- `off`: never.
+
+The audio stays in the listener's memory and is never written anywhere.
+
 
 ## Privacy
 

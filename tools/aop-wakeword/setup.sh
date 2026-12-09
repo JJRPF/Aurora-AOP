@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: MIT
 # setup.sh [--system]: the aopww Python environment and Piper voices; with --system, the AOP scripts and services.
 set -eu
 T=$(cd "$(dirname "$0")" && pwd)

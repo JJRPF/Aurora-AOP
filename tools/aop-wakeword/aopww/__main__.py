@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """aopww: make a wake word for the AOP of a 14" MacBook Pro M2 Pro (J414s) under Aurora Linux, and run it.
 
 Every command prints its result on stdout (--json for JSON; progress goes to stderr) and exits non-zero on failure,
@@ -202,7 +203,7 @@ def cmd_build(a):
         return {"started": r.returncode == 0, "name": slug, "log": logf, "unit": cmd[3],
                 "poll": f"aopww status {slug} --json", "error": r.stderr.strip() if r.returncode else None}
     from . import synth as S
-    from . import train as T
+    from . import train as T  # noqa: F401  (fails before the long synth if torch is missing)
     phrase = a.phrase
     if phrase in list_projects():
         p = Project(phrase)

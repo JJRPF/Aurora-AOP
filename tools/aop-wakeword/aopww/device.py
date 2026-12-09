@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """The machine side: install a model on the AOP (live and at boot), watch detections, test through the speakers.
 
 Two ways to reach the AOP's voice trigger:
