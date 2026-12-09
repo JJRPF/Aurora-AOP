@@ -68,7 +68,30 @@ grep -qiE "warn|err|fail" $OUT/stop.log && res FAIL stop "$(grep -iE 'warn|err|f
 T=$(date +%s.%N); play 2; sleep 2
 journalctl -k --since "@${T%.*}" -o cat > $OUT/stopped-kernel.log
 res INFO stopped "kernel log lines while stopped: $(wc -l < $OUT/stopped-kernel.log)"
+# 5b. the device directly: poll() with nothing to read, a refused model, then poll() waking on a detection
+MODEL=$(ls -1 ${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/aopww/active.bin $HOME/.local/share/aopww/active.bin 2>/dev/null | head -1)
+( sleep 4; play 2 ) &
+python3 - "$MODEL" > $OUT/direct.txt 2>&1 <<'PY'
+import errno, os, select, struct, sys
+fd = os.open("/dev/aop-voicetrigger", os.O_RDWR | os.O_NONBLOCK)
+model = open(sys.argv[1], "rb").read()
+os.write(fd, model)
+r, _, _ = select.select([fd], [], [], 1.5)
+print("poll-idle", "PASS" if not r else "FAIL readable with nothing queued")
+try:
+    os.write(fd, b"\0" * 100); print("bad-model FAIL taken")
+except OSError as e:
+    print("bad-model", "PASS EINVAL" if e.errno == errno.EINVAL else "FAIL " + errno.errorcode[e.errno])
+os.write(fd, model)
+r, _, _ = select.select([fd], [], [], 14)
+n = len(os.read(fd, 32 * 16)) // 32 if r else 0
+print("poll-ready", f"PASS {n} record(s)" if n else "FAIL no detection within 14 s")
+PY
+wait
+while read -r k v; do res ${v%% *} $k "${v#* }"; done < $OUT/direct.txt
 systemctl --user start aop-wakeword; sleep 3
+journalctl --user -u aop-wakeword --since "@${T%.*}" -o cat | grep -m1 "second check" > $OUT/check-mode.txt
+res INFO check-mode "$(cat $OUT/check-mode.txt)"
 T=$(date +%s.%N); play 2; sleep 2
 N=$(dets_since $T); [ "$N" -ge 1 ] && res PASS detect-after-restart "$N/2" || res FAIL detect-after-restart "$N/2"
 
@@ -106,6 +129,23 @@ if [ "${1:-}" = sleep ]; then
 	res INFO sleep "entry ${ENTRY:-?} exit ${EXIT:-?} first-play ${FIRSTPLAY:-?} (slept $(python3 -c "print(round(${EXIT:-0}-${ENTRY:-0},1))" 2>/dev/null)s; alarm at 120 s)"
 	grep -iE "aop_voicetrigger|keeps running as a wake source|Endpoint 0x28" $OUT/sleep-kernel.log > $OUT/sleep-aop.log
 	journalctl --user -u aop-wakeword --since "@${T0%.*}" -o short-unix > $OUT/sleep-listener.log
+	N=$(grep -c ' detection ' $OUT/sleep-listener.log); res INFO sleep-detections "$N while asleep or right after"
+	# after the resume, without a re-arm: the voice trigger still reports (this morning it went stale)
+	T=$(date +%s.%N); play 3; sleep 2; N=$(dets_since $T)
+	[ "$N" -ge 2 ] && res PASS after-resume "$N/3 detections, no re-arm" || res FAIL after-resume "$N/3 detections, no re-arm"
+	journalctl -k --since "@${T%.*}" -o cat | grep -o "VoiceTrig.*" > $OUT/after-resume-fw.log
+fi
+
+# 7b. the second check, live: the listener from this checkout (numpy from the research venv), recording lpai
+VPY=$REPO/harness/custom-ww/.venv/bin/python
+if [ -x "$VPY" ]; then
+	systemctl --user stop aop-wakeword; sleep 1
+	AOP_WAKEWORD_CHECK=on AOP_WAKEWORD_ACTION=/bin/true timeout 45 $VPY -u $REPO/tools/aop-wakeword/system/aop-wakeword-listen > $OUT/check.log 2>&1 &
+	sleep 12; play 3; sleep 8; wait
+	systemctl --user start aop-wakeword; sleep 2
+	D=$(grep -c '^detection ' $OUT/check.log); P=$(grep -c '^second-check pass' $OUT/check.log)
+	[ "$D" -ge 1 ] && [ "$P" = "$D" ] && res PASS second-check "$P/$D detections confirmed on the CPU" \
+		|| res FAIL second-check "$P/$D confirmed ($(grep -m1 'second check' $OUT/check.log))"
 fi
 
 # 8. regression: failed units and kernel errors of this boot against the previous boot's

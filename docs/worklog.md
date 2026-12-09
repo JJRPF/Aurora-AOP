@@ -481,3 +481,34 @@ privacy indicator with the low-power microphone's color.
   interface only, MIT, AGENTS.md/CLAUDE.md as kbd-light, docs/model-format.md clean-room, no research or Apple
   paths), and an alarm-aurora branch `feat/aurora-aop-wakeword` (`~/Work/aurora-ref/alarm-aurora`: PKGBUILD,
   sources.json, tracking.json; 910 tests pass; the package builds from a local archive). Both held.
+
+## 2026-12-09 13:15-13:45: both independent reviews, CHANGES NEEDED; fixed
+
+- **Reviews:** an independent Opus session and Gemini Neon (`agy`, plan mode) read the review bundle
+  (`~/Work/review-20261209`: the two kernel patches, the production repo, the alarm-aurora patch). Both: CHANGES
+  NEEDED. Their reports: `~/Work/review-20261209/{opus-review,gemini-review}.md` (local).
+- **Kernel, now 4 commits on as/main a7ca1aff19bb** (head 46f200c03276; old head kept as
+  `backup/aop-vt-pre-review-20261209`): `rust: miscdevice: add poll` (both: no poll made epoll spin); the reply
+  matching split out and made per call slot (both: one endpoint-wide expected subtype leaked an abandoned slot for
+  good); the core (`has_epic_commands`, wake endpoint kept only in s2idle, not in a firmware-driven suspend: Gemini;
+  `sleep_wake` cleared on remove); the driver: a configure that times out no longer frees the buffer the engine may
+  write (both), a refused model or a failed start powers the input down (Gemini), open() no longer stays busy after
+  a failed allocation, read() returns EFAULT instead of losing events, poll(), the device does not bind on EPIC v4,
+  wakeup undone on unbind and its error checked, `misc` dropped before `vt` (Gemini: open() during unbind could
+  clone a freed Arc), `wait_state` on a wall-clock deadline, the power request's sequence and 24 MHz timestamp named
+  and filled in as aop_lpai does, `aurora_defconfig`. ABI doc: poll, every write() error, no s2idle-wake claim.
+  clippy clean in every commit (no new warnings; the pre-existing ones are as/main's).
+- **Caught on the way:** building the first commit (no Kconfig symbol yet) dropped CONFIG_APPLE_AOP_VOICETRIGGER from
+  the build's .config, so the next builds silently skipped the driver; set again, rebuilt, checked it compiles.
+- **Listener (both):** recorded lpai from login with no model and read the indicator once. Now it records only while
+  a model listens, watches capture_privacy_indicator with POLLPRI and pauses when it leaves "kernel" (auto), resets
+  the ring on a gap, counts only scores from the window's last 3 s (Gemini: a wake word just before let a later false
+  detection pass; reports come 0.6-1.2 s after the phrase, and offline the clip still scores 1.07 with its end 2 s
+  before the window end), and SIGHUP goes through a wakeup pipe (Gemini: load() in the handler could re-enter print).
+  `aopww record`/`selftest` remove their temp dirs (Gemini: voice takes were left in /tmp). Production repo commit
+  b4f8274 (signed off); alarm-aurora amended to pin it, `udevadm control --reload` before the trigger; 910 tests OK.
+- **Not changed:** the package stays in group `aurora-platform-apple-silicon` like kbd-light, so it is in images that
+  install the group (the PR text said "not in the default image": corrected); with no model nothing listens and on
+  J414s auto mode records nothing (indicator "none").
+- Next: test boot 3 at this head (test.sh sleep: plus poll-idle, bad-model, poll-ready, check-mode, after-resume,
+  second-check), then a second look by both reviewers at the fixes.
