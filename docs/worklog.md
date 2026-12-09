@@ -541,3 +541,17 @@ privacy indicator with the low-power microphone's color.
   0a5a8af37b04; clippy clean. The ABI doc and commit message say so.
 - uki.sh's guard now compares modpost's Module.symvers (deleted on a failed build, .DELETE_ON_ERROR) with the
   sources, since a module-only change relinks no Image. test.sh checks detections just before the sleep.
+
+## 2026-12-09 15:22-15:40: test boot 3c at the head (0a5a8af37b04): all pass; second reviews started
+
+- `test.sh sleep`, run `20261209-152308`: every check PASS. kernel, module, devnode 660 root + uaccess rw, wakeup
+  enabled, listening, second-open EBUSY, detect 2/3 (scores 0.920, 0.999), swap 2/2, stop, poll-idle, bad-model
+  EINVAL, poll-ready, detect-after-restart 2/2, lpai, after-lpai 2/2, before-sleep 2/2, **after-resume 3/3 after a
+  110 s s2idle with no userspace re-arm** (the driver's resume work item), second-check 3/3 (per channel 1.05-1.31),
+  failed units 0, new kernel error kinds 0. The Pi's clips during the sleep did not reach the mic again (woken by the
+  RTC), so waking by a detection stays "not yet".
+- PR texts rewritten for the head: `harness/vt-kernel/pr-kernel.md`, `harness/pr-drafts/*` (the Discord draft no
+  longer claims a wake from s2idle; the alarm-aurora text names the package group). The package builds with makepkg
+  from b4f8274 (sha SKIP for the local archive).
+- Review bundle round 2 in `~/Work/review-20261209` (round 1 moved to `round1/`): an independent Opus session and
+  Gemini Neon review the fixes.
