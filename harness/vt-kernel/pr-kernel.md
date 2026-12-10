@@ -1,11 +1,11 @@
 Title: soc: apple: aop: add the voice trigger driver (/dev/aop-voicetrigger)
 
 **What:** Exposes the AOP's on-chip wake-word detector as `/dev/aop-voicetrigger`: userspace writes a detection model, then reads (or polls for) 32-byte detection records. The AOP does the listening and sends the host only "heard it" events, never audio. Nothing listens unless a process holds the device open.
-**Tested:** J414s (14" MacBook Pro, M2 Pro) at 0a5a8af37b04 [RERUN AT bde418c79104: boot 3d], default cmdline:
-- model load; detections 2/3, 2/2, 2/2 (the misses are the model's, not the driver's);
+**Tested:** J414s (14" MacBook Pro, M2 Pro) at bde418c79104, default cmdline:
+- model load; detections 3/3, 2/2, 2/2;
 - poll, a refused model (EINVAL), model swap, stop/restart, an lpai capture;
-- detections after a 110 s s2idle: 3/3, no userspace re-arm;
-- 0 failed units, 0 new kernel errors, no warnings from the driver [boot 3d].
+- detections after a 110 s s2idle: 2/3, no userspace re-arm (3/3 at the previous head; the miss is the model's);
+- 0 failed units; no kernel errors or warnings from the driver except the refusal the test provokes.
 **Risk:** one-way door (new UAPI: the device's write/read/poll interface, ABI doc included) · Macs whose AOP firmware offers the aop-voicetrigger service, except on EPIC v4 firmware, where the driver does not bind. The reply-matching commit touches every non-v4 AOP Mac.
 **Not yet:**
 - **Waking from s2idle by a detection with this driver:** not shown. The test sound played during the sleep did not reach the mic; an earlier research build woke this Mac 2.3 s after a detection.
@@ -53,9 +53,9 @@ Four commits:
 <details><summary>Evidence</summary>
 
 **Setup:** J414s (MacBook Pro 14", M2 Pro, T6020).
-- Kernel 7.3.0-aopvt+ built from 0a5a8af37b04 [UPDATE: bde418c79104] (aurora-silicon/linux main a7ca1aff19bb + the 4 commits above), LLVM=1.
+- Kernel 7.3.0-aopvt+ built from bde418c79104 (aurora-silicon/linux main a7ca1aff19bb + the 4 commits above), LLVM=1.
 - The shipped config plus `CONFIG_APPLE_AOP_VOICETRIGGER=m`; default command line (no test parameters). No SELinux on this install.
-- Results: `harness/vt-kernel/test.sh sleep`, run `20261209-152308` [UPDATE: boot 3d run; the tested commit is in head.txt].
+- Results: `harness/vt-kernel/test.sh sleep`, run `20261210-073923` (the tested commit is recorded in it).
 
 | Check | Result |
 |---|---|
@@ -63,7 +63,7 @@ Four commits:
 | device | `/dev/aop-voicetrigger`, uaccess ACL for the seat user; `power/wakeup` enabled |
 | load model (40960 bytes) | `listening (40960 byte model)` |
 | second open | EBUSY |
-| detections, 3 plays of a wake-word clip through the speakers | 2/3, scores 0.920, 0.999 (threshold 0.90) |
+| detections, 3 plays of a wake-word clip through the speakers | 3/3, scores -1.601, 1.289, 1.105 (threshold 0.90; the first report after each set-up reads negative) |
 | model swap while listening, then 2 plays | 2/2 |
 | close (stop), then plays | no reports; restart, 2/2 |
 | poll with nothing queued (1.5 s) | not readable |
@@ -72,11 +72,10 @@ Four commits:
 | lpai capture after stop/start | 192044 bytes (2 s, 3 ch); 2/2 detections after it |
 | just before the sleep | 2/2 |
 | s2idle 110 s (RTC alarm), clips played from another machine during it | `Endpoint 0x28 keeps running as a wake source; no AP idle notice`; woken by the alarm (the clip did not reach the mic) |
-| after the resume, no userspace re-arm | 3/3 |
-| userspace second check, live | 3/3 detections confirmed on the CPU (per channel 1.05–1.31 against 0.90) |
+| after the resume, no userspace re-arm | 2/3 |
+| userspace second check, live (two runs) | 7/8 confirmed on the CPU; the eighth was rejected with channels at 1.12 and 0.87 against 0.90 (two must pass) |
 | failed units (system + user) | 0 |
-| new kernel error kinds vs the previous boot | 0 |
-| warnings from the driver (other than the refusal provoked above) | [boot 3d] |
+| kernel errors and warnings from the driver | only the refusal the invalid model provokes (`model refused: retcode 0xe00002be`) |
 
 **Before the fixes in this branch:**
 - Before the reply matching (same tree otherwise), start and reset timed out: `Endpoint 0x28 dropped a message: category 0x20 subtype 0xa3`, `EPIC call 0x23 ... timed out after 5000 ms`.

@@ -612,3 +612,15 @@ no longer logs "paused" when it is stopped on purpose. Kept as with Opus: stop()
 Head bde418c79104 (CLIPPY clean, checkpatch --strict clean), listener 752b52f (25 tests), alarm-aurora 43e3b95
 (910 tests, makepkg OK); UKI rebuilt and armed (the Kconfig help-only change rebuilt nothing, so Module.symvers was
 touched after a no-op make to satisfy uki.sh's guard). Ready for boot 3d: reboot with harness/reboot/reboot.sh.
+
+## 2026-12-10 — test boot 3d at bde418c79104 (run 20261210-073923)
+
+Booted through harness/reboot/reboot.sh; the resume prompt arrived. No "deprecated workqueue" warning; driver-warnings
+0; the only new kernel error is the refusal step 5b provokes (the previous boot never reached that step). detect 3/3,
+swap 2/2, restart 2/2, poll-idle/bad-model/poll-ready PASS, lpai 192044 bytes then 2/2, before-sleep 2/2, s2idle
+110.2 s with the endpoint kept running, after-resume 2/3 (PASS; 3/3 at boot 3c), 0 failed units.
+second-check FAIL 2/3: the third detection scored 1.123 / 0.351 / 0.871 per channel against 0.90 (two must pass).
+Rerun of step 7b alone with 5 plays (check-rerun.log): 5/5 confirmed (1.27-1.31 and 1.14-1.21 on the two good
+channels). Same listener code both times: a marginal detection, not a listener fault. 7/8 overall. Channel 1 scores
+low (0.35-0.71) in every run: the check effectively needs both other channels.
+PR texts filled in with this run; review bundle evidence replaced (without the lpai wav).
