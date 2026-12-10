@@ -1,11 +1,11 @@
 Title: soc: apple: aop: add the voice trigger driver (/dev/aop-voicetrigger)
 
 **What:** Exposes the AOP's on-chip wake-word detector as `/dev/aop-voicetrigger`: userspace writes a detection model, then reads (or polls for) 32-byte detection records. The AOP does the listening and sends the host only "heard it" events, never audio. Nothing listens unless a process holds the device open.
-**Tested:** J414s (14" MacBook Pro, M2 Pro) at 0a5a8af37b04 [RERUN AT 95e07f28a464: boot 3d], default cmdline:
+**Tested:** J414s (14" MacBook Pro, M2 Pro) at 0a5a8af37b04 [RERUN AT 12f0620775ad: boot 3d], default cmdline:
 - model load; detections 2/3, 2/2, 2/2 (the misses are the model's, not the driver's);
 - poll, a refused model (EINVAL), model swap, stop/restart, an lpai capture;
 - detections after a 110 s s2idle: 3/3, no userspace re-arm;
-- 0 failed units, 0 new kernel errors, no warnings from the driver.
+- 0 failed units, 0 new kernel errors, no warnings from the driver [boot 3d].
 **Risk:** one-way door (new UAPI: the device's write/read/poll interface, ABI doc included) · Macs whose AOP firmware offers the aop-voicetrigger service, except on EPIC v4 firmware, where the driver does not bind. The reply-matching commit touches every non-v4 AOP Mac.
 **Not yet:**
 - **Waking from s2idle by a detection with this driver:** not shown. The test sound played during the sleep did not reach the mic; an earlier research build woke this Mac 2.3 s after a detection.
@@ -32,14 +32,14 @@ Four commits:
      - The driver resets the engine if it runs, configures it with the model in a 0xa000-byte coherent buffer (the firmware refuses smaller buffers), starts it, and powers on its input on the audio service.
      - On any error nothing listens, including the model in use before.
      - A configure that may have reached the firmware (a timeout) leaves its buffer allocated, so the firmware never writes into freed memory; one that failed before the request was queued frees it.
-   - `read()`: 32-byte records (CLOCK_BOOTTIME ns, AOP trigger time µs, start sample, score as f32 bits, reserved). It blocks, or returns EAGAIN with O_NONBLOCK. Records it cannot copy stay queued (EFAULT if none could be). 16 records are kept, and the oldest is dropped first. The score field is informative: on J414s the first report after each model write reads negative.
+   - `read()`: 32-byte records (CLOCK_BOOTTIME ns, AOP trigger time µs, start sample, score as f32 bits, reserved). It blocks, or returns EAGAIN with O_NONBLOCK. Records it cannot copy stay queued (EFAULT if none could be). 16 records are kept, and the oldest is dropped first. The score field is informative: on J414s the first report after each set-up of the engine (a model write, or the set-up after a resume) reads negative.
    - `poll()`: POLLIN when a record is queued; POLLERR when the engine could not be set up again after a resume (read() then fails once with EIO); POLLERR|POLLHUP once unbound.
    - `close()`: resets the engine and powers its input down. One opener at a time (EBUSY).
-   - After a system resume, a work item sets the engine up again with the model it holds. Without that, J414s reported nothing after a 110 s s2idle (after 40 s it still did). It runs on the driver's own ordered workqueue: suspend drains it first, unbind destroys it. A sleep starting during it (EAGAIN) leaves it to the next resume; any other failure stops listening and is reported through read()/poll().
+   - After a system resume, a work item sets the engine up again with the model it holds. Without that, J414s reported nothing after a 110 s s2idle (after 40 s it still did). It runs on the driver's own ordered workqueue: suspend drains it first, unbind destroys it. A failure stops listening and is reported through read() (EIO, once) and poll() (POLLERR).
    - Engine states are polled every 20 ms against a 2 s wall-clock deadline: no report announces a state change.
    - The misc registration is dropped before the shared state on unbind, and the wakeup capability is undone.
    - `CONFIG_APPLE_AOP_VOICETRIGGER=m` is added to `aurora_defconfig` and `asahi.config`.
-   - Documentation/ABI/testing/dev-aop-voicetrigger lists the interface and every `write()` error.
+   - Documentation/ABI/testing/dev-aop-voicetrigger lists the interface and the `write()` errors.
    - MAINTAINERS: the driver and its ABI doc are listed beside `drivers/soc/apple/aop.rs`, in the section that already holds the AOP core; happy to move them to a section of their own.
    - The device node is root's; a udev `uaccess` rule (shipped by the userspace package) gives the user at the seat access, as for the microphones.
 
@@ -53,7 +53,7 @@ Four commits:
 <details><summary>Evidence</summary>
 
 **Setup:** J414s (MacBook Pro 14", M2 Pro, T6020).
-- Kernel 7.3.0-aopvt+ built from 0a5a8af37b04 [UPDATE: 95e07f28a464] (aurora-silicon/linux main a7ca1aff19bb + the 4 commits above), LLVM=1.
+- Kernel 7.3.0-aopvt+ built from 0a5a8af37b04 [UPDATE: 12f0620775ad] (aurora-silicon/linux main a7ca1aff19bb + the 4 commits above), LLVM=1.
 - The shipped config plus `CONFIG_APPLE_AOP_VOICETRIGGER=m`; default command line (no test parameters). No SELinux on this install.
 - Results: `harness/vt-kernel/test.sh sleep`, run `20261209-152308` [UPDATE: boot 3d run; the tested commit is in head.txt].
 

@@ -589,3 +589,20 @@ No results from it. Since then:
 - PR texts updated for the new head, with [UPDATE]/[boot 3d] placeholders for the evidence.
 - Review bundle round 3 (~/Work/review-20261209/BRIEF.md; round2/ archived); Opus and Gemini Neon reviews running.
 Next: reboot with harness/reboot/reboot.sh, then test.sh sleep (audio), and fill in the evidence.
+
+## 2026-12-09 night — Opus round 3: CHANGES NEEDED (all small); fixed. Head 12f0620775ad, listener b685ed2
+
+Opus found no kernel defect worse than Low. Fixed:
+- the EAGAIN branch of the re-arm was unreachable (suspend drains the work before the AOP sets `sleeping`), so it is
+  gone: any failure stops listening and reports EIO/POLLERR;
+- `may_have_reached` now treats ENODEV as possibly reached (the mailbox can fail after the ring entry is written);
+- write() errors stop the engine exactly once (listen() stops on its own errors, including the pre-lock ones);
+- the module doc no longer says a detection ends a sleep; the ABI doc lists ENOMEM and the queue-full case of the
+  read() put-back, and the score note covers the set-up after a resume (the -0.497 report);
+- commit 4's message is rewrapped to 72 columns; checkpatch --strict is clean on all 4 commits;
+- the listener moves to S32_LE only when arecord refuses the format (a transient EBUSY used to switch it for good);
+  the unit restarts after an early-reload SIGHUP (RestartForceExitStatus); 25 tests;
+- PR texts mark "no driver warnings" and the alarm-aurora second-check result as pending boot 3d.
+Kept: `stop()` keeps a buffer after a failed reset whatever the error: a reset that never reached the firmware
+leaves the engine running on that buffer. alarm-aurora 771d95f pins b685ed2: 910 tests OK, makepkg OK (25 tests).
+UKI rebuilt and armed at 12f0620775ad. The Gemini round-3 review (started at 95e07f28a464) is still running.
