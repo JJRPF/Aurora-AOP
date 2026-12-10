@@ -3,6 +3,7 @@
 # come back to the default entry (/OmarchyAurora) by itself.
 #   sudo bash uki.sh build     modules_install + depmod, initramfs, UKI with the default UKI's cmdline (verified)
 #   sudo bash uki.sh arm       UKI on the ESP, limine entry /OmarchyAopVT made the default, restore unit enabled
+#   sudo bash uki.sh arm keep  the same, but it stays the default (no restore unit); /OmarchyAurora is the fallback
 #   sudo bash uki.sh restore   default back to /OmarchyAurora (the restore unit runs this on the next boot)
 #   sudo bash uki.sh remove    restore + delete the entry, the UKI and the test kernel's modules
 # The restore unit runs in the first boot that reaches multi-user, whatever kernel booted, so one test boot
@@ -71,16 +72,22 @@ arm)
 	rm -f $OUT; cp $D/aopvt.efi $OUT && sync -f $OUT
 	H=$(b2sum $OUT | cut -d' ' -f1); [ "$H" = "$(cat $D/aopvt.efi.b2)" ] || die "copy to the ESP corrupted"
 	drop_entry
-	python3 - $CONF $NAME "$H" "$KREL" <<'PY'
+	KEEP=${2:-}
+	python3 - $CONF $NAME "$H" "$KREL" "$KEEP" <<'PY'
 import sys
-p, n, h, k = sys.argv[1:]
+p, n, h, k, keep = sys.argv[1:]
 L = open(p).read().split('\n')
 i = next(j for j, l in enumerate(L) if l.startswith('/'))
-L[i:i] = ['/' + n, f'  comment: AOP voice trigger test kernel ({k}), one boot', '  protocol: efi',
+what = 'the default; /OmarchyAurora is the fallback' if keep == 'keep' else 'one boot'
+L[i:i] = ['/' + n, f'  comment: AOP voice trigger test kernel ({k}), {what}', '  protocol: efi',
           f'  path: boot():/EFI/Linux/omarchy_linux-aurora-aopvt.efi#{h}', f'# --- {n} end', '']
 open(p, 'w').write('\n'.join(L))
 PY
 	install -Dm755 "$0" /usr/local/sbin/aopvt-uki
+	if [ "$KEEP" = keep ]; then
+		systemctl disable aopvt-restore-default.service 2>/dev/null || true
+		rm -f $UNIT; systemctl daemon-reload
+	else
 	cat > $UNIT <<EOF
 [Unit]
 Description=Aurora-AOP vt-kernel: one test boot only, the default entry goes back to /OmarchyAurora
@@ -94,6 +101,7 @@ ExecStart=/usr/local/sbin/aopvt-uki restore
 WantedBy=multi-user.target
 EOF
 	systemctl daemon-reload; systemctl enable aopvt-restore-default.service
+	fi
 	default_to $NAME
 	grep -n -A4 "^/$NAME" $CONF
 	;;
