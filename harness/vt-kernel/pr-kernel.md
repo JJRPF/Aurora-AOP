@@ -1,7 +1,7 @@
 Title: soc: apple: aop: add the voice trigger driver (/dev/aop-voicetrigger)
 
 **What:** Exposes the AOP's on-chip wake-word detector as `/dev/aop-voicetrigger`: userspace writes a detection model, then reads (or polls for) 32-byte detection records. The AOP does the listening and sends the host only "heard it" events, never audio. Nothing listens unless a process holds the device open.
-**Tested:** J414s (14" MacBook Pro, M2 Pro) at this head, 3ab56b83c6c5 on main b60eced5cbdf, default cmdline:
+**Tested:** J414s (14" MacBook Pro, M2 Pro) at 3ab56b83c6c5, the four commits on main b60eced5cbdf, default cmdline. Current main was merged in afterwards (42fb8640c9b9) only for a CI run with the host-test fix from #5567; the four commits are unchanged.
 - model load; detections 3/3, 2/2, 2/2;
 - poll, a refused model (EINVAL), model swap, stop/restart, an lpai capture;
 - detections after a 110 s s2idle: 3/3, no userspace re-arm (2/3 at the pre-rebase head bde418c79104, the same patches);
@@ -55,7 +55,7 @@ Four commits:
 **Setup:** J414s (MacBook Pro 14", M2 Pro, T6020).
 - Kernel 7.3.0-aopvt+ built from 3ab56b83c6c5 (aurora-silicon/linux main b60eced5cbdf + the 4 commits above), LLVM=1.
 - The shipped config plus `CONFIG_APPLE_AOP_VOICETRIGGER=m`; default command line (no test parameters). No SELinux on this install.
-- Results: `harness/vt-kernel/test.sh sleep`, run `20261210-170213` at this head (the tested commit is recorded in it); the earlier run `20261210-073923` at bde418c79104, before the rebase, gave the same results except where noted.
+- Results: `harness/vt-kernel/test.sh sleep`, run `20261210-170213` at 3ab56b83c6c5 (the tested commit is recorded in it); the earlier run `20261210-073923` at bde418c79104, before the rebase, gave the same results except where noted.
 
 | Check | Result |
 |---|---|

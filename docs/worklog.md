@@ -669,3 +669,7 @@ lpai 192044 bytes then 2/2, before-sleep 2/2, s2idle 109.8 s with endpoint 0x28 
 clips played during the sleep were not heard, as before), after-resume 3/3 without re-arm, second check 3/3 (channels
 ~1.33 / ~0.81 / ~1.36), 0 failed units, 0 new kernel errors, 0 driver warnings. PR #5569's body updated with this run
 (owner approved sending); drafts page rebuilt.
+- #5569 CI: host-tests failed on t8132-v27-connect-tests, a fixture broken on main since b60eced5 and fixed by #5567
+  (a contributor's comment; the rerun after the fix still tested the old merge ref). Owner asked for the suggested
+  plain merge of main (9339a405) into the branch: 42fb8640c9b9, signed off, diff against main identical to the PR's
+  own; pushed (fast-forward, no force). PR text says the four tested commits are unchanged.

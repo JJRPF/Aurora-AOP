@@ -8,7 +8,7 @@ root = here.parent.parent
 drafts = [
     dict(id="kernel", step="1", name="Kernel PR", file=root / "harness/vt-kernel/pr-kernel.md",
          where="aurora-silicon/linux ← JJRPF/aurora-silicon-linux:feat/aop-voice-trigger",
-         head="4 commits on main b60eced5cbdf, head 3ab56b83c6c5; tested at this head (run 20261210-170213)", when="Sent: aurora-silicon/linux#5569"),
+         head="4 commits tested at 3ab56b83c6c5 (run 20261210-170213); main merged in for CI: head 42fb8640c9b9", when="Sent: aurora-silicon/linux#5569"),
     dict(id="issue", step="2", name="New-repo issue", file=here / "issue-new-repo.md",
          where="aurora-silicon/agent-guidelines (repository request)",
          head="Public at github.com/JJRPF/aop-wakeword, 752b52f; local 41b13e5 adds listener state files; ready-made Hey Aurora in training", when="Sent: agent-guidelines#21"),
