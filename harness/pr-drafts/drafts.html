@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AOP wake word: drafts to send</title>
+<meta name="claude:search" content="A review page holding draft pull request texts, an issue and a chat post for a kernel driver and its userspace package. Each draft shows rendered and as Markdown with copy buttons, in the order they would be sent, after an attribution check of every commit and text.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm release checklist, nothing sent until approved.
+   IDEA: an outbox — four sealed letters in send order, each opened below.
+   PICTURE: the numbered send-order strip with its gate between steps.
+   COLOUR and TYPE: ice ground, ink text, one hot pink for the gate; Space Grotesk + Inter.
+   LAYOUT: title and strip first, the attribution check, then each draft full width. */
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#dff1f7);--card:light-dark(#fff,#0b3040);--line:light-dark(#b7d5df,#1d4a5c);--muted:light-dark(#3d5c68,#9fc2ce);--hot:#ff2e7e;--ok:light-dark(#0a6b4a,#5fd3a5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px);max-width:20ch}h2{font-size:28px}
+.lede{max-width:68ch;color:var(--muted);margin:14px 0 0}
+.strip{list-style:none;padding:0;margin:28px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.strip a{display:flex;flex-direction:column;gap:4px;height:100%;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:10px;color:inherit;text-decoration:none}
+.strip a:hover,.strip a:focus-visible{border-color:var(--hot);outline:none}
+.strip span:last-child{color:var(--muted);font-size:14px}
+.num{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);font:600 16px "Space Grotesk",sans-serif;flex:none}
+.gate{margin-top:14px;font-size:14px;color:var(--muted)}.gate b{color:var(--hot)}
+.check{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:clamp(18px,3vw,32px)}
+.check h2{margin-bottom:10px}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;padding:8px 10px;border-top:1px solid var(--line);vertical-align:top}th{font-weight:600}
+.pass{color:var(--ok);font-weight:600;white-space:nowrap}.note{color:var(--hot);font-weight:600;white-space:nowrap}
+.draft{border-top:1px solid var(--line)}
+.dhead{display:flex;gap:14px;align-items:flex-start}.where{margin:6px 0 0}.muted{color:var(--muted);font-size:14px}
+.warn{border-left:3px solid var(--hot);padding:6px 12px;margin:16px 0 0;background:var(--card)}
+.tline{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}.lbl{font-size:14px;color:var(--muted)}
+.tline code{font:15px "JetBrains Mono",monospace;background:var(--card);padding:6px 10px;border-radius:6px;border:1px solid var(--line);overflow-wrap:anywhere}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 10px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}button.copy{margin-left:auto}
+button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.md,.raw{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,3vw,28px);margin:0}
+.md{max-width:none}.md p,.md li{max-width:78ch}.md table{font-size:14px;display:block;overflow-x:auto}
+.md code,.raw{font-family:"JetBrains Mono",monospace;font-size:14px}.md code{overflow-wrap:anywhere}
+.md details{margin:14px 0;border:1px solid var(--line);border-radius:8px;padding:8px 14px}.md summary{cursor:pointer;font-weight:600;min-height:32px}
+.raw{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:820px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.strip{grid-template-columns:minmax(0,1fr)}button.copy{margin-left:0}table{font-size:13px}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:600}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<header class="band">
+<h1>AOP wake word: four drafts ready to send, none carries AI attribution</h1>
+<p class="lede">Every PR, issue and post for upstreaming the AOP voice trigger, in send order. Nothing has been pushed, opened or posted. The commits carry only Justin Pfister's <code>Signed-off-by</code>, which is his DCO attestation that he has the right to submit this code.</p>
+<ol class="strip"><li><a href="#kernel"><span class="num">1</span><b>Kernel PR</b><span>First</span></a></li><li><a href="#issue"><span class="num">2</span><b>New-repo issue</b><span>With the kernel PR</span></a></li><li><a href="#discord"><span class="num">3</span><b>Discord post</b><span>After 1 and 2 exist</span></a></li><li><a href="#alarm"><span class="num">4</span><b>alarm-aurora PR</b><span>After the repo exists and the kernel PR merges</span></a></li></ol>
+<p class="gate"><b>Gate:</b> each step waits for approval. Step 4 also waits for the new repo to exist and the kernel PR to merge.</p>
+</header>
+<section class="band"><div class="check">
+<h2>Attribution check, against the rulebook as of today</h2>
+<p>The rule is <b>no AI attribution anywhere</b> (agent-guidelines <code>AGENTS.md</code> hard rule 5, <code>policy/pr-structure.md</code> rule 3). It took effect on 2026-11-24 and withdrew the earlier rule (2026-11-19) that asked for an <code>Assisted-by</code> trailer. That earlier rule is probably the one you remember. No <code>Assisted-by</code>, no tool <code>Co-Authored-By</code>, no "Generated with", and no model or tool names or session links in commits, PR titles and bodies, comments or reviews. The <code>pr-text</code> CI check enforces it on the title, the body and the author's own commits. The local agent-guidelines copy matches origin/main (dd77b50, 2026-12-01).</p>
+<table class="stack"><thead><tr><th>What</th><th>Checked</th><th>Result</th></tr></thead><tbody>
+<tr><td>Kernel commits (4)</td><td>Author and committer Justin Pfister &lt;git@jjrpf.com&gt;; trailers; added lines</td><td class="pass">Clean: one Signed-off-by each</td></tr>
+<tr><td>aop-wakeword commits (4)</td><td>Same</td><td class="pass">Clean: one Signed-off-by each</td></tr>
+<tr><td>alarm-aurora commit (1)</td><td>Same</td><td class="pass">Clean: one Signed-off-by</td></tr>
+<tr><td>All four draft texts</td><td>Searched for Claude, Anthropic, Opus, Gemini, Copilot, GPT, "Generated with", session links, Co-Authored-By and Assisted-by</td><td class="pass">Clean. The issue says "three rounds of independent review" and names no tool.</td></tr>
+<tr><td>aop-wakeword's AGENTS.md and CLAUDE.md</td><td>Agent pointer files, laid out like kbd-light's</td><td class="pass">Allowed: repo layout, not attribution</td></tr>
+<tr><td>CI's own <code>pr-text.sh</code>, run locally</td><td>Fetched from aurora-silicon/.github; running it on the drafts was refused by this session's permission check</td><td class="note">Not run</td></tr>
+<tr><td>Mainline (LKML) later</td><td>The rulebook leaves open whether a project's own AI-disclosure tag overrides ours (open question 3)</td><td class="note">Only if sent upstream</td></tr>
+</tbody></table>
+</div></section>
+
+<section class="band draft" id="kernel">
+ <div class="dhead"><span class="num">1</span><div><h2>Kernel PR</h2>
+ <p class="where">aurora-silicon/linux ← JJRPF/aurora-silicon-linux:feat/aop-voice-trigger<br><span class="muted">4 commits on main a7ca1aff19bb, head bde418c79104 · First</span></p></div></div>
+ <div class="tline"><span class="lbl">Title</span><code id="t-kernel">soc: apple: aop: add the voice trigger driver (/dev/aop-voicetrigger)</code><button data-copy="title" data-id="kernel">Copy title</button></div>
+ <div class="tabs"><button class="on" data-view="r" data-id="kernel">Rendered</button><button data-view="m" data-id="kernel">Markdown</button>
+ <button class="copy" data-copy="body" data-id="kernel">Copy body</button></div>
+ <article class="md" id="r-kernel"></article>
+ <pre class="raw" id="m-kernel" hidden>**What:** Exposes the AOP&#x27;s on-chip wake-word detector as `/dev/aop-voicetrigger`: userspace writes a detection model, then reads (or polls for) 32-byte detection records. The AOP does the listening and sends the host only &quot;heard it&quot; events, never audio. Nothing listens unless a process holds the device open.
+**Tested:** J414s (14&quot; MacBook Pro, M2 Pro) at bde418c79104, default cmdline:
+- model load; detections 3/3, 2/2, 2/2;
+- poll, a refused model (EINVAL), model swap, stop/restart, an lpai capture;
+- detections after a 110 s s2idle: 2/3, no userspace re-arm (3/3 at the previous head; the miss is the model&#x27;s);
+- 0 failed units; no kernel errors or warnings from the driver except the refusal the test provokes.
+**Risk:** one-way door (new UAPI: the device&#x27;s write/read/poll interface, ABI doc included) · Macs whose AOP firmware offers the aop-voicetrigger service, except on EPIC v4 firmware, where the driver does not bind. The reply-matching commit touches every non-v4 AOP Mac.
+**Not yet:**
+- **Waking from s2idle by a detection with this driver:** not shown. The test sound played during the sleep did not reach the mic; an earlier research build woke this Mac 2.3 s after a detection.
+- **Other Macs:** needs runs on M1/M2/M3 machines with an AOP voice trigger, including one or more without it, to show the reply matching leaves them alone.
+- **Deep sleep:** the AOP does not hear on J414s, and its endpoint stops as before.
+- **Power:** what keeping the endpoint running through s2idle costs has not been measured.
+
+&lt;details&gt;&lt;summary&gt;Details&lt;/summary&gt;
+
+Four commits:
+
+1. **`rust: miscdevice: add poll`.** A `poll` callback for Rust misc devices, mirroring how the ioctl callback reaches the file&#x27;s private data. Without it, `epoll` on such a device always reports it readable.
+2. **`soc: apple: aop: match a reply in its call&#x27;s own subtype`.**
+   - Some services answer a call with the request&#x27;s subtype with bit 7 set (0x23 → 0xa3, 0x22 → 0xa2). The core dropped such replies as unknown, so the voice trigger&#x27;s start and configure timed out.
+   - Each call slot now records its own reply subtype. A reply is accepted in that subtype only when its echoed tag names that slot, so a late reply to an abandoned call still frees its slot and completes no other call.
+   - The generic replies are matched exactly as before. EPIC v4 firmware, which echoes no tag, is untouched.
+3. **`soc: apple: aop: commands, shared buffers and wake sources for children`.** New methods on the AOP trait, with default bodies so the KUnit fake is unchanged:
+   - `epic_command()` (category 0x30 with an inline-argument length), and `has_epic_commands()`;
+   - `shared_buffer()`;
+   - `service(name)`;
+   - `set_sleep_wake()`: in suspend-to-idle only, the wake source&#x27;s endpoint keeps running and the AP idle notice is not sent. On J414s the firmware crashed when told the AP was idle with an endpoint running. A firmware-driven suspend stops every endpoint as before.
+4. **`soc: apple: aop: add the voice trigger driver`.** `aop_voicetrigger` binds by name to the `aop-voicetrigger` service device the core registers when the firmware announces the service (an entry in `aop_services.rs`), so there is no DT node and no per-Mac list.
+   - `write()`: the whole model in one write (≤ 40960 bytes).
+     - The driver resets the engine if it runs, configures it with the model in a 0xa000-byte coherent buffer (the firmware refuses smaller buffers), starts it, and powers on its input on the audio service.
+     - On any error nothing listens, including the model in use before.
+     - A configure that may have reached the firmware (a timeout) leaves its buffer allocated, so the firmware never writes into freed memory; one that failed before the request was queued frees it.
+   - `read()`: 32-byte records (CLOCK_BOOTTIME ns, AOP trigger time µs, start sample, score as f32 bits, reserved). It blocks, or returns EAGAIN with O_NONBLOCK. Records it cannot copy stay queued (EFAULT if none could be). 16 records are kept, and the oldest is dropped first. The score field is informative: on J414s the first report after each set-up of the engine (a model write, or the set-up after a resume) reads negative.
+   - `poll()`: POLLIN when a record is queued; POLLERR when the engine could not be set up again after a resume (read() then fails once with EIO); POLLERR|POLLHUP once unbound.
+   - `close()`: resets the engine and powers its input down. One opener at a time (EBUSY).
+   - After a system resume, a work item sets the engine up again with the model it holds. Without that, J414s reported nothing after a 110 s s2idle (after 40 s it still did). It runs on the driver&#x27;s own ordered workqueue: suspend drains it first, unbind destroys it. A failure stops listening and is reported through read() (EIO, once) and poll() (POLLERR).
+   - Engine states are polled every 20 ms against a 2 s wall-clock deadline: no report announces a state change.
+   - The misc registration is dropped before the shared state on unbind, and the wakeup capability is undone.
+   - `CONFIG_APPLE_AOP_VOICETRIGGER=m` is added to `aurora_defconfig` and `asahi.config`.
+   - Documentation/ABI/testing/dev-aop-voicetrigger lists the interface and the `write()` errors.
+   - MAINTAINERS: the driver and its ABI doc are listed beside `drivers/soc/apple/aop.rs`, in the section that already holds the AOP core; happy to move them to a section of their own.
+   - The device node is root&#x27;s; a udev `uaccess` rule (shipped by the userspace package) gives the user at the seat access, as for the microphones.
+
+**Privacy.** No audio crosses to the host and nothing is captured: the detector runs on the AOP and only reports a detection, as with &quot;Hey Siri&quot; on macOS. The capture privacy indicator rules for lpai/hpai are untouched. The optional userspace second check (aurora-silicon/aop-wakeword) re-scores a detection on the CPU from an lpai capture. It records only while a model listens, and by default only where the kernel shows the low-power mic&#x27;s indicator, so it records nothing on J414s unless the user turns it on.
+
+**Sleep.** While a model listens and the device may wake the system (`power/wakeup`, enabled by default), the core keeps the voice trigger&#x27;s endpoint running through s2idle, and each detection is a hard wakeup event. Setting `power/wakeup` to disabled restores the old sleep sequence exactly.
+
+**Known limitation.** Ending an lpai capture can power the shared input down. This boot heard 2/2 detections after one; an earlier boot heard 0/2 and 1/2, and writing the model again restored it.
+&lt;/details&gt;
+
+&lt;details&gt;&lt;summary&gt;Evidence&lt;/summary&gt;
+
+**Setup:** J414s (MacBook Pro 14&quot;, M2 Pro, T6020).
+- Kernel 7.3.0-aopvt+ built from bde418c79104 (aurora-silicon/linux main a7ca1aff19bb + the 4 commits above), LLVM=1.
+- The shipped config plus `CONFIG_APPLE_AOP_VOICETRIGGER=m`; default command line (no test parameters). No SELinux on this install.
+- Results: `harness/vt-kernel/test.sh sleep`, run `20261210-073923` (the tested commit is recorded in it).
+
+| Check | Result |
+|---|---|
+| probe | `aop_voicetrigger aop_voicetrigger.6.auto: engine state 0x72656479` (ready) |
+| device | `/dev/aop-voicetrigger`, uaccess ACL for the seat user; `power/wakeup` enabled |
+| load model (40960 bytes) | `listening (40960 byte model)` |
+| second open | EBUSY |
+| detections, 3 plays of a wake-word clip through the speakers | 3/3, scores -1.601, 1.289, 1.105 (threshold 0.90; the first report after each set-up reads negative) |
+| model swap while listening, then 2 plays | 2/2 |
+| close (stop), then plays | no reports; restart, 2/2 |
+| poll with nothing queued (1.5 s) | not readable |
+| a 100-byte invalid model | EINVAL; the real model then listens again |
+| poll while 2 clips play | readable, 1 record |
+| lpai capture after stop/start | 192044 bytes (2 s, 3 ch); 2/2 detections after it |
+| just before the sleep | 2/2 |
+| s2idle 110 s (RTC alarm), clips played from another machine during it | `Endpoint 0x28 keeps running as a wake source; no AP idle notice`; woken by the alarm (the clip did not reach the mic) |
+| after the resume, no userspace re-arm | 2/3 |
+| userspace second check, live (two runs) | 7/8 confirmed on the CPU; the eighth was rejected with channels at 1.12 and 0.87 against 0.90 (two must pass) |
+| failed units (system + user) | 0 |
+| kernel errors and warnings from the driver | only the refusal the invalid model provokes (`model refused: retcode 0xe00002be`) |
+
+**Before the fixes in this branch:**
+- Before the reply matching (same tree otherwise), start and reset timed out: `Endpoint 0x28 dropped a message: category 0x20 subtype 0xa3`, `EPIC call 0x23 ... timed out after 5000 ms`.
+- Before the resume re-arm (build 772e2634b1a2): after a 110 s s2idle, 0/3, and still 0/2 minutes later. The firmware&#x27;s one report after the resume was the last detection from before the sleep, 134 s late. After a 40 s s2idle, 3/3.
+
+**Build checks:** every commit builds on its own with `CLIPPY=1` and adds no warnings. `rustfmt` is clean for the new file and the new code. The core&#x27;s KUnit tests were not run.
+&lt;/details&gt;
+</pre>
+</section>
+<section class="band draft" id="issue">
+ <div class="dhead"><span class="num">2</span><div><h2>New-repo issue</h2>
+ <p class="where">aurora-silicon/agent-guidelines (repository request)<br><span class="muted">Code ready in ~/Work/aurora-prod/aop-wakeword at 752b52f (4 commits) · With the kernel PR</span></p></div></div>
+ <p class="warn">Fill in before sending: #NNNN (the PR and issue numbers, known once they are open).</p><div class="tline"><span class="lbl">Title</span><code id="t-issue">New repository: aurora-silicon/aop-wakeword (wake word on the AOP)</code><button data-copy="title" data-id="issue">Copy title</button></div>
+ <div class="tabs"><button class="on" data-view="r" data-id="issue">Rendered</button><button data-view="m" data-id="issue">Markdown</button>
+ <button class="copy" data-copy="body" data-id="issue">Copy body</button></div>
+ <article class="md" id="r-issue"></article>
+ <pre class="raw" id="m-issue" hidden>**Goal:** a home for the userspace of the AOP voice trigger, so alarm-aurora can package it like kbd-light and camera-denoise. The kernel side is aurora-silicon/linux PR #NNNN (`/dev/aop-voicetrigger`).
+
+**What it holds:** a session listener that gives the AOP a wake-word model and runs the wake-word hook on detections (standard-library Python; an optional second check re-scores each detection on the CPU from the low-power microphone, only where that capture is shown), and `aopww`, which trains a model for any phrase. MIT, laid out like kbd-light (AGENTS.md/CLAUDE.md pointing at the rulebook, `make check`). Ready to push (four signed-off commits: the code, then fixes from three rounds of independent review); the alarm-aurora packaging PR follows once the repo exists.
+
+**Ask:** create `aurora-silicon/aop-wakeword` (empty, default branch `main`) and give Justin Pfister (@JJRPF) push for `feat/` branches, or say where it should live instead.
+</pre>
+</section>
+<section class="band draft" id="discord">
+ <div class="dhead"><span class="num">3</span><div><h2>Discord post</h2>
+ <p class="where">Aurora Silicon Discord, maintainers&#x27; channel or #dev<br><span class="muted">You post it; fill in the two numbers first · After 1 and 2 exist</span></p></div></div>
+ <p class="warn">Fill in before sending: #NNN, #NNNN (the PR and issue numbers, known once they are open).</p>
+ <div class="tabs"><button class="on" data-view="r" data-id="discord">Rendered</button><button data-view="m" data-id="discord">Markdown</button>
+ <button class="copy" data-copy="body" data-id="discord">Copy body</button></div>
+ <article class="md" id="r-discord"></article>
+ <pre class="raw" id="m-discord" hidden>Kernel PR for the AOP wake word is up: aurora-silicon/linux#NNNN. It adds `/dev/aop-voicetrigger`, which lets the AOP&#x27;s own detector listen for a wake word with no audio reaching the host (tested on J414s, including after s2idle; waking the Mac by voice is not shown yet). For the userspace I&#x27;d like a new repo, aurora-silicon/aop-wakeword (listener + model trainer, MIT, ready to push). Request is in agent-guidelines#NNN. Could an Owner create it? Test runs on other M1/M2/M3 Macs with an AOP are very welcome too.
+</pre>
+</section>
+<section class="band draft" id="alarm">
+ <div class="dhead"><span class="num">4</span><div><h2>alarm-aurora PR</h2>
+ <p class="where">aurora-silicon/alarm-aurora ← feat/aurora-aop-wakeword<br><span class="muted">1 commit, 43e3b95; pins aop-wakeword 752b52f · After the repo exists and the kernel PR merges</span></p></div></div>
+ <div class="tline"><span class="lbl">Title</span><code id="t-alarm">aurora-aop-wakeword: package the AOP wake word</code><button data-copy="title" data-id="alarm">Copy title</button></div>
+ <div class="tabs"><button class="on" data-view="r" data-id="alarm">Rendered</button><button data-view="m" data-id="alarm">Markdown</button>
+ <button class="copy" data-copy="body" data-id="alarm">Copy body</button></div>
+ <article class="md" id="r-alarm"></article>
+ <pre class="raw" id="m-alarm" hidden>**What:** Adds `aurora-aop-wakeword`, built from aurora-silicon/aop-wakeword:
+- the session listener for the kernel&#x27;s `/dev/aop-voicetrigger`, enabled by user preset. It listens only once the user installs a wake word; without one nothing listens or records.
+- `aopww`, which makes wake words.
+
+It joins `aurora-platform-apple-silicon` like aurora-kbd-light, so images that install that group get it.
+**Tested:** J414s:
+- **Build:** with the pinned commit (752b52f) as a local archive, since the repo does not exist yet, the package builds with makepkg, its `check()` passes (aop-wakeword&#x27;s `make check`, 25 tests), and it installs the listener, unit, udev rule and license. alarm-aurora&#x27;s own tests pass (910).
+- **On the Mac,** with the listener at that commit and the kernel PR&#x27;s head:
+  - it held the model, with detections 3/3, 2/2, and 2/3 after a 110 s s2idle;
+  - with `AOP_WAKEWORD_CHECK=on`, the second check confirmed 7/8 over two runs (the eighth, a marginal detection, was rejected);
+  - in the default `auto` mode it records nothing on J414s, which has no kernel indicator for that mic.
+**Risk:** two-way door · Macs with the AOP voice trigger (the unit is skipped without the device).
+**Not yet:** the source checksum (set once the repo exists: `updpkgsums`).
+
+&lt;details&gt;&lt;summary&gt;Details&lt;/summary&gt;
+
+- Pinned in `sources.json` and tracked in `tracking.json` (manual merges), like aurora-kbd-light.
+- `post_install` reloads the udev rules before triggering the device, so the seat user gets access without a reboot.
+- optdepends: python-numpy and alsa-utils for the second check; libnotify for the &quot;Heard&quot; notification; uv and pipewire for making wake words.
+&lt;/details&gt;
+</pre>
+</section>
+<footer class="band muted">Built from <code>harness/vt-kernel/pr-kernel.md</code> and <code>harness/pr-drafts/*.md</code> in Aurora-AOP by <code>harness/pr-drafts/build-page.py</code>. The "Repo:" and "Channel:" lines in those files are notes and appear here as the target lines, not in the bodies.</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script>{
+const D=[{"id": "kernel", "title": "soc: apple: aop: add the voice trigger driver (/dev/aop-voicetrigger)", "body": "**What:** Exposes the AOP's on-chip wake-word detector as `/dev/aop-voicetrigger`: userspace writes a detection model, then reads (or polls for) 32-byte detection records. The AOP does the listening and sends the host only \"heard it\" events, never audio. Nothing listens unless a process holds the device open.\n**Tested:** J414s (14\" MacBook Pro, M2 Pro) at bde418c79104, default cmdline:\n- model load; detections 3/3, 2/2, 2/2;\n- poll, a refused model (EINVAL), model swap, stop/restart, an lpai capture;\n- detections after a 110 s s2idle: 2/3, no userspace re-arm (3/3 at the previous head; the miss is the model's);\n- 0 failed units; no kernel errors or warnings from the driver except the refusal the test provokes.\n**Risk:** one-way door (new UAPI: the device's write/read/poll interface, ABI doc included) \u00b7 Macs whose AOP firmware offers the aop-voicetrigger service, except on EPIC v4 firmware, where the driver does not bind. The reply-matching commit touches every non-v4 AOP Mac.\n**Not yet:**\n- **Waking from s2idle by a detection with this driver:** not shown. The test sound played during the sleep did not reach the mic; an earlier research build woke this Mac 2.3 s after a detection.\n- **Other Macs:** needs runs on M1/M2/M3 machines with an AOP voice trigger, including one or more without it, to show the reply matching leaves them alone.\n- **Deep sleep:** the AOP does not hear on J414s, and its endpoint stops as before.\n- **Power:** what keeping the endpoint running through s2idle costs has not been measured.\n\n<details><summary>Details<\/summary>\n\nFour commits:\n\n1. **`rust: miscdevice: add poll`.** A `poll` callback for Rust misc devices, mirroring how the ioctl callback reaches the file's private data. Without it, `epoll` on such a device always reports it readable.\n2. **`soc: apple: aop: match a reply in its call's own subtype`.**\n   - Some services answer a call with the request's subtype with bit 7 set (0x23 \u2192 0xa3, 0x22 \u2192 0xa2). The core dropped such replies as unknown, so the voice trigger's start and configure timed out.\n   - Each call slot now records its own reply subtype. A reply is accepted in that subtype only when its echoed tag names that slot, so a late reply to an abandoned call still frees its slot and completes no other call.\n   - The generic replies are matched exactly as before. EPIC v4 firmware, which echoes no tag, is untouched.\n3. **`soc: apple: aop: commands, shared buffers and wake sources for children`.** New methods on the AOP trait, with default bodies so the KUnit fake is unchanged:\n   - `epic_command()` (category 0x30 with an inline-argument length), and `has_epic_commands()`;\n   - `shared_buffer()`;\n   - `service(name)`;\n   - `set_sleep_wake()`: in suspend-to-idle only, the wake source's endpoint keeps running and the AP idle notice is not sent. On J414s the firmware crashed when told the AP was idle with an endpoint running. A firmware-driven suspend stops every endpoint as before.\n4. **`soc: apple: aop: add the voice trigger driver`.** `aop_voicetrigger` binds by name to the `aop-voicetrigger` service device the core registers when the firmware announces the service (an entry in `aop_services.rs`), so there is no DT node and no per-Mac list.\n   - `write()`: the whole model in one write (\u2264 40960 bytes).\n     - The driver resets the engine if it runs, configures it with the model in a 0xa000-byte coherent buffer (the firmware refuses smaller buffers), starts it, and powers on its input on the audio service.\n     - On any error nothing listens, including the model in use before.\n     - A configure that may have reached the firmware (a timeout) leaves its buffer allocated, so the firmware never writes into freed memory; one that failed before the request was queued frees it.\n   - `read()`: 32-byte records (CLOCK_BOOTTIME ns, AOP trigger time \u00b5s, start sample, score as f32 bits, reserved). It blocks, or returns EAGAIN with O_NONBLOCK. Records it cannot copy stay queued (EFAULT if none could be). 16 records are kept, and the oldest is dropped first. The score field is informative: on J414s the first report after each set-up of the engine (a model write, or the set-up after a resume) reads negative.\n   - `poll()`: POLLIN when a record is queued; POLLERR when the engine could not be set up again after a resume (read() then fails once with EIO); POLLERR|POLLHUP once unbound.\n   - `close()`: resets the engine and powers its input down. One opener at a time (EBUSY).\n   - After a system resume, a work item sets the engine up again with the model it holds. Without that, J414s reported nothing after a 110 s s2idle (after 40 s it still did). It runs on the driver's own ordered workqueue: suspend drains it first, unbind destroys it. A failure stops listening and is reported through read() (EIO, once) and poll() (POLLERR).\n   - Engine states are polled every 20 ms against a 2 s wall-clock deadline: no report announces a state change.\n   - The misc registration is dropped before the shared state on unbind, and the wakeup capability is undone.\n   - `CONFIG_APPLE_AOP_VOICETRIGGER=m` is added to `aurora_defconfig` and `asahi.config`.\n   - Documentation/ABI/testing/dev-aop-voicetrigger lists the interface and the `write()` errors.\n   - MAINTAINERS: the driver and its ABI doc are listed beside `drivers/soc/apple/aop.rs`, in the section that already holds the AOP core; happy to move them to a section of their own.\n   - The device node is root's; a udev `uaccess` rule (shipped by the userspace package) gives the user at the seat access, as for the microphones.\n\n**Privacy.** No audio crosses to the host and nothing is captured: the detector runs on the AOP and only reports a detection, as with \"Hey Siri\" on macOS. The capture privacy indicator rules for lpai/hpai are untouched. The optional userspace second check (aurora-silicon/aop-wakeword) re-scores a detection on the CPU from an lpai capture. It records only while a model listens, and by default only where the kernel shows the low-power mic's indicator, so it records nothing on J414s unless the user turns it on.\n\n**Sleep.** While a model listens and the device may wake the system (`power/wakeup`, enabled by default), the core keeps the voice trigger's endpoint running through s2idle, and each detection is a hard wakeup event. Setting `power/wakeup` to disabled restores the old sleep sequence exactly.\n\n**Known limitation.** Ending an lpai capture can power the shared input down. This boot heard 2/2 detections after one; an earlier boot heard 0/2 and 1/2, and writing the model again restored it.\n<\/details>\n\n<details><summary>Evidence<\/summary>\n\n**Setup:** J414s (MacBook Pro 14\", M2 Pro, T6020).\n- Kernel 7.3.0-aopvt+ built from bde418c79104 (aurora-silicon/linux main a7ca1aff19bb + the 4 commits above), LLVM=1.\n- The shipped config plus `CONFIG_APPLE_AOP_VOICETRIGGER=m`; default command line (no test parameters). No SELinux on this install.\n- Results: `harness/vt-kernel/test.sh sleep`, run `20261210-073923` (the tested commit is recorded in it).\n\n| Check | Result |\n|---|---|\n| probe | `aop_voicetrigger aop_voicetrigger.6.auto: engine state 0x72656479` (ready) |\n| device | `/dev/aop-voicetrigger`, uaccess ACL for the seat user; `power/wakeup` enabled |\n| load model (40960 bytes) | `listening (40960 byte model)` |\n| second open | EBUSY |\n| detections, 3 plays of a wake-word clip through the speakers | 3/3, scores -1.601, 1.289, 1.105 (threshold 0.90; the first report after each set-up reads negative) |\n| model swap while listening, then 2 plays | 2/2 |\n| close (stop), then plays | no reports; restart, 2/2 |\n| poll with nothing queued (1.5 s) | not readable |\n| a 100-byte invalid model | EINVAL; the real model then listens again |\n| poll while 2 clips play | readable, 1 record |\n| lpai capture after stop/start | 192044 bytes (2 s, 3 ch); 2/2 detections after it |\n| just before the sleep | 2/2 |\n| s2idle 110 s (RTC alarm), clips played from another machine during it | `Endpoint 0x28 keeps running as a wake source; no AP idle notice`; woken by the alarm (the clip did not reach the mic) |\n| after the resume, no userspace re-arm | 2/3 |\n| userspace second check, live (two runs) | 7/8 confirmed on the CPU; the eighth was rejected with channels at 1.12 and 0.87 against 0.90 (two must pass) |\n| failed units (system + user) | 0 |\n| kernel errors and warnings from the driver | only the refusal the invalid model provokes (`model refused: retcode 0xe00002be`) |\n\n**Before the fixes in this branch:**\n- Before the reply matching (same tree otherwise), start and reset timed out: `Endpoint 0x28 dropped a message: category 0x20 subtype 0xa3`, `EPIC call 0x23 ... timed out after 5000 ms`.\n- Before the resume re-arm (build 772e2634b1a2): after a 110 s s2idle, 0/3, and still 0/2 minutes later. The firmware's one report after the resume was the last detection from before the sleep, 134 s late. After a 40 s s2idle, 3/3.\n\n**Build checks:** every commit builds on its own with `CLIPPY=1` and adds no warnings. `rustfmt` is clean for the new file and the new code. The core's KUnit tests were not run.\n<\/details>\n"}, {"id": "issue", "title": "New repository: aurora-silicon/aop-wakeword (wake word on the AOP)", "body": "**Goal:** a home for the userspace of the AOP voice trigger, so alarm-aurora can package it like kbd-light and camera-denoise. The kernel side is aurora-silicon/linux PR #NNNN (`/dev/aop-voicetrigger`).\n\n**What it holds:** a session listener that gives the AOP a wake-word model and runs the wake-word hook on detections (standard-library Python; an optional second check re-scores each detection on the CPU from the low-power microphone, only where that capture is shown), and `aopww`, which trains a model for any phrase. MIT, laid out like kbd-light (AGENTS.md/CLAUDE.md pointing at the rulebook, `make check`). Ready to push (four signed-off commits: the code, then fixes from three rounds of independent review); the alarm-aurora packaging PR follows once the repo exists.\n\n**Ask:** create `aurora-silicon/aop-wakeword` (empty, default branch `main`) and give Justin Pfister (@JJRPF) push for `feat/` branches, or say where it should live instead.\n"}, {"id": "discord", "title": "", "body": "Kernel PR for the AOP wake word is up: aurora-silicon/linux#NNNN. It adds `/dev/aop-voicetrigger`, which lets the AOP's own detector listen for a wake word with no audio reaching the host (tested on J414s, including after s2idle; waking the Mac by voice is not shown yet). For the userspace I'd like a new repo, aurora-silicon/aop-wakeword (listener + model trainer, MIT, ready to push). Request is in agent-guidelines#NNN. Could an Owner create it? Test runs on other M1/M2/M3 Macs with an AOP are very welcome too.\n"}, {"id": "alarm", "title": "aurora-aop-wakeword: package the AOP wake word", "body": "**What:** Adds `aurora-aop-wakeword`, built from aurora-silicon/aop-wakeword:\n- the session listener for the kernel's `/dev/aop-voicetrigger`, enabled by user preset. It listens only once the user installs a wake word; without one nothing listens or records.\n- `aopww`, which makes wake words.\n\nIt joins `aurora-platform-apple-silicon` like aurora-kbd-light, so images that install that group get it.\n**Tested:** J414s:\n- **Build:** with the pinned commit (752b52f) as a local archive, since the repo does not exist yet, the package builds with makepkg, its `check()` passes (aop-wakeword's `make check`, 25 tests), and it installs the listener, unit, udev rule and license. alarm-aurora's own tests pass (910).\n- **On the Mac,** with the listener at that commit and the kernel PR's head:\n  - it held the model, with detections 3/3, 2/2, and 2/3 after a 110 s s2idle;\n  - with `AOP_WAKEWORD_CHECK=on`, the second check confirmed 7/8 over two runs (the eighth, a marginal detection, was rejected);\n  - in the default `auto` mode it records nothing on J414s, which has no kernel indicator for that mic.\n**Risk:** two-way door \u00b7 Macs with the AOP voice trigger (the unit is skipped without the device).\n**Not yet:** the source checksum (set once the repo exists: `updpkgsums`).\n\n<details><summary>Details<\/summary>\n\n- Pinned in `sources.json` and tracked in `tracking.json` (manual merges), like aurora-kbd-light.\n- `post_install` reloads the udev rules before triggering the device, so the seat user gets access without a reboot.\n- optdepends: python-numpy and alsa-utils for the second check; libnotify for the \"Heard\" notification; uv and pipewire for making wake words.\n<\/details>\n"}];
+const by=Object.fromEntries(D.map(d=>[d.id,d]));
+for(const d of D){const r=document.getElementById('r-'+d.id);
+ if(window.marked){r.innerHTML=marked.parse(d.body,{gfm:true,breaks:true})}else{r.textContent=d.body;r.classList.add('raw')}}
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.id;
+ if(b.dataset.view){const m=b.dataset.view==='m';document.getElementById('r-'+id).hidden=m;document.getElementById('m-'+id).hidden=!m;
+  for(const x of b.parentNode.querySelectorAll('[data-view]'))x.classList.toggle('on',x===b);return}
+ if(b.dataset.copy){const t=b.dataset.copy==='title'?by[id].title:by[id].body;const was=b.textContent;
+  try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(_){b.textContent='Copy refused: use Markdown view'}
+  setTimeout(()=>b.textContent=was,1600)}});
+}</script>
+</body></html>
