@@ -647,3 +647,15 @@ PR texts filled in with this run; review bundle evidence replaced (without the l
   (never while locked, never twice; MODE=once option; 7 hook tests) and a bar widget (listening / off / heard).
 - jjrpf.com (quick-AopUpstreamModels): /AOP/guide/, /AOP/models/ (KV library with review), status 88%.
 - `harness/update-test/strip.sh` (strip / check / restore) prepared for the stock-update test.
+
+## 2026-12-10 evening — exact-head run for #5569: ESP cleared, local build at 3ab56b83
+
+- Kernel PR aurora-silicon/linux#5569 and the new-repo issue agent-guidelines#21 opened (owner's approval). The
+  approving review asks for a run at the exact head 3ab56b83c6c5.
+- alarm-aurora's linux-aurora 7.3.0.aurora12 (built at that head) does not install on Omarchy: it depends on
+  `aura` and `aurora-stage2-trial`. Installing it with -dd was not allowed; the run uses the boot-3d path instead
+  (local build in ~/Work/build/aopvt, `uki.sh build/arm`). Finding for the update test: Omarchy users get the driver
+  through Omarchy's own linux-aurora (omarchy-pkgs), not alarm-aurora's.
+- ESP: owner had /OmarchyPort (7.3.0-port+, 66 MB) and the m1n1 backups boot-loader-oneshot.bin.bak-129 and
+  boot-stock.bin.bak-r62y removed; limine.conf backed up as limine.conf.bak-port, re-enrolled. 160 MB free.
+  Left: /OmarchyAurora (default), /OmarchyS2R, stock //linux-aurora; m1n1 boot.bin = boot-stock.bin, boot-test.bin.
