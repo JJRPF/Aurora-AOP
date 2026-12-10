@@ -574,3 +574,18 @@ removing the model and reloading closes the device; EIO reloads the model; ENODE
 before open. README: no claim that a detection wakes the Mac. test.sh: records the tested commit (head.txt) and fails
 on any warning from the driver except the refusal it provokes. Kept: MAINTAINERS lists the driver beside aop.rs (the
 section the core is in); the s2idle power cost is not measured (said in the PR).
+
+## 2026-12-09 evening — boot 3d stopped by the owner; head now 95e07f28a464; round-3 reviews started
+
+Booted the test kernel at 4e56f4c6f51e (15:46): probe and listening clean, no "deprecated workqueue" warning. The
+reboot went through plain `systemctl reboot`, not harness/reboot/reboot.sh, so the resume prompt was not sent. The
+owner stopped `test.sh sleep` partway ("go silent for the night"); it had stopped the listener, which was started again.
+No results from it. Since then:
+- `stop()` returns at once after unbind (`eng.gone`), so a write or close after unbind never calls the AOP (the new
+  write-error stop made that reachable when an input power-off had failed). Head 95e07f28a464, CLIPPY clean, UKI built
+  and armed (/OmarchyAopVT is the default for one boot).
+- alarm-aurora 253fd73: pinned to aop-wakeword 1ba6961; the commit message says it joins
+  aurora-platform-apple-silicon. 910 tests OK; makepkg from a local archive of 1ba6961 builds, check() 24 tests OK.
+- PR texts updated for the new head, with [UPDATE]/[boot 3d] placeholders for the evidence.
+- Review bundle round 3 (~/Work/review-20261209/BRIEF.md; round2/ archived); Opus and Gemini Neon reviews running.
+Next: reboot with harness/reboot/reboot.sh, then test.sh sleep (audio), and fill in the evidence.

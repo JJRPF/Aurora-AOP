@@ -1,8 +1,8 @@
-Boot resume for aop_voicetrigger test boot 3d (2026-12-09; owner allowed reboots and audio). Kernel head 4e56f4c6f51e
+Boot resume for aop_voicetrigger test boot 3d (2026-12-10; owner allowed reboots and audio). Kernel head 95e07f28a464
 (4 commits on as/main a7ca1aff19bb: miscdevice poll, per-slot reply matching, core API, driver) after both SECOND
 reviews' fixes: the resume work runs on the driver's own ordered workqueue (drained at suspend, destroyed at unbind; no
 more "deprecated workqueue" warning), EAGAIN during the re-arm leaves it for the next resume, other failures give EIO
-on read and POLLERR, read() keeps records it could not copy, a failed write stops the old model. The session listener in
+on read and POLLERR, read() keeps records it could not copy, a failed write stops the old model, stop() does nothing after unbind. The session listener in
 /usr/local is the production repo's 1ba6961 (back-off, freshness check, reload stops the AOP, EIO reload). This boot
 should be the test kernel (/OmarchyAopVT, uname -r *-aopvt*); aopvt-restore-default.service has already put limine's
 default back to /OmarchyAurora. The headphones are over the Mac's left grille.
@@ -11,9 +11,8 @@ default back to /OmarchyAurora. The headphones are over the Mac's left grille.
 3. If it is the test kernel: run harness/vt-kernel/test.sh sleep and read data/vt-kernel/<stamp>/summary.txt (new
    this boot: driver-warnings, head.txt). If it is NOT the test kernel, the test boot failed: read journalctl -k -b -1
    and the restore log, and fix before trying again.
-4. Fix what failed or go on: log the run in docs/worklog.md; update harness/vt-kernel/pr-kernel.md (head 4e56f4c6f51e,
+4. Fix what failed or go on: log the run in docs/worklog.md; update harness/vt-kernel/pr-kernel.md (head 95e07f28a464,
    the evidence table, "0 new kernel errors" -> also driver warnings; read() wording; v4 list; MAINTAINERS note) and
    harness/pr-drafts/* (alarm-aurora: pin 1ba6961, commit message says it joins aurora-platform-apple-silicon, build
-   from a local archive, aop-wakeword has 24 tests); refresh ~/Work/review-20261209 (round 3); ask both reviewers
-   (an Opus agent, and agy -p ... --model gemini-4-neon-high --mode plan, waiting on its PID) for a last look at the
-   fixes. Hold all pushes, PRs, issues and Discord posts; then the final report with one approval question.
+   from a local archive, aop-wakeword has 24 tests); refresh ~/Work/review-20261209 (round 3); triage the round-3
+   reviews (~/Work/review-20261209/opus-review-3.md, gemini-review-3.md; started the night before). Hold all pushes, PRs, issues and Discord posts; then the final report with one approval question.
