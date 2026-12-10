@@ -6,6 +6,7 @@ Title: soc: apple: aop: add the voice trigger driver (/dev/aop-voicetrigger)
 - poll, a refused model (EINVAL), model swap, stop/restart, an lpai capture;
 - detections after a 110 s s2idle: 2/3, no userspace re-arm (3/3 at the previous head; the miss is the model's);
 - 0 failed units; no kernel errors or warnings from the driver except the refusal the test provokes.
+- Rebased since onto main b60eced5cbdf (head 3ab56b83c6c5): the four patches are unchanged (`git range-diff`); `aop.rs` is unchanged on main, `rtkit.c` changed. A run at the new head will follow here.
 **Risk:** one-way door (new UAPI: the device's write/read/poll interface, ABI doc included) · Macs whose AOP firmware offers the aop-voicetrigger service, except on EPIC v4 firmware, where the driver does not bind. The reply-matching commit touches every non-v4 AOP Mac.
 **Not yet:**
 - **Waking from s2idle by a detection with this driver:** not shown. The test sound played during the sleep did not reach the mic; an earlier research build woke this Mac 2.3 s after a detection.
