@@ -316,7 +316,7 @@ class PreRoll(threading.Thread):
                     break
                 started = time.monotonic()
                 why, got = self._record()
-                if why is None:
+                if why is None or self.stopping.is_set():      # stopped: arecord's end is ours
                     break
                 if not got and "format" in why.lower() and self.fmt + 1 < len(self.FORMATS):
                     self.fmt += 1                               # arecord refused the format: try the next at once

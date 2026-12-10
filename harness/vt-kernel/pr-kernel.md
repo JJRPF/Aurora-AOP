@@ -1,7 +1,7 @@
 Title: soc: apple: aop: add the voice trigger driver (/dev/aop-voicetrigger)
 
 **What:** Exposes the AOP's on-chip wake-word detector as `/dev/aop-voicetrigger`: userspace writes a detection model, then reads (or polls for) 32-byte detection records. The AOP does the listening and sends the host only "heard it" events, never audio. Nothing listens unless a process holds the device open.
-**Tested:** J414s (14" MacBook Pro, M2 Pro) at 0a5a8af37b04 [RERUN AT 12f0620775ad: boot 3d], default cmdline:
+**Tested:** J414s (14" MacBook Pro, M2 Pro) at 0a5a8af37b04 [RERUN AT bde418c79104: boot 3d], default cmdline:
 - model load; detections 2/3, 2/2, 2/2 (the misses are the model's, not the driver's);
 - poll, a refused model (EINVAL), model swap, stop/restart, an lpai capture;
 - detections after a 110 s s2idle: 3/3, no userspace re-arm;
@@ -53,7 +53,7 @@ Four commits:
 <details><summary>Evidence</summary>
 
 **Setup:** J414s (MacBook Pro 14", M2 Pro, T6020).
-- Kernel 7.3.0-aopvt+ built from 0a5a8af37b04 [UPDATE: 12f0620775ad] (aurora-silicon/linux main a7ca1aff19bb + the 4 commits above), LLVM=1.
+- Kernel 7.3.0-aopvt+ built from 0a5a8af37b04 [UPDATE: bde418c79104] (aurora-silicon/linux main a7ca1aff19bb + the 4 commits above), LLVM=1.
 - The shipped config plus `CONFIG_APPLE_AOP_VOICETRIGGER=m`; default command line (no test parameters). No SELinux on this install.
 - Results: `harness/vt-kernel/test.sh sleep`, run `20261209-152308` [UPDATE: boot 3d run; the tested commit is in head.txt].
 

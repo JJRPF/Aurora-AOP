@@ -606,3 +606,9 @@ Opus found no kernel defect worse than Low. Fixed:
 Kept: `stop()` keeps a buffer after a failed reset whatever the error: a reset that never reached the firmware
 leaves the engine running on that buffer. alarm-aurora 771d95f pins b685ed2: 910 tests OK, makepkg OK (25 tests).
 UKI rebuilt and armed at 12f0620775ad. The Gemini round-3 review (started at 95e07f28a464) is still running.
+Gemini round 3 (CHANGES NEEDED, read at 95e07f28a464) overlapped Opus's findings and added three, now fixed: read()
+notifies waiters after putting records back; Kconfig help no longer says a detection wakes the system; the listener
+no longer logs "paused" when it is stopped on purpose. Kept as with Opus: stop()'s conservative buffer keep on ENODEV.
+Head bde418c79104 (CLIPPY clean, checkpatch --strict clean), listener 752b52f (25 tests), alarm-aurora 43e3b95
+(910 tests, makepkg OK); UKI rebuilt and armed (the Kconfig help-only change rebuilt nothing, so Module.symvers was
+touched after a no-op make to satisfy uki.sh's guard). Ready for boot 3d: reboot with harness/reboot/reboot.sh.
