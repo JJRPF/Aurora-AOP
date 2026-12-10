@@ -624,3 +624,26 @@ Rerun of step 7b alone with 5 plays (check-rerun.log): 5/5 confirmed (1.27-1.31 
 channels). Same listener code both times: a marginal detection, not a listener fault. 7/8 overall. Channel 1 scores
 low (0.35-0.71) in every run: the check effectively needs both other channels.
 PR texts filled in with this run; review bundle evidence replaced (without the lpai wav).
+
+## 2026-12-10 afternoon — userspace public; Omarchy updated; licence-clean Hey Aurora; site; Omarchy Voice bridge
+
+- aop-wakeword pushed public as github.com/JJRPF/aop-wakeword (752b52f); the new-repo issue and Discord drafts say so.
+- Omarchy updated (omarchy-dev 4.6.0.r8991): Omarchy Voice is now installed (`omarchy-voice`, SUPER+D). The update
+  hit a full ESP (499 MB): the stock UKI copy failed and update-m1n1 left a truncated boot.bin.new (boot.bin intact).
+  Freed the /OmarchyAopVT test UKI (`harness/vt-kernel/uki.sh remove`), removed the .new file, re-ran mkinitcpio,
+  update-m1n1, omarchy-mac-boot-update and the ctxr hook: exit 0, 69 MB free, boot.bin equal to boot-stock.bin.
+  `omarchy-update-boot` still flags DeepIdle's own m1n1 (/usr/local/lib/deepidle/boot/m1n1.bin, not package-owned):
+  expected, left alone.
+- Kernel: feat/aop-voice-trigger rebased onto aurora-silicon main b60eced5cbdf, head 3ab56b83c6c5 (range-diff:
+  patches identical; the tested head is tagged vt-tested-bde418c). Omarchy's own linux-aurora (aurora-7.3.0-11) is
+  too far behind for a backport; the update test builds alarm-aurora's recipe at the new head as 7.3.0.aurora12.
+- Licence-clean "Hey Aurora" for shipping: only CC BY 4.0 / CC0 Piper voices (libritts_r, vctk, alba, joe; ryan,
+  hfc_female, lessac, amy left out) filtered from the research clips (clean-tts-*, ~5.7k), plus Kokoro-82M
+  (Apache-2.0; `harness/custom-ww/gen_kokoro.py`): 1,125 pos / 1,112 neg over 378 voices and blends, stopped there,
+  plus the owner's 30 takes. Training under MemoryMax=7G.
+- aopww: ready-made models in models/ (`aopww install hey-aurora`, `uninstall`), `aopww install FILE.bin` for a
+  shared model (stdlib only), listener state files in $XDG_RUNTIME_DIR/aopww for desktop widgets.
+- omarchy-aop-voice (~/Work/aurora-prod/omarchy-aop-voice, local): a wake-word.d hook that starts Omarchy Voice
+  (never while locked, never twice; MODE=once option; 7 hook tests) and a bar widget (listening / off / heard).
+- jjrpf.com (quick-AopUpstreamModels): /AOP/guide/, /AOP/models/ (KV library with review), status 88%.
+- `harness/update-test/strip.sh` (strip / check / restore) prepared for the stock-update test.
