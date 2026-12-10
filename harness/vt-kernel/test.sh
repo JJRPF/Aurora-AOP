@@ -25,7 +25,15 @@ klog() { journalctl -k --since "@${1%.*}" -o short-precise | grep -iE "aop_voice
 
 uname -r > $OUT/uname.txt
 { git -C ~/Work/src/aop-vt log -1 --format='%H %s'; modinfo -F srcversion aop_voicetrigger; } > $OUT/head.txt 2>&1
-case $(uname -r) in *-aopvt*) res PASS kernel "$(uname -r)";; *) res FAIL kernel "$(uname -r) is not the test kernel"; exit 1;; esac
+# A packaged kernel (alarm-aurora's linux-aurora PKGBUILD, built at a pinned commit) also counts: record the pin.
+PKGB=${AOP_VT_PKGBUILD:-$HOME/Work/build/pkg-linux-aurora/PKGBUILD}
+case $(uname -r) in
+	*-aopvt*) res PASS kernel "$(uname -r)";;
+	*-ARCH) modinfo aop_voicetrigger >/dev/null 2>&1 || { res FAIL kernel "$(uname -r) has no aop_voicetrigger"; exit 1; }
+		{ pacman -Q linux-aurora; grep -m1 '^_commit=' "$PKGB"; } >> $OUT/head.txt 2>&1
+		res PASS kernel "$(uname -r) ($(pacman -Q linux-aurora 2>/dev/null), $(grep -m1 '^_commit=' "$PKGB" | cut -c1-20))";;
+	*) res FAIL kernel "$(uname -r) is not the test kernel"; exit 1;;
+esac
 T=$(date +%s.%N)
 journalctl -k -b -o short-precise | grep -iE "aop_voicetrigger|voicetrigger" > $OUT/probe.log
 lsmod | grep -q '^aop_voicetrigger' && res PASS module loaded || res FAIL module "not loaded"
