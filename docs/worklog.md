@@ -659,3 +659,13 @@ PR texts filled in with this run; review bundle evidence replaced (without the l
 - ESP: owner had /OmarchyPort (7.3.0-port+, 66 MB) and the m1n1 backups boot-loader-oneshot.bin.bak-129 and
   boot-stock.bin.bak-r62y removed; limine.conf backed up as limine.conf.bak-port, re-enrolled. 160 MB free.
   Left: /OmarchyAurora (default), /OmarchyS2R, stock //linux-aurora; m1n1 boot.bin = boot-stock.bin, boot-test.bin.
+
+## 2026-12-10 17:01-17:08 — exact-head run for #5569 at 3ab56b83c6c5 (run 20261210-170213)
+
+Built locally (build 15, incremental), `uki.sh arm keep`: /OmarchyAopVT is now the lasting default (owner's request),
+/OmarchyAurora the fallback, no restore unit; ESP 43 MB free. Rebooted through the harness; the resume prompt arrived.
+All PASS: detect 3/3 (0.979, 1.086, 1.008), swap 2/2, stop/restart 2/2, poll-idle/bad-model (EINVAL)/poll-ready,
+lpai 192044 bytes then 2/2, before-sleep 2/2, s2idle 109.8 s with endpoint 0x28 kept running, woken by the alarm (the
+clips played during the sleep were not heard, as before), after-resume 3/3 without re-arm, second check 3/3 (channels
+~1.33 / ~0.81 / ~1.36), 0 failed units, 0 new kernel errors, 0 driver warnings. PR #5569's body updated with this run
+(owner approved sending); drafts page rebuilt.
