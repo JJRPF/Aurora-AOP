@@ -682,3 +682,13 @@ clips played during the sleep were not heard, as before), after-resume 3/3 witho
 - aop-status.json: 90%; the voice-trigger piece records the merge.
 - Omarchy Voice: `omarchy-local-ai` merged with upstream on branch apple-silicon-voice (local fork, not pushed); `omarchy voice setup` installed parakeet-kokoro-voice; doctor READY.
 - Clean "Hey Aurora" (clean run 2, threshold 1.05) on the AOP until next login for real-use testing. "Hey Omarchy" clean run failed (recall 0.01) and needs clips of its own.
+
+## 2026-12-11 18:25: clean wake words; why "Hey Omarchy" would not train
+
+Data in ~/Work/aurora-ww-data (not committed).
+
+- **Hey Aurora, clean**: run 2 stays the one to ship (threshold 1.05; synthetic recall 0.638 at 26.6 FA/h; owner held-out 3/3, near misses 0). Run 3 (80k steps): 0.642 at 19.8 FA/h but owner 1/3. Run 4 (with AOP noise beds): 0.611 at 29.4, owner 1/3. Uploaded to jjrpf.com's library (pending review, id 2mshardkmv).
+- **Hey Omarchy, clean**: every clean run failed (loss stuck near 1.0, recall 0-1%, last phrase part ~35 frames against ~12). Ruled out in turn: espeak saying "AH-marky" (fixed anyway: project `say` = "Hey Oh-marky", aop-wakeword f174f0f), the near-miss list, the negative ratio, the clip labels (scored with the research model), the voice set (the research clips themselves failed in this copy, all eight voices included).
+- **Cause**: the aurora-prod aop-wakeword reads noise beds from `$AOPWW_HOME/noise/lpai-*.wav`, which nothing fills; the research copy (tools/aop-wakeword) reads `data/lpai-capture/`. With none, the only bed was the owner session's room.npy, recorded with white noise playing (std 436 against speech ~1000), mixed into every clip. Hey Aurora's session has no room.npy, so it got a quiet synthetic floor.
+- **With the AOP captures as beds** (copied into the clean homes' noise/): Hey Omarchy reached recall 0.638 at 26.4 FA/h, parts balanced, near misses 0; owner held-out 1/4, as the owner's takes carry the white noise. Next: the owner re-records in a quiet room (`aopww record hey-omarchy --minutes 5`, new in f5250d2), then one retrain.
+- To fix in aop-wakeword before release: ship or capture a noise floor in setup, and refuse a room bed much louder than the AOP's quiet room.
