@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "updated": "2026-12-10T16:30:00-05:00",
-  "overall": 88,
-  "overall_note": "Rough guess set by hand. The voice trigger is now a kernel driver (`/dev/aop-voicetrigger` in `aop.ko`), a second check on the CPU turns down most false wakes, and a detection wakes the Mac from s2idle. The userspace is public (github.com/JJRPF/aop-wakeword) with a ready-made \"Hey Aurora\", and the three pieces are being offered to Aurora Silicon. Left: listening in deep sleep (S2R), and measuring what listening costs.",
+  "updated": "2026-12-10T21:04:00-05:00",
+  "overall": 90,
+  "overall_note": "Rough guess set by hand. The voice trigger is now a kernel driver (`/dev/aop-voicetrigger` in `aop.ko`), a second check on the CPU turns down most false wakes, and a detection wakes the Mac from s2idle. The userspace is public (github.com/JJRPF/aop-wakeword) with a ready-made \"Hey Aurora\", and the kernel driver is merged in Aurora Silicon's Linux (#5569); the userspace repository and its package wait on the org's decision (agent-guidelines#21). Left: listening in deep sleep (S2R), and measuring what listening costs.",
   "machine": "14-inch MacBook Pro, M2 Pro (`T6020`, `apple,j414s`), Aurora Silicon Linux (not Asahi), kernel 7.3.0-port+",
   "goal": "A Siri-style wake-word listener on the M2 Pro's Always-On Processor, under Aurora Silicon Linux (not Asahi): the AOP listens while the main processor sleeps, and a detection is an event any assistant can hook into. Target: Omarchy's native voice mode.",
   "phases": [
@@ -161,8 +161,8 @@
     {
       "name": "Voice-trigger service",
       "state": "works",
-      "known": "A kernel driver in `aop.ko`: `/dev/aop-voicetrigger` takes a model, keeps it armed across s2idle, and reports detections.",
-      "next": "Upstream review"
+      "known": "A kernel driver in `aop.ko`: `/dev/aop-voicetrigger` takes a model, keeps it armed across s2idle, and reports detections; merged in aurora-silicon/linux (#5569, 5a625fe10bcc).",
+      "next": "Testing on other Macs; a maintainer's word on the UAPI record layout"
     },
     {
       "name": "Wake-word model",

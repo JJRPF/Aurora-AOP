@@ -673,3 +673,12 @@ clips played during the sleep were not heard, as before), after-resume 3/3 witho
   (a contributor's comment; the rerun after the fix still tested the old merge ref). Owner asked for the suggested
   plain merge of main (9339a405) into the branch: 42fb8640c9b9, signed off, diff against main identical to the PR's
   own; pushed (fast-forward, no force). PR text says the four tested commits are unchanged.
+
+## 2026-12-10 21:04: #5569 merged
+
+- aurora-silicon/linux#5569 merged at 23:26 UTC by DjDeveloperr: merge commit 5a625fe10bcc, from head 42fb8640c9b9 (the four commits tested at 3ab56b83c6c5 in run 20261210-170213, with main merged in for CI).
+- agent-guidelines#21 (the userspace repository) is queued for the org maintainers: location, default branch, access and command name. The alarm-aurora PR waits on that decision.
+- Review follow-ups still open: other Macs; a maintainer's word on the UAPI record layout; the uaccess rule in the package.
+- aop-status.json: 90%; the voice-trigger piece records the merge.
+- Omarchy Voice: `omarchy-local-ai` merged with upstream on branch apple-silicon-voice (local fork, not pushed); `omarchy voice setup` installed parakeet-kokoro-voice; doctor READY.
+- Clean "Hey Aurora" (clean run 2, threshold 1.05) on the AOP until next login for real-use testing. "Hey Omarchy" clean run failed (recall 0.01) and needs clips of its own.

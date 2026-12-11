@@ -48,7 +48,7 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 <header class="band">
 <h1>AOP wake word: four drafts ready to send, none carries AI attribution</h1>
 <p class="lede">Every PR, issue and post for upstreaming the AOP voice trigger, in send order. Nothing has been pushed, opened or posted. The commits carry only Justin Pfister's <code>Signed-off-by</code>, which is his DCO attestation that he has the right to submit this code.</p>
-<ol class="strip"><li><a href="#kernel"><span class="num">1</span><b>Kernel PR</b><span>Sent: aurora-silicon/linux#5569</span></a></li><li><a href="#issue"><span class="num">2</span><b>New-repo issue</b><span>Sent: agent-guidelines#21</span></a></li><li><a href="#discord"><span class="num">3</span><b>Discord post</b><span>After 1 and 2 exist</span></a></li><li><a href="#alarm"><span class="num">4</span><b>alarm-aurora PR</b><span>After the repo exists and the kernel PR merges</span></a></li></ol>
+<ol class="strip"><li><a href="#kernel"><span class="num">1</span><b>Kernel PR</b><span>Merged: aurora-silicon/linux#5569</span></a></li><li><a href="#issue"><span class="num">2</span><b>New-repo issue</b><span>Sent: agent-guidelines#21</span></a></li><li><a href="#discord"><span class="num">3</span><b>Discord post</b><span>After 1 and 2 exist</span></a></li><li><a href="#alarm"><span class="num">4</span><b>alarm-aurora PR</b><span>Kernel merged; waits on the repo decision (agent-guidelines#21)</span></a></li></ol>
 <p class="gate"><b>Gate:</b> each step waits for approval. Step 4 also waits for the new repo to exist and the kernel PR to merge.</p>
 </header>
 <section class="band"><div class="check">
@@ -67,7 +67,7 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 
 <section class="band draft" id="kernel">
  <div class="dhead"><span class="num">1</span><div><h2>Kernel PR</h2>
- <p class="where">aurora-silicon/linux ← JJRPF/aurora-silicon-linux:feat/aop-voice-trigger<br><span class="muted">4 commits tested at 3ab56b83c6c5 (run 20261210-170213); main merged in for CI: head 42fb8640c9b9 · Sent: aurora-silicon/linux#5569</span></p></div></div>
+ <p class="where">aurora-silicon/linux ← JJRPF/aurora-silicon-linux:feat/aop-voice-trigger<br><span class="muted">4 commits tested at 3ab56b83c6c5 (run 20261210-170213); merged 2026-12-10 as 5a625fe10bcc · Merged: aurora-silicon/linux#5569</span></p></div></div>
  <div class="tline"><span class="lbl">Title</span><code id="t-kernel">soc: apple: aop: add the voice trigger driver (/dev/aop-voicetrigger)</code><button data-copy="title" data-id="kernel">Copy title</button></div>
  <div class="tabs"><button class="on" data-view="r" data-id="kernel">Rendered</button><button data-view="m" data-id="kernel">Markdown</button>
  <button class="copy" data-copy="body" data-id="kernel">Copy body</button></div>
@@ -185,7 +185,7 @@ Four commits:
 </section>
 <section class="band draft" id="alarm">
  <div class="dhead"><span class="num">4</span><div><h2>alarm-aurora PR</h2>
- <p class="where">aurora-silicon/alarm-aurora ← feat/aurora-aop-wakeword<br><span class="muted">1 commit, 4523f11 on origin/main 676c169; pins 752b52f until the model commit, then re-pinned · After the repo exists and the kernel PR merges</span></p></div></div>
+ <p class="where">aurora-silicon/alarm-aurora ← feat/aurora-aop-wakeword<br><span class="muted">1 commit, 4523f11 on origin/main 676c169; pins 752b52f until the model commit, then re-pinned · Kernel merged; waits on the repo decision (agent-guidelines#21)</span></p></div></div>
  <div class="tline"><span class="lbl">Title</span><code id="t-alarm">aurora-aop-wakeword: package the AOP wake word</code><button data-copy="title" data-id="alarm">Copy title</button></div>
  <div class="tabs"><button class="on" data-view="r" data-id="alarm">Rendered</button><button data-view="m" data-id="alarm">Markdown</button>
  <button class="copy" data-copy="body" data-id="alarm">Copy body</button></div>

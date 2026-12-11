@@ -8,7 +8,7 @@ root = here.parent.parent
 drafts = [
     dict(id="kernel", step="1", name="Kernel PR", file=root / "harness/vt-kernel/pr-kernel.md",
          where="aurora-silicon/linux ← JJRPF/aurora-silicon-linux:feat/aop-voice-trigger",
-         head="4 commits tested at 3ab56b83c6c5 (run 20261210-170213); main merged in for CI: head 42fb8640c9b9", when="Sent: aurora-silicon/linux#5569"),
+         head="4 commits tested at 3ab56b83c6c5 (run 20261210-170213); merged 2026-12-10 as 5a625fe10bcc", when="Merged: aurora-silicon/linux#5569"),
     dict(id="issue", step="2", name="New-repo issue", file=here / "issue-new-repo.md",
          where="aurora-silicon/agent-guidelines (repository request)",
          head="Public at github.com/JJRPF/aop-wakeword, 752b52f; local 41b13e5 adds listener state files; ready-made Hey Aurora in training", when="Sent: agent-guidelines#21"),
@@ -17,7 +17,7 @@ drafts = [
          head="You post it; links filled in (#5569, #21)", when="After 1 and 2 exist"),
     dict(id="alarm", step="4", name="alarm-aurora PR", file=here / "pr-alarm-aurora.md",
          where="aurora-silicon/alarm-aurora ← feat/aurora-aop-wakeword",
-         head="1 commit, 4523f11 on origin/main 676c169; pins 752b52f until the model commit, then re-pinned", when="After the repo exists and the kernel PR merges"),
+         head="1 commit, 4523f11 on origin/main 676c169; pins 752b52f until the model commit, then re-pinned", when="Kernel merged; waits on the repo decision (agent-guidelines#21)"),
 ]
 
 for d in drafts:
