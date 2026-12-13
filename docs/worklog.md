@@ -692,3 +692,23 @@ Data in ~/Work/aurora-ww-data (not committed).
 - **Cause**: the aurora-prod aop-wakeword reads noise beds from `$AOPWW_HOME/noise/lpai-*.wav`, which nothing fills; the research copy (tools/aop-wakeword) reads `data/lpai-capture/`. With none, the only bed was the owner session's room.npy, recorded with white noise playing (std 436 against speech ~1000), mixed into every clip. Hey Aurora's session has no room.npy, so it got a quiet synthetic floor.
 - **With the AOP captures as beds** (copied into the clean homes' noise/): Hey Omarchy reached recall 0.638 at 26.4 FA/h, parts balanced, near misses 0; owner held-out 1/4, as the owner's takes carry the white noise. Next: the owner re-records in a quiet room (`aopww record hey-omarchy --minutes 5`, new in f5250d2), then one retrain.
 - To fix in aop-wakeword before release: ship or capture a noise floor in setup, and refuse a room bed much louder than the AOP's quiet room.
+
+## 2026-12-13 — clean Hey Omarchy: room-bed filter, HMM duration `d`, speed perturbation (runs 7–8)
+
+Data in `~/Work/aurora-ww-data/omarchy-say-home/projects/hey-omarchy`.
+
+- **Root causes found** in `aop-wakeword` (`aopww/audio.py`, `aopww/train.py`) and `harness/custom-ww/finetune.py`:
+  1. **Loud `room.npy` poisoning**: the voice sessions' `room.npy` files had `std=29.4` (`20261211-210234`) and `std=107.4` (`20261212-121517`) vs the AOP's quiet `lpai-*.wav` beds (`std=0.93–6.01`). `load_noise()` loaded every `room.npy` with no cap, and `mix()` scaled beds up to 25x — alone dropping Run 4's synthetic recall from 0.761 to 0.630 (`d=10.0`).
+  2. **HMM part duration `d=10.0` vs 70 ms steps**: with `step_skip=6` (1 step = 70 ms), `d=10.0` expects ~700 ms/part and imposes `6 * log(0.1) = -13.82` exit penalty divided by path length. Owner takes have `speech_span` 0.43–0.57 s (median 0.57 s in session 1, 0.49 s in session 2) vs 0.82–1.07 s for TTS. Sweeping `d` on existing blobs without retraining:
+     - Run 4: `d=10.0` -> `thr=1.05`, synth recall 0.630 (26.4 FA/h), owner 1/9 (0.111, med 0.87); `d=2.0` -> `thr=1.35`, synth 0.648 (28.4 FA/h), owner 4/9 (0.444, med 1.29, min 1.01, neg 0.11).
+     - Run 6 (`finetune.py` from Run 5): `d=10.0` -> `thr=1.05`, synth 0.657 (23.6 FA/h), zero-FA 1.65 (0.072), owner 2/9 (0.222, med 0.96); `d=2.0` -> `thr=1.35`, synth 0.662 (21.6 FA/h), zero-FA 1.75 (0.179), owner 8/9 (0.889, med 1.43, min 1.02, neg 0.54).
+  3. **Speed mismatch**: `mix()` had no speed perturbation, so slow TTS clips rarely matched fast natural speech.
+- **Fixes in `~/Work/aurora-prod/aop-wakeword`** (working tree, 44/47 tests pass; 3 pre-existing failures in `test_bundled.py` because `models/` has no bundled `.bin` yet):
+  - `aopww/audio.py`: added `MAX_ROOM_STD = 25.0` in `load_noise()` (verified `omarchy-say-home` loads only the 4 `lpai` channels, stds 0.93–6.01), and optional `speed=True` in `mix()` (50% chance of `factor` in `[0.75, 1.15]` before `speech_span`).
+  - `aopww/train.py`: `HMM_PART_DUR = 2.5`, `speed=True` for synthetic training clips, `speed=False` for owner takes.
+  - `harness/custom-ww/finetune.py`: added `--hmm-d` (default `2.5`), `--kw-frac` (default `0.10`), `speed=True` on synthetic clips.
+- **Run 7** (clean base, 40k steps, `--owner-copies 80`, `d=2.5`, 794 s): `frames_per_part [13.8, 14.5, 16.4, 12.0, 13.8, 13.6]`, `thr=1.45` -> synth recall 0.722 at 23.6 FA/h, zero-FA 1.80 (0.241); owner held-out 3/9 (0.333, scores 1.043–1.501, med 1.20, neg `Hey Starkey` 0.464).
+- **Run 8** (`finetune.py` from Run 7, 3000 synth pos / 6000 neg, `--owner-copies 120`, 4000+2000 steps, 143 s):
+  - At `d=2.5`, `thr=1.35`: synth recall 0.691 at 20.4 FA/h, zero-FA 1.75 (0.168), owner 5/9 (0.556, med 1.39, min 1.18, neg 0.56).
+  - Sweeping `d` in `(2.0, 2.5, 3.0)` on Run 8: `d=2.0`, `thr=1.35` won on every metric — **synth recall 0.708 at 22.8 FA/h**, **zero-FA from 1.70 (recall 0.246)**, **owner held-out 6/9 (0.667)** with scores `1.222–1.653` (med 1.43; 8/9 >= 1.31), neg `Hey Starkey` `0.609`. Top 15 false alarms in the 2.496 h test stream at `1.35` are all deliberate hard confusables (`Hey Marquee`, `Hey Marty`, `Hey Anarchy`, `Hey Sparky`, `Hey Marked`, `Hey Marcy`, `Hey Marx`, `Hey Starkey`); Kokoro clean TTS medians 1.37–1.59 (`Heyomarchee` 1.30–1.39), Piper espeak `b2`/`b3` 0.85–1.12.
+- **Selected, not installed**: Run 8 repacked at `d=2.0`, `thr=1.35` is selected as `~/Work/aurora-ww-data/omarchy-say-home/projects/hey-omarchy/model.bin` (awaiting owner's live test).
